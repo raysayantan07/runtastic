@@ -3,6 +3,11 @@ on:
   push:
     tags: ['v0.*']
   workflow_dispatch:
+    inputs:
+      recover_baseline:
+        description: Publish the original validated v0.141 artifact only
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -12,6 +17,7 @@ env:
   GRADLE_USER_HOME: /tmp/gradle
 jobs:
   compile:
+    if: inputs.recover_baseline != true
     runs-on: ubuntu-24.04
     outputs:
       tag: ${{ steps.version.outputs.tag }}
@@ -53,16 +59,26 @@ jobs:
           if-no-files-found: error
   sign:
     needs: compile
-    if: github.event_name == 'push' || github.ref == 'refs/heads/main'
+    if: always() && ((needs.compile.result == 'success' && (github.event_name == 'push' || github.ref == 'refs/heads/main')) || (inputs.recover_baseline && github.ref == 'refs/heads/main'))
+    permissions:
+      contents: read
+      actions: read
     runs-on: ubuntu-24.04
     environment: signing
     env:
-      TAG: ${{ needs.compile.outputs.tag }}
+      TAG: ${{ inputs.recover_baseline && 'v0.141' || needs.compile.outputs.tag }}
       CERT: 0f5185d85be0176b0fb69609e36d1d923b43a06564dd672a155206480a102d63
     steps:
       - uses: actions/download-artifact@v4
+        if: inputs.recover_baseline != true
         with:
           name: validated
+      - uses: actions/download-artifact@v4
+        if: inputs.recover_baseline
+        with:
+          name: validated
+          run-id: 52335624884
+          github-token: ${{ github.token }}
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -87,7 +103,20 @@ jobs:
           key=$(mktemp)
           trap 'rm -f "$key"' EXIT
           test -n "$KEY_DATA" && test -n "$KEY_PASSWORD" || exit 1
-          printf '%s' "$KEY_DATA" | base64 --decode > "$key"
+          python3 - "$key" <<'PYCODE'
+          import base64,os,pathlib,sys
+          def clean(s):
+              return "".join(s.translate(dict.fromkeys(map(ord,"\ufeff\u200b\u200c\u200d\u2060"))).split())
+          try:
+              raw=clean(os.environ["KEY_DATA"])
+              data=base64.b64decode(raw+"="*(-len(raw)%4),validate=True)
+              if not data.startswith(b"0\x82") or int.from_bytes(data[2:4],"big")+4 != len(data):
+                  raise ValueError()
+          except (ValueError,UnicodeError):
+              sys.exit("Invalid PKCS12 encoding. Replace RUNTASTIC_P12_BASE64 with the complete text.")
+          pathlib.Path(sys.argv[1]).write_bytes(data)
+          PYCODE
+          export KEY_PASSWORD="$(printf '%s' "$KEY_PASSWORD" | tr -d '[:space:]')"
           apksigner sign --ks "$key" --ks-type PKCS12 --ks-pass env:KEY_PASSWORD --v4-signing-enabled false --out "Runtastic-$TAG.apk" outputs/apk/unsigned.apk
       - run: |
           apk="Runtastic-$TAG.apk"
@@ -104,7 +133,7 @@ jobs:
             notes.md
           retention-days: 7
   publish:
-    if: github.event_name == 'push'
+    if: always() && needs.sign.result == 'success' && (github.event_name == 'push' || (inputs.recover_baseline && github.ref == 'refs/heads/main'))
     runs-on: ubuntu-24.04
     needs: [compile, sign]
     permissions:
@@ -116,7 +145,7 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          TAG: ${{ needs.compile.outputs.tag }}
+          TAG: ${{ inputs.recover_baseline && 'v0.141' || needs.compile.outputs.tag }}
         run: |
           sha256sum -c "Runtastic-$TAG.apk.sha256"
           gh api --paginate "repos/$GH_REPO/releases?per_page=100" --jq '.[] | select(.draft == false) | .tag_name' > previous
