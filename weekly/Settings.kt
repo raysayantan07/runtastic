@@ -134,11 +134,185 @@ class Settings : Activity() {
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         }
         page.add(status,18)
+        software(page)
         setContentView(scroll)
         if(state==null) {
             page.translationX = resources.displayMetrics.widthPixels*(if(intent.getBooleanExtra("left",false)) -1f else 1f)
             page.animate().translationX(0f).setDuration(300).start()
         }
+    }
+    private var transfer:Updates.Download?=null
+    private var awaiting:ReleaseInfo?=null
+    private var visible=false
+    private lateinit var redraw:()->Unit
+    private lateinit var message:TextView
+    private fun mb(bytes:Long)=String.format(java.util.Locale.US,"%.1f MB",bytes/1048576.0)
+    private fun stamp(ms:Long)=if(ms==0L) "Never" else java.text.DateFormat.getDateTimeInstance(
+        java.text.DateFormat.MEDIUM,java.text.DateFormat.SHORT).format(java.util.Date(ms))
+    private fun software(page:LinearLayout) {
+        val prefs=Updates.prefs(this)
+        val installed=Updates.installed(this)
+        val panel=column().apply {
+            background=shape(0xff1b1b1d.toInt(),22)
+            setPadding(dp(19),dp(18),dp(19),dp(18))
+        }
+        fun action(title:String,primary:Boolean=false)=label(title,17,if(primary) Color.BLACK else GOLD,true).apply {
+            minHeight=dp(48)
+            gravity=Gravity.CENTER
+            background=if(primary) shape(GOLD,40) else shape(Color.TRANSPARENT,40).apply { setStroke(dp(1),GOLD) }
+        }
+        val heading=label("SOFTWARE UPDATE",25,Color.WHITE,true)
+        val summary=label("",15,0xffccccce.toInt())
+        val availability=label("",17,GOLD,true)
+        val check=action("CHECK FOR UPDATES")
+        val toggle=Switch(this).apply {
+            text="Automatic checks"
+            textSize=16f
+            minHeight=dp(48)
+            setTextColor(Color.WHITE)
+            isChecked=prefs.getBoolean("auto",true)
+            thumbTintList=android.content.res.ColorStateList(arrayOf(intArrayOf(android.R.attr.state_checked),intArrayOf()),intArrayOf(GOLD,Color.GRAY))
+            setOnCheckedChangeListener { _,enabled -> prefs.edit().putBoolean("auto",enabled).apply() }
+        }
+        val notes=label("",15,0xffdfdfe1.toInt()).apply { visibility=View.GONE }
+        val expand=action("VIEW RELEASE NOTES")
+        val install=action("DOWNLOAD AND INSTALL",true)
+        val bar=ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal).apply {
+            progressTintList=android.content.res.ColorStateList.valueOf(GOLD)
+            visibility=View.GONE
+        }
+        message=label("",14,Color.WHITE).apply { accessibilityLiveRegion=View.ACCESSIBILITY_LIVE_REGION_POLITE }
+        panel.add(heading)
+        panel.add(availability,10)
+        panel.add(summary,8)
+        panel.add(toggle,8)
+        panel.add(check,8)
+        panel.add(expand,10)
+        panel.add(notes,12)
+        panel.add(install,10)
+        panel.add(bar,12)
+        panel.add(message,6)
+        page.add(panel,22)
+        expand.setOnClickListener {
+            val open=notes.visibility!=View.VISIBLE
+            android.transition.TransitionManager.beginDelayedTransition(panel,android.transition.AutoTransition().setDuration(180))
+            notes.visibility=if(open) View.VISIBLE else View.GONE
+            expand.text=if(open) "HIDE RELEASE NOTES" else "VIEW RELEASE NOTES"
+        }
+        check.setOnClickListener {
+            message.text=""
+            Updates.check(this,true)
+            redraw()
+        }
+        redraw={
+            val r=Updates.latest(this)
+            val newer=r!=null && r.code>installed.longVersionCode
+            val retry=prefs.getLong("retry",0)
+            val error=prefs.getString("error",null)
+            val busy=Updates.busy()
+            heading.text=if(newer) "SOFTWARE UPDATE   •" else "SOFTWARE UPDATE"
+            heading.setTextColor(if(newer) GOLD else Color.WHITE)
+            availability.text=when {
+                busy -> "CHECKING…"
+                newer -> "UPDATE AVAILABLE"
+                error!=null -> "CHECK FAILED"
+                r!=null -> "UP TO DATE"
+                prefs.contains("checked") -> "NO RELEASE AVAILABLE"
+                else -> "READY TO CHECK"
+            }
+            summary.text=buildString {
+                appendLine("Installed   ${installed.versionName}")
+                appendLine("Latest   ${r?.version ?: "—"}")
+                append("Last checked   "+stamp(prefs.getLong("checked",0)))
+                if(r!=null) append("\n${r.date}   ·   ${mb(r.size)}")
+                if(error!=null) append("\n$error")
+                if(retry>System.currentTimeMillis()) append("\nRetry after "+stamp(retry))
+            }
+            check.isEnabled=!busy && transfer==null
+            check.alpha=if(check.isEnabled) 1f else .5f
+            notes.text=r?.notes.orEmpty()
+            expand.visibility=if(r==null) View.GONE else View.VISIBLE
+            if(r==null) notes.visibility=View.GONE
+            install.visibility=if(newer || transfer!=null) View.VISIBLE else View.GONE
+            install.text=if(transfer==null) "DOWNLOAD AND INSTALL" else "CANCEL DOWNLOAD"
+            bar.visibility=if(transfer==null) View.GONE else View.VISIBLE
+            install.setOnClickListener {
+                val active=transfer
+                if(active!=null) {
+                    active.cancel()
+                    message.text="Canceling…"
+                } else if(r!=null && newer) {
+                    val job=Updates.Download(r)
+                    transfer=job
+                    bar.progress=0
+                    message.text="Preparing download…"
+                    redraw()
+                    Thread {
+                        val result=runCatching {
+                            job.fetch(applicationContext) { bytes ->
+                                val pct=(bytes*100/r.size).toInt()
+                                runOnUiThread {
+                                    if(transfer===job && !job.cancelled) {
+                                        bar.progress=pct
+                                        message.text=if(pct==100) "Verifying APK…" else "$pct%   ·   ${mb(bytes)} / ${mb(r.size)}"
+                                    }
+                                }
+                            }
+                        }
+                        runOnUiThread {
+                            if(!isDestroyed && !isFinishing) {
+                                transfer=null
+                                redraw()
+                                val failure=result.exceptionOrNull()
+                                when {
+                                    job.cancelled -> message.text="Download canceled."
+                                    failure is IllegalArgumentException || failure is IllegalStateException -> message.text=failure.message
+                                    failure!=null -> message.text="Download interrupted. Check storage and connection, then retry."
+                                    !visible -> message.text="Verified. Tap Download and Install to continue."
+                                    else -> installVerified(r,result.getOrThrow())
+                                }
+                            }
+                        }
+                    }.start()
+                }
+            }
+        }
+        Updates.listen(redraw)
+        redraw()
+    }
+    private fun installVerified(r:ReleaseInfo,file:File) {
+        if(!packageManager.canRequestPackageInstalls()) {
+            android.app.AlertDialog.Builder(this).setTitle("Allow Runtastic updates?")
+                .setMessage("Android requires permission to install this verified GitHub release. Enable Allow from this source for Runtastic. Android will still ask you to confirm the update.")
+                .setNegativeButton("Cancel",null)
+                .setPositiveButton("Open settings") { _,_ ->
+                    awaiting=r
+                    try { startActivityForResult(Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        Uri.parse("package:$packageName")),701) }
+                    catch(e:Exception) { awaiting=null; message.text="Open Android Settings › Install unknown apps › Runtastic." }
+                }.show()
+            return
+        }
+        try {
+            val uri=updateUri(this,file)
+            val intent=Intent(Intent.ACTION_INSTALL_PACKAGE,uri).apply {
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                putExtra(Intent.EXTRA_RETURN_RESULT,true)
+            }
+            message.text="Confirm the update in Android."
+            startActivityForResult(intent,702)
+        } catch(e:Exception) { message.text="Android could not open the installer. Retry the update." }
+    }
+    override fun onResume() {
+        super.onResume()
+        visible=true
+        if(::redraw.isInitialized) redraw()
+    }
+    override fun onPause() { visible=false; super.onPause() }
+    override fun onDestroy() {
+        transfer?.cancel()
+        if(::redraw.isInitialized) Updates.forget(redraw)
+        super.onDestroy()
     }
     private fun choose(code:Int) {
         if(writing) return
@@ -153,6 +327,30 @@ class Settings : Activity() {
     }
     override fun onActivityResult(code:Int,result:Int,data:Intent?) {
         super.onActivityResult(code,result,data)
+        if(code==702) {
+            message.text=if(result==RESULT_OK) "Update installed." else "Installation canceled or declined. Your existing app is unchanged."
+            return
+        }
+        if(code==701) {
+            val r=awaiting
+            awaiting=null
+            if(!packageManager.canRequestPackageInstalls()) message.text="Installation permission denied. You can retry later."
+            else if(r==null) message.text="Permission granted. Tap Download and Install again."
+            else {
+                val file=File(Updates.folder(this),"${r.code}.apk")
+                message.text="Checking saved APK…"
+                Thread {
+                    val ok=runCatching { Updates.verify(applicationContext,r,file) }.isSuccess
+                    runOnUiThread {
+                        if(!isDestroyed && !isFinishing) {
+                            if(ok && visible) installVerified(r,file)
+                            else message.text="Tap Download and Install again to retry."
+                        }
+                    }
+                }.start()
+            }
+            return
+        }
         if(code !in listOf(PLAN,RACES,PLAN+100,RACES+100)) return
         val dest = data?.data
         if(result!=RESULT_OK || dest==null) { status.text="Backup canceled."; return }

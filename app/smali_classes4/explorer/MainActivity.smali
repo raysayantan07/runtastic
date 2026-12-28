@@ -246,6 +246,7 @@
     .line 48
     invoke-super {p0, p1}, Landroidx/activity/ComponentActivity;->onCreate(Landroid/os/Bundle;)V
     invoke-static {p0}, Lexplorer/DistanceEdit;->init(Landroid/content/Context;)V
+    invoke-static {p0}, Lexplorer/Updates;->launch(Landroid/content/Context;)V
 
     .line 49
     move-object v0, p0

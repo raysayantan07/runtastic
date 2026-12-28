@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" android:compileSdkVersion="35" android:compileSdkVersionCodename="15" package="dev.running.explorer.beta" platformBuildVersionCode="35" platformBuildVersionName="15">
     <uses-permission android:name="android.permission.VIBRATE"/>
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
     <queries>
         <package android:name="com.sec.android.app.shealth"/>
         <package android:name="com.samsung.android.wear.shealth"/>
@@ -8,6 +10,9 @@
     <permission android:name="dev.running.explorer.beta.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" android:protectionLevel="signature"/>
     <uses-permission android:name="dev.running.explorer.beta.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"/>
     <application android:allowBackup="false" android:appComponentFactory="androidx.core.app.CoreComponentFactory" android:debuggable="false" android:extractNativeLibs="false" android:label="Runtastic" android:icon="@mipmap/runtastic" android:roundIcon="@mipmap/runtastic" android:theme="@android:style/Theme.Material.NoActionBar">
+        <provider android:name="androidx.core.content.FileProvider" android:authorities="dev.running.explorer.beta.updates" android:exported="false" android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/update_paths"/>
+        </provider>
         <activity android:name="explorer.CoachExport" android:exported="false" android:label="Export workout" android:theme="@android:style/Theme.Translucent.NoTitleBar" android:configChanges="orientation|screenSize|keyboardHidden"/>
         <activity android:name="explorer.Settings" android:exported="false" android:label="Settings" android:launchMode="singleTop"/>
         <activity android:exported="true" android:name="explorer.MainActivity">

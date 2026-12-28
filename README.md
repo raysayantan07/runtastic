@@ -8,7 +8,7 @@ An Android training planner and workout journal with Samsung Health integration.
 
 Download the APK from [GitHub Releases](https://github.com/raysayantan07/runtastic/releases). Choose the highest published version and open it on Android 10 or newer. Confirm the Android update prompt. If Android reports a signing conflict, stop and check the certificate. Uninstalling removes app data.
 
-The migration baseline is 0.141. The first build with the updater needs manual installation. Availability of Samsung Health depends on the device, SDK access and permissions. Workout exports and backups may contain health information. Store them privately. No real workout screenshots are included.
+The migration baseline is 0.141. Install 0.142 manually once. Then open Settings → Software Update → Check for Updates. Review the notes, tap Download and Install, and approve in Android. Allow installation from Runtastic only if you trust the release. You can revoke this permission afterward. Automatic checks run at launch at most every 12 hours and can be switched off. GitHub receives ordinary public API requests with no workout information. Availability of Samsung Health depends on the device, SDK access and permissions. Workout exports and backups may contain health information. Store them privately. No real workout screenshots are included.
 
 ## Build
 

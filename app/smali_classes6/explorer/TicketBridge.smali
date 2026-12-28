@@ -582,3 +582,11 @@
     invoke-interface {p0,p2}, Landroidx/compose/ui/graphics/GraphicsLayerScope;->setScaleY(F)V
     return-void
 .end method
+
+.method public static updateUri(Landroid/content/Context;Ljava/io/File;)Landroid/net/Uri;
+    .locals 1
+    const-string v0,"dev.running.explorer.beta.updates"
+    invoke-static {p0,v0,p1}, Landroidx/core/content/FileProvider;->getUriForFile(Landroid/content/Context;Ljava/lang/String;Ljava/io/File;)Landroid/net/Uri;
+    move-result-object v0
+    return-object v0
+.end method
