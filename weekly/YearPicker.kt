@@ -30,8 +30,8 @@ object YearPicker {
             val canvas=content(scope)
             val save=canvas.save()
             canvas.clipRect(0f,0f,w,h)
-            if(mode==3) {
-                paint.color=0xffff6914.toInt()
+            if(mode==3 || mode==4) {
+                paint.color=if(mode==4) 0xff414146.toInt() else 0xffff6914.toInt()
                 paint.strokeWidth=w*.045f
                 for(i in -8..8) {
                     val x=i*w/7f

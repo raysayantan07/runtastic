@@ -460,9 +460,7 @@
 
     const/16 v20, 0x0
 
-    invoke-static/range {v16 .. v22}, Landroidx/compose/foundation/ScrollKt;->verticalScroll$default(Landroidx/compose/ui/Modifier;Landroidx/compose/foundation/ScrollState;ZLandroidx/compose/foundation/gestures/FlingBehavior;ZILjava/lang/Object;)Landroidx/compose/ui/Modifier;
-
-    move-result-object v7
+    move-object/from16 v7,v16
 
     const/16 v8, 0xc
 
@@ -1699,9 +1697,12 @@
 
     move-result-object v11
 
-    invoke-static {v11, v5}, Landroidx/compose/foundation/layout/SizeKt;->height-3ABfNKs(Landroidx/compose/ui/Modifier;F)Landroidx/compose/ui/Modifier;
-
+    move-object/from16 v12,v47
+    const/high16 v13,0x3f800000
+    invoke-interface {v12,v11,v13,v14}, Landroidx/compose/foundation/layout/ColumnScope;->weight(Landroidx/compose/ui/Modifier;FZ)Landroidx/compose/ui/Modifier;
     move-result-object v11
+    const/4 v12,0
+    const/4 v13,0
 
     const v15, 0x3eae147b    # 0.34f
 
@@ -2300,16 +2301,6 @@
 
     check-cast v9, Landroidx/compose/ui/Modifier;
 
-    sget-object v14, Landroidx/compose/ui/Alignment;->Companion:Landroidx/compose/ui/Alignment$Companion;
-
-    invoke-virtual {v14}, Landroidx/compose/ui/Alignment$Companion;->getTopCenter()Landroidx/compose/ui/Alignment;
-
-    move-result-object v14
-
-    invoke-interface {v0, v9, v14}, Landroidx/compose/foundation/layout/BoxScope;->align(Landroidx/compose/ui/Modifier;Landroidx/compose/ui/Alignment;)Landroidx/compose/ui/Modifier;
-
-    move-result-object v9
-
     .line 1607
     const/4 v14, 0x1
 
@@ -2328,61 +2319,18 @@
     move-result v14
 
     sub-float/2addr v15, v14
-
-    .local v15, "other$iv":F
-    const/4 v14, 0x0
-
-    .line 5646
-    .local v14, "$i$f$times-u2uoSUM":I
-    mul-float v16, v5, v15
-
-    invoke-static/range {v16 .. v16}, Landroidx/compose/ui/unit/Dp;->constructor-impl(F)F
-
-    move-result v14
-
-    .line 1607
-    .end local v14    # "$i$f$times-u2uoSUM":I
-    .end local v15    # "other$iv":F
-    const/16 v15, 0xc
-
-    .local v15, "$this$dp$iv":I
-    const/16 v16, 0x0
-
-    .line 5647
-    .local v16, "$i$f$getDp":I
-    move-wide/from16 v17, v2
-
-    .end local v2    # "high":D
-    .local v17, "high":D
-    int-to-float v2, v15
-
-    invoke-static {v2}, Landroidx/compose/ui/unit/Dp;->constructor-impl(F)F
-
-    move-result v2
-
-    .line 1607
-    .end local v15    # "$this$dp$iv":I
-    .end local v16    # "$i$f$getDp":I
-    nop
-
-    .local v2, "other$iv":F
-    move v3, v14
-
-    .local v3, "arg0$iv":F
-    const/4 v14, 0x0
-
-    .line 5648
-    .local v14, "$i$f$minus-5rwHm24":I
-    sub-float v15, v3, v2
-
-    invoke-static {v15}, Landroidx/compose/ui/unit/Dp;->constructor-impl(F)F
-
-    move-result v2
-
-    .line 1607
-    .end local v2    # "other$iv":F
-    .end local v3    # "arg0$iv":F
-    .end local v14    # "$i$f$minus-5rwHm24":I
+    # Align to the measured plot fraction and compensate for half the label height.
+    move-wide/from16 v17,v2
+    add-float v14,v15,v15
+    const/high16 v2,0x3f800000
+    sub-float/2addr v14,v2
+    const/4 v2,0
+    new-instance v3,Landroidx/compose/ui/BiasAlignment;
+    invoke-direct {v3,v2,v14}, Landroidx/compose/ui/BiasAlignment;-><init>(FF)V
+    invoke-interface {v0,v9,v3}, Landroidx/compose/foundation/layout/BoxScope;->align(Landroidx/compose/ui/Modifier;Landroidx/compose/ui/Alignment;)Landroidx/compose/ui/Modifier;
+    move-result-object v9
+    const/high16 v2,0x41400000
+    mul-float/2addr v2,v14
     const/4 v3, 0x0
 
     const/4 v14, 0x0

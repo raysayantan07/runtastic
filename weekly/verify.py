@@ -28,7 +28,7 @@ with zipfile.ZipFile(apk) as z:
  print("Verified distance editor is isolated from the workout model and detail calls resolve.")
  m=set(methods(main))
  e=set(methods(ext))
- for cls,dex,count in [('Run',model,23),('Sample',model,5),('Effort',main,9),('DayRuns',main,6),('SessionRef',model,1)]:
+ for cls,dex,count in [('BreakDays',main,1),('Run',model,23),('Sample',model,5),('Effort',main,9),('DayRuns',main,6),('SessionRef',model,1)]:
   used={x for x in e if x.startswith("Lexplorer/"+cls+";")}
   assert len(used)==count and used<=set(methods(dex)),used-set(methods(dex))
  assert "Landroidx/compose/runtime/snapshots/SnapshotStateMap;->toMap()Ljava/util/Map;" in set(methods(z.read("classes.dex")))
@@ -37,6 +37,6 @@ with zipfile.ZipFile(apk) as z:
  calls={x for x in m if x.startswith(('Lexplorer/Tickets;','Lexplorer/Warp;','Lexplorer/Paper;','Lexplorer/Settings;','Lexplorer/RaceWindow;','Lexplorer/Morning;','Lexplorer/BibTint;','Lexplorer/YearData;','Lexplorer/YearPicker;','Lexplorer/Expanded;','Lexplorer/Matched;'))}
  for dex in (main,z.read("classes2.dex"),z.read("classes4.dex")):
   calls.update(x for x in methods(dex) if x.startswith(("Lexplorer/DistanceEdit;","Lexplorer/Updates;")))
- assert len(calls)==42 and calls<=e,calls-e
+ assert len(calls)==43 and calls<=e,calls-e
  assert all(x.split('->')[1] in open('app/smali_classes6/explorer/TicketBridge.smali').read() for x in refs)
  print('Verified',len(refs)+len(calls),'cross-DEX method signatures and weekly labels.')

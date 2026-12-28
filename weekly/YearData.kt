@@ -3,6 +3,7 @@ package explorer
 import java.time.*
 
 // Compile-only declarations for the existing model classes.
+class BreakDays(val from:LocalDate,val until:LocalDate?) { fun covers(d:LocalDate)=d>=from && (until==null || d<=until) }
 class SessionRef(val type:String)
 class DayRuns(val refs:List<SessionRef>, val meters:Double?, val efforts:List<Any>) {
     val runCount get()=refs.count { it.type!="OTHER" }
@@ -36,14 +37,23 @@ object YearData {
         combined=result
         return result
     }
+    private class ProtectedMap(days:HeatMap,val breaks:List<BreakDays>):HeatMap by days
+    @JvmStatic fun withBreaks(days:HeatMap,breaks:List<BreakDays>):HeatMap =
+        if(breaks.isEmpty()) days else ProtectedMap(days,breaks)
+
     fun mark(date:LocalDate,days:HeatMap,year:Int):Int {
         if(date.year!=year) return 0
         fun day(d:LocalDate)=days[YearMonth.from(d)]?.get(d)
+        fun protectedDay(d:LocalDate)=(days as? ProtectedMap)?.breaks?.any { it.covers(d) } == true
         val here=day(date)
         if(here!=null && here.strength) return if(here.runCount>0) 2 else 1
         if(here!=null && here.runCount>0) return 0
+        if(protectedDay(date)) return 4
         val monday=date.minusDays(date.dayOfWeek.value-1L)
-        val workouts=(0L..6L).sumOf { day(monday.plusDays(it))?.refs?.size ?: 0 }
+        val workouts=(0L..6L).sumOf { offset ->
+            val d=monday.plusDays(offset)
+            if(protectedDay(d)) 0 else day(d)?.refs?.size ?: 0
+        }
         return if(workouts>=5) 3 else 0
     }
 }

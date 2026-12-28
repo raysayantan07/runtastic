@@ -7569,6 +7569,13 @@
     move-object/from16 v36, v2
     invoke-static/range {v35 .. v36}, Lexplorer/YearData;->heat(Ljava/util/Map;Ljava/util/Map;)Ljava/util/Map;
     move-result-object v35
+    move-object/from16 v2,p0
+    iget-object v2,v2,Lexplorer/YearKt$YearScreen$13$1;->$breaks$delegate:Landroidx/compose/runtime/MutableState;
+    invoke-interface {v2}, Landroidx/compose/runtime/State;->getValue()Ljava/lang/Object;
+    move-result-object v36
+    check-cast v36,Ljava/util/List;
+    invoke-static/range {v35 .. v36}, Lexplorer/YearData;->withBreaks(Ljava/util/Map;Ljava/util/List;)Ljava/util/Map;
+    move-result-object v35
     move-object/from16 v36, v4
     invoke-static/range {v31 .. v48}, Lexplorer/YearKt;->access$HeatGrid-XdJUo5Q(Ljava/time/LocalDate;JLjava/util/List;Ljava/util/Map;Lexplorer/PreviewState;Landroidx/compose/foundation/lazy/LazyListState;Ljava/lang/String;ZZLkotlin/jvm/functions/Function0;Landroidx/compose/animation/core/Animatable;ILkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;II)V
 

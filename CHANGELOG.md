@@ -1,5 +1,10 @@
 # Runtastic release history
 
+## 0.144
+- Goal details fit the chart and dates into the available height without scrolling.
+- Grey diagonal stripes mark protected break days in Yearly. Breaks preserve streaks without adding to them. Recorded workouts retain their colours.
+- Empty rest and travel cards end at the day artwork and ticker. Matched workout statistics remain available.
+
 ## 0.143
 - Software Update test release. Install from Settings on 0.142 to test discovery, download, verification and the Android installation prompt.
 - Only the app version changes. After updating, confirm Settings shows 0.143 and check that your plans, completed workouts, race photos and preferences are intact.

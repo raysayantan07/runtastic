@@ -857,7 +857,7 @@
 .end method
 
 .method public final invoke(Landroidx/compose/foundation/layout/BoxWithConstraintsScope;Landroidx/compose/runtime/Composer;I)V
-    .locals 220
+    .locals 221
     .param p1, "$this$BoxWithConstraints"    # Landroidx/compose/foundation/layout/BoxWithConstraintsScope;
     .param p2, "$composer"    # Landroidx/compose/runtime/Composer;
     .param p3, "$changed"    # I
@@ -1309,6 +1309,16 @@
 
     .line 5209
     .local v15, "matches":Ljava/util/List;
+    invoke-interface {v15},Ljava/util/List;->isEmpty()Z
+    move-result v7
+    move/16 v220,v7
+    if-eqz v220,:compact_ready
+    if-nez v14,:compact_ready
+    invoke-virtual/range {v56 .. v56}, Lexplorer/WeekSession;->getType()I
+    move-result v7
+    if-eqz v7,:compact_ready
+    const/16 v220,0
+    :compact_ready
     invoke-virtual {v13}, Ljava/time/LocalDate;->toString()Ljava/lang/String;
 
     move-result-object v7
@@ -3586,6 +3596,15 @@
 
     move-result-object v16
 
+    if-eqz v214,:poster_shape_ready
+    if-eqz v220,:poster_shape_ready
+    const/high16 v9,0x41b00000
+    invoke-static {v9}, Landroidx/compose/foundation/shape/RoundedCornerShapeKt;->RoundedCornerShape-0680j_4(F)Landroidx/compose/foundation/shape/RoundedCornerShape;
+    move-result-object v9
+    move-object/from16 v11,v16
+    invoke-static {v11,v9}, Landroidx/compose/ui/draw/ClipKt;->clip(Landroidx/compose/ui/Modifier;Landroidx/compose/ui/graphics/Shape;)Landroidx/compose/ui/Modifier;
+    move-result-object v16
+    :poster_shape_ready
     invoke-static {}, Lexplorer/YearKt;->access$getPosterPaper$p()Ljava/util/List;
 
     move-result-object v9
@@ -5888,6 +5907,11 @@
     move-object/from16 v4,v163
     invoke-static {v4,v3}, Lexplorer/DayDialog;->body(Landroidx/compose/foundation/layout/ColumnScope;Landroidx/compose/ui/Modifier;)Landroidx/compose/ui/Modifier;
     move-result-object v3
+    if-eqz v220,:normal_body
+    const/4 v4,0
+    invoke-static {v3,v4}, Landroidx/compose/foundation/layout/SizeKt;->height-3ABfNKs(Landroidx/compose/ui/Modifier;F)Landroidx/compose/ui/Modifier;
+    move-result-object v3
+    :normal_body
     const/4 v4,0
 
     const v1, 0x4c5de2
@@ -11333,24 +11357,6 @@
     const v1, -0x4d77b0c0
 
     invoke-interface {v0, v1}, Landroidx/compose/runtime/Composer;->startReplaceGroup(I)V
-
-    const/16 v68, 0x1b6
-
-    const/16 v69, 0x18
-
-    const-string v61, "No workout scheduled"
-
-    const/high16 v62, 0x41500000    # 13.0f
-
-    const/16 v65, 0x0
-
-    const/16 v66, 0x0
-
-    move-wide/from16 v63, v6
-
-    move-object/from16 v67, v0
-
-    invoke-static/range {v61 .. v69}, Lexplorer/YearKt;->access$Label-T042LqI(Ljava/lang/String;FJLandroidx/compose/ui/Modifier;ZLandroidx/compose/runtime/Composer;II)V
 
     invoke-interface {v0}, Landroidx/compose/runtime/Composer;->endReplaceGroup()V
 
