@@ -12,6 +12,10 @@ fun main(){
     check(ReleaseInfo.latest(data.toString())!!.code==1000)
     check(ReleaseInfo.latest(JSONArray().put(bad).toString())==null)
     check(ReleaseInfo.code("v0.142-beta")==null)
+    val noHash=entry(144)
+    noHash.getJSONArray("assets").getJSONObject(0).remove("digest")
+    check(ReleaseInfo.latest(JSONArray().put(noHash).toString())==null)
+    check(ReleaseInfo.latest("[]")==null)
     val r=ReleaseInfo.latest(JSONArray().put(entry(143)).toString())!!
     fun accepts(id:String=ReleaseInfo.ID,old:Long=142,new:Long=143,name:String="0.143",
                 cert:String=ReleaseInfo.CERT,min:Int=29)=r.compatible(id,old,new,name,cert,35,min)

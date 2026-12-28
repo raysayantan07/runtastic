@@ -99,7 +99,19 @@ class Settings : Activity() {
             minWidth = dp(88)
             setOnClickListener { if(!writing) finish() }
         },wide=false)
-        page.add(label("SETTINGS",46,Color.WHITE,true),12)
+        val title=LinearLayout(this).apply {
+            gravity=Gravity.CENTER_VERTICAL
+            addView(label("SETTINGS",46,Color.WHITE,true),LinearLayout.LayoutParams(0,-2,1f))
+        }
+        val badge=label("●  UPDATE",14,GOLD,true).apply {
+            visibility=View.GONE
+            gravity=Gravity.CENTER
+            minHeight=dp(48)
+            minWidth=dp(98)
+            contentDescription="Update available. Go to Software Update."
+        }
+        title.addView(badge)
+        page.add(title,12)
         page.add(label("DATA BACKUPS",16,GOLD,true),24)
         fun card(code:Int,title:String,body:String) {
             val panel = column().apply {
@@ -134,7 +146,7 @@ class Settings : Activity() {
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         }
         page.add(status,18)
-        software(page)
+        software(page,badge,scroll)
         setContentView(scroll)
         if(state==null) {
             page.translationX = resources.displayMetrics.widthPixels*(if(intent.getBooleanExtra("left",false)) -1f else 1f)
@@ -149,7 +161,7 @@ class Settings : Activity() {
     private fun mb(bytes:Long)=String.format(java.util.Locale.US,"%.1f MB",bytes/1048576.0)
     private fun stamp(ms:Long)=if(ms==0L) "Never" else java.text.DateFormat.getDateTimeInstance(
         java.text.DateFormat.MEDIUM,java.text.DateFormat.SHORT).format(java.util.Date(ms))
-    private fun software(page:LinearLayout) {
+    private fun software(page:LinearLayout,badge:TextView,scroll:ScrollView) {
         val prefs=Updates.prefs(this)
         val installed=Updates.installed(this)
         val panel=column().apply {
@@ -193,6 +205,7 @@ class Settings : Activity() {
         panel.add(bar,12)
         panel.add(message,6)
         page.add(panel,22)
+        badge.setOnClickListener { scroll.smoothScrollTo(0,panel.top) }
         expand.setOnClickListener {
             val open=notes.visibility!=View.VISIBLE
             android.transition.TransitionManager.beginDelayedTransition(panel,android.transition.AutoTransition().setDuration(180))
@@ -210,7 +223,11 @@ class Settings : Activity() {
             val retry=prefs.getLong("retry",0)
             val error=prefs.getString("error",null)
             val busy=Updates.busy()
-            heading.text=if(newer) "SOFTWARE UPDATE   •" else "SOFTWARE UPDATE"
+            if(newer && badge.visibility!=View.VISIBLE) {
+                badge.alpha=0f
+                badge.visibility=View.VISIBLE
+                badge.animate().alpha(1f).setDuration(180).start()
+            } else if(!newer) badge.visibility=View.GONE
             heading.setTextColor(if(newer) GOLD else Color.WHITE)
             availability.text=when {
                 busy -> "CHECKING…"

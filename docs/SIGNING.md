@@ -6,7 +6,15 @@ Application ID is dev.running.explorer.beta. The v0.141 signer has SHA-256 finge
 
 Keep the password-protected release.p12 outside Git and sync folders. Store the password separately in a password manager and the encrypted key on two private offline media in different locations. Verify a restored copy with keytool -list -keystore release.p12 and compare the fingerprint above. GitHub secrets cannot be downloaded as a backup. Never paste credentials into chat or issue trackers.
 
-Create a GitHub Actions environment named signing. Restrict it to the main branch and v0.* tags. Restrict tag creation and main changes to trusted maintainers, review workflow edits and protect the GitHub account with MFA. Using a trusted computer and authenticated GitHub CLI, run the following from the private backup directory after creating the environment.
+Create a GitHub Actions environment named signing. Restrict it to the main branch and v0.* tags. Restrict tag creation and main changes to trusted maintainers, review workflow edits and protect the GitHub account with MFA.
+
+### GitHub web setup
+
+Open Settings → Environments → signing. Under Environment secrets choose Add environment secret twice. The name RUNTASTIC_P12_BASE64 takes the full single-line base64 encoding of the encrypted PKCS12 file. RUNTASTIC_PASSWORD takes just the password for that copy. Avoid surrounding quotes and newlines. The password and base64 text must never go into the repository, issues, Actions variables or public logs. After saving, open the blocked Actions run and re-run failed jobs only. If its unsigned artifact expired, re-run the entire workflow.
+
+### GitHub CLI alternative
+
+Using a trusted computer and authenticated GitHub CLI, run the following from the private backup directory after creating the environment.
 
 ```bash
 set -eo pipefail

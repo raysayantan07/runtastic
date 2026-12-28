@@ -2,7 +2,7 @@
 
 ## 0.142
 - Install this version manually over your existing same-signed Runtastic installation to enable Software Update in Settings.
-- Review the latest version, date, file size and changelog. Check automatically at launch at most every 12 hours, or turn this off and check manually.
+- Tap the update indicator in the Settings header to jump directly to Software Update. Review the latest version, date, file size and changelog. Check automatically at launch at most every 12 hours, or turn this off and check manually.
 - Download with progress and cancellation. Runtastic checks SHA-256, package identity, version, Android compatibility and the original signing certificate. Android requires approval for installation.
 - Adds internet access for public GitHub releases and permission to request installation. Workout data is never included in update requests.
 

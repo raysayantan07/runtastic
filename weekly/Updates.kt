@@ -26,7 +26,11 @@ object Updates {
         Thread {
             runCatching {
                 val code=installed(c).longVersionCode
-                folder(c).listFiles()?.filter { it.name.substringBefore('.').toLongOrNull()?.let { v->v<=code }==true }?.forEach { it.delete() }
+                val stale=System.currentTimeMillis()-86400000L
+                folder(c).listFiles()?.forEach { file ->
+                    val obsolete=file.extension=="apk" && (file.nameWithoutExtension.toLongOrNull() ?: Long.MAX_VALUE)<=code
+                    if(obsolete || (file.extension=="part" && file.lastModified()<stale)) file.delete()
+                }
                 if(prefs(c).getBoolean("auto",true)) check(c,false)
             }
         }.start()
