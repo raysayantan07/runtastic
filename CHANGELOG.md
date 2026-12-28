@@ -1,5 +1,9 @@
 # Runtastic release history
 
+## 0.145
+- My Achievements now holds Races and Milestones. Tap or swipe the section labels to switch.
+- The first milestone is a two-sided Sub 30 5K silver foil card. Drag to tilt, swipe past halfway or tap to flip. The reverse shows the target pace.
+
 ## 0.144
 - Goal details fit the chart and dates into the available height without scrolling.
 - Grey diagonal stripes mark protected break days in Yearly. Breaks preserve streaks without adding to them. Recorded workouts retain their colours.

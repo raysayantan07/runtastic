@@ -257,6 +257,10 @@
     invoke-static {v0}, Landroidx/compose/runtime/SnapshotIntStateKt;->mutableIntStateOf(I)Landroidx/compose/runtime/MutableIntState;
     move-result-object v0
     sput-object v0, Lexplorer/TicketBridge;->calendarYear:Landroidx/compose/runtime/MutableIntState;
+    const/4 v0,0
+    invoke-static {v0}, Landroidx/compose/runtime/SnapshotIntStateKt;->mutableIntStateOf(I)Landroidx/compose/runtime/MutableIntState;
+    move-result-object v0
+    sput-object v0,Lexplorer/TicketBridge;->achievements:Landroidx/compose/runtime/MutableIntState;
     return-void
 .end method
 
@@ -587,6 +591,82 @@
     .locals 1
     const-string v0,"dev.running.explorer.beta.updates"
     invoke-static {p0,v0,p1}, Landroidx/core/content/FileProvider;->getUriForFile(Landroid/content/Context;Ljava/lang/String;Ljava/io/File;)Landroid/net/Uri;
+    move-result-object v0
+    return-object v0
+.end method
+
+.field private static achievements:Landroidx/compose/runtime/MutableIntState;
+
+.method public static achievementSection(I)I
+    .locals 1
+    sget-object v0, Lexplorer/TicketBridge;->achievements:Landroidx/compose/runtime/MutableIntState;
+    if-ltz p0, :read
+    invoke-interface {v0,p0}, Landroidx/compose/runtime/MutableIntState;->setIntValue(I)V
+    :read
+    invoke-interface {v0}, Landroidx/compose/runtime/MutableIntState;->getIntValue()I
+    move-result v0
+    return v0
+.end method
+
+.method public static achievementPage(Lexplorer/RaceBook;FZLkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;I)V
+    .locals 8
+    const/4 v0,-1
+    invoke-static {v0}, Lexplorer/TicketBridge;->achievementSection(I)I
+    move-result v0
+    if-nez v0,:foil
+    const v0,0x7851311
+    invoke-interface {p4,v0}, Landroidx/compose/runtime/Composer;->startReplaceGroup(I)V
+    invoke-static/range {p0 .. p5}, Lexplorer/YearKt;->access$RaceShelf-uFdPcIQ(Lexplorer/RaceBook;FZLkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;I)V
+    goto :tabs
+    :foil
+    const v0,0x7851312
+    invoke-interface {p4,v0}, Landroidx/compose/runtime/Composer;->startReplaceGroup(I)V
+    invoke-static {}, Lexplorer/Achievements;->card()Lkotlin/jvm/functions/Function1;
+    move-result-object v0
+    sget-object v1,Landroidx/compose/ui/Modifier;->Companion:Landroidx/compose/ui/Modifier$Companion;
+    invoke-static {v1}, Lexplorer/TicketBridge;->aboveSections(Landroidx/compose/ui/Modifier;)Landroidx/compose/ui/Modifier;
+    move-result-object v1
+    const/4 v2,0
+    move-object v3,p4
+    const/4 v4,0
+    const/4 v5,4
+    invoke-static/range {v0 .. v5}, Landroidx/compose/ui/viewinterop/AndroidView_androidKt;->AndroidView(Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
+    :tabs
+    invoke-interface {p4}, Landroidx/compose/runtime/Composer;->endReplaceGroup()V
+    const v0,0x7851313
+    invoke-interface {p4,v0}, Landroidx/compose/runtime/Composer;->startReplaceGroup(I)V
+    invoke-static {}, Lexplorer/Achievements;->sections()Lkotlin/jvm/functions/Function1;
+    move-result-object v0
+    sget-object v1,Landroidx/compose/ui/Modifier;->Companion:Landroidx/compose/ui/Modifier$Companion;
+    sget-object v2,Landroidx/compose/foundation/layout/BoxScopeInstance;->INSTANCE:Landroidx/compose/foundation/layout/BoxScopeInstance;
+    new-instance v3,Landroidx/compose/ui/BiasAlignment;
+    const/4 v4,0
+    const/high16 v5,0x3f800000
+    invoke-direct {v3,v4,v5}, Landroidx/compose/ui/BiasAlignment;-><init>(FF)V
+    invoke-interface {v2,v1,v3}, Landroidx/compose/foundation/layout/BoxScope;->align(Landroidx/compose/ui/Modifier;Landroidx/compose/ui/Alignment;)Landroidx/compose/ui/Modifier;
+    move-result-object v1
+    const/high16 v2,0x42500000
+    invoke-static {v1,v2}, Landroidx/compose/foundation/layout/SizeKt;->height-3ABfNKs(Landroidx/compose/ui/Modifier;F)Landroidx/compose/ui/Modifier;
+    move-result-object v1
+    const/4 v2,0
+    move-object v3,p4
+    const/4 v4,0
+    const/4 v5,4
+    invoke-static/range {v0 .. v5}, Landroidx/compose/ui/viewinterop/AndroidView_androidKt;->AndroidView(Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
+    invoke-interface {p4}, Landroidx/compose/runtime/Composer;->endReplaceGroup()V
+    return-void
+.end method
+
+.method public static aboveSections(Landroidx/compose/ui/Modifier;)Landroidx/compose/ui/Modifier;
+    .locals 7
+    move-object v0,p0
+    const/4 v1,0
+    const/4 v2,0
+    const/4 v3,0
+    const/high16 v4,0x42500000
+    const/4 v5,7
+    const/4 v6,0
+    invoke-static/range {v0 .. v6}, Landroidx/compose/foundation/layout/PaddingKt;->padding-qDBjuR0$default(Landroidx/compose/ui/Modifier;FFFFILjava/lang/Object;)Landroidx/compose/ui/Modifier;
     move-result-object v0
     return-object v0
 .end method

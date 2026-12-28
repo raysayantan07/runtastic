@@ -1,6 +1,7 @@
 # Priorities
 
 ## Confirmed
+- Check My Achievements tab gestures, the existing race carousel and milestone card tilt, sheen and flip on a phone.
 - Check goal chart alignment, protected break stripes and compact rest cards on a phone.
 1. Maintain verified Actions signing with the original certificate and an independent encrypted key backup. Baseline 0.141 published.
 2. Install published 0.142 manually once and test the upgrade to 0.143. Test a subsequent update through Settings, including cancel, denial, offline recovery and data retention.

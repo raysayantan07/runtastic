@@ -32,3 +32,4 @@ external fun dialogHost(parent:Any):android.view.Window?
 external fun dayLayer(mod:Any,update:(Any)->Unit):Any
 external fun dayScale(layer:Any,x:Float,y:Float)
 external fun updateUri(context:android.content.Context,file:java.io.File):android.net.Uri
+external fun achievementSection(value:Int):Int

@@ -1,0 +1,65 @@
+package explorer
+
+import kotlin.math.*
+
+/** Angles in degrees, translation in card widths. */
+class FoilMotion {
+    class Spring(var value:Float=0f) {
+        var speed=0f
+        var target=value
+        fun advance(dt:Float,held:Boolean):Boolean {
+            val k=if(held) 52f else 16f
+            val drag=if(held) 1.9f else 1.46f
+            val steps=ceil(dt*240).toInt().coerceAtLeast(1)
+            val h=dt/steps
+            repeat(steps) {
+                speed+=(k*k*(target-value)-drag*k*speed)*h
+                value+=speed*h
+            }
+            if(abs(value-target)<.0005f && abs(speed)<.01f) {
+                value=target
+                speed=0f
+                return false
+            }
+            return true
+        }
+    }
+    val yaw=Spring()
+    val pitch=Spring()
+    val x=Spring()
+    val y=Spring()
+    val lift=Spring()
+    private val axes=arrayOf(yaw,pitch,x,y,lift)
+    private var origin=0f
+    private var home=0f
+    var held=false
+        private set
+    fun grab() {
+        held=true
+        origin=yaw.value
+        home=round(origin/180f)*180f
+        lift.target=1f
+    }
+    fun drag(dx:Float,dy:Float) {
+        yaw.target=(origin+dx*180).coerceIn(home-180,home+180)
+        pitch.target=(-dy*86).coerceIn(-37f,37f)
+        x.target=.14f*tanh(dx*2)
+        y.target=.16f*tanh(dy*3)
+    }
+    fun release(vx:Float=0f,cancel:Boolean=false) {
+        held=false
+        val delta=yaw.target-home
+        yaw.target=if(!cancel && abs(delta)>90) home+sign(delta)*180 else home
+        yaw.speed=(yaw.speed*.35f+vx*55f).coerceIn(-400f,400f)
+        pitch.target=0f
+        lift.target=0f
+        x.target=0f
+        y.target=0f
+    }
+    fun flip() { yaw.target+=180f }
+    fun tick(dt:Float):Boolean {
+        var moving=false
+        for(axis in axes) moving=axis.advance(dt.coerceIn(0f,.05f),held) || moving
+        return moving
+    }
+}

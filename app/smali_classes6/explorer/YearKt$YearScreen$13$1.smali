@@ -9755,7 +9755,7 @@
     .local v53, "propagateMinConstraints$iv":Z
     move v8, v2
 
-    invoke-static/range {v3 .. v8}, Lexplorer/YearKt;->access$RaceShelf-uFdPcIQ(Lexplorer/RaceBook;FZLkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;I)V
+    invoke-static/range {v3 .. v8}, Lexplorer/TicketBridge;->achievementPage(Lexplorer/RaceBook;FZLkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;I)V
 
     .line 537
     nop
@@ -21896,7 +21896,7 @@
     :regular_label
     packed-switch v2, :pswitch_data_0
 
-    const-string v16, "MY RACES"
+    const-string v16, "MY ACHIEVEMENTS"
 
     goto :goto_de
 
@@ -21932,6 +21932,13 @@
     move-object/from16 v15, v16
 
     move/from16 v16, v27
+    const/16 v19,2
+    sub-int v19,v2,v19
+    if-nez v19,:title_ready
+    const v19,0x3f19999a
+    mul-float v16,v16,v19
+    :title_ready
+    const/16 v19,0
 
     move-object/from16 v21, v128
 
@@ -22152,6 +22159,12 @@
     move-result-object v6
 
     :goto_e2
+    const/4 v7,-1
+    invoke-static {v7}, Lexplorer/TicketBridge;->achievementSection(I)I
+    move-result v7
+    if-eqz v7,:subtitle_ready
+    const-string v6, "SUB 30  5K"
+    :subtitle_ready
     move-object/from16 v139, v6
 
     goto :goto_e4

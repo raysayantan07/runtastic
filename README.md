@@ -4,6 +4,8 @@
 
 An Android training planner and workout journal with Samsung Health integration. Plan a week, review completed sessions, browse yearly activity, archive races with bibs, and export a single workout for coaching.
 
+My Achievements groups the race collection and interactive milestone cards. In Milestones, drag the Sub 30 5K card to tilt it and swipe past halfway to see the target pace.
+
 ## Install
 
 Download the APK from [GitHub Releases](https://github.com/raysayantan07/runtastic/releases). Choose the highest published version and open it on Android 10 or newer. Confirm the Android update prompt. If Android reports a signing conflict, stop and check the certificate. Uninstalling removes app data.

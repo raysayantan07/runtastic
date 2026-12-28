@@ -91867,6 +91867,8 @@
 
     invoke-static {v0, v7, v12, v1}, Landroidx/compose/foundation/layout/SizeKt;->fillMaxSize$default(Landroidx/compose/ui/Modifier;FILjava/lang/Object;)Landroidx/compose/ui/Modifier;
 
+    move-result-object v0
+    invoke-static {v0}, Lexplorer/TicketBridge;->aboveSections(Landroidx/compose/ui/Modifier;)Landroidx/compose/ui/Modifier;
     move-result-object v18
 
     .local v18, "modifier$iv":Landroidx/compose/ui/Modifier;
@@ -98842,9 +98844,9 @@
 
     const/16 v74, 0x8
 
-    const-string v66, "MY RACES"
+    const-string v66, "MY ACHIEVEMENTS"
 
-    const/high16 v67, 0x41f00000    # 30.0f
+    const/high16 v67, 0x41a00000    # 20.0f
 
     const/16 v70, 0x0
 
