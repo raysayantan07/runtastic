@@ -1,7 +1,7 @@
 # Priorities
 
 ## Confirmed
-1. Establish the original certificate in protected signing automation. Verify each published release and keep an independent encrypted key backup.
+1. Maintain verified Actions signing with the original certificate and an independent encrypted key backup. Baseline 0.141 published.
 2. Install the updater manually once. Test a subsequent update through Settings, including cancel, denial, offline recovery and data retention.
 3. Check Samsung permissions, corrections, plan completions, goals, races and settings after each migration.
 
