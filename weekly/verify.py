@@ -1,6 +1,7 @@
 """Check the compiled ticket adapter against actual DEX method descriptors."""
 import struct,zipfile,glob
-apk=glob.glob('build/outputs/apk/debug/Runtastic-*.apk')[0]
+import sys
+apk=sys.argv[1] if len(sys.argv)>1 else glob.glob('build/outputs/apk/*.apk')[0]
 def methods(b):
  def u(o): return struct.unpack_from('<I',b,o)[0]
  def h(o): return struct.unpack_from('<H',b,o)[0]
@@ -27,7 +28,7 @@ with zipfile.ZipFile(apk) as z:
  print("Verified distance editor is isolated from the workout model and detail calls resolve.")
  m=set(methods(main))
  e=set(methods(ext))
- for cls,dex,count in [('Effort',main,9),('DayRuns',main,6),('SessionRef',model,1)]:
+ for cls,dex,count in [('Run',model,23),('Sample',model,5),('Effort',main,9),('DayRuns',main,6),('SessionRef',model,1)]:
   used={x for x in e if x.startswith("Lexplorer/"+cls+";")}
   assert len(used)==count and used<=set(methods(dex)),used-set(methods(dex))
  assert "Landroidx/compose/runtime/snapshots/SnapshotStateMap;->toMap()Ljava/util/Map;" in set(methods(z.read("classes.dex")))
@@ -39,6 +40,3 @@ with zipfile.ZipFile(apk) as z:
  assert len(calls)==41 and calls<=e,calls-e
  assert all(x.split('->')[1] in open('app/smali_classes6/explorer/TicketBridge.smali').read() for x in refs)
  print('Verified',len(refs)+len(calls),'cross-DEX method signatures and weekly labels.')
-with zipfile.ZipFile(apk.split('/')[-1][:-4]+'.zip') as z:
- assert z.read(apk.split('/')[-1])==open(apk,'rb').read()
- print('Verified ZIP content matches signed APK.')

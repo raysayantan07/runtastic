@@ -1,0 +1,130 @@
+name: Android release
+on:
+  push:
+    tags: ['v0.*']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: android-release
+  cancel-in-progress: false
+env:
+  GRADLE_USER_HOME: /tmp/gradle
+jobs:
+  compile:
+    runs-on: ubuntu-24.04
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/cache@v4
+        with:
+          path: |
+            /tmp/gradle/wrapper
+            /tmp/gradle/caches/modules-2
+            /tmp/gradle/json-20240303.jar
+          key: android-35-${{ runner.os }}-${{ hashFiles('gradle/wrapper/*','tools/test.sh') }}
+      - id: version
+        run: |
+          tag=$(python3 tools/release.py)
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then test "$tag" = "$GITHUB_REF_NAME"; fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      - name: Prepare SDK and Kotlin
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
+          echo "GRADLE_HOME=$(./gradlew -q compilerHome | tail -1)" >> "$GITHUB_ENV"
+      - run: bash tools/test.sh
+      - run: bash weekly/compile.sh
+      - run: bash tools/package.sh --unsigned
+      - run: python3 weekly/verify.py build/outputs/apk/unsigned.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: validated
+          path: |
+            build/outputs/apk/unsigned.apk
+            build/notes.md
+          retention-days: 2
+          if-no-files-found: error
+  sign:
+    needs: compile
+    if: github.event_name == 'push' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    environment: signing
+    env:
+      TAG: ${{ needs.compile.outputs.tag }}
+      CERT: 0f5185d85be0176b0fb69609e36d1d923b43a06564dd672a155206480a102d63
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: validated
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;35.0.0'
+          echo "$ANDROID_HOME/build-tools/35.0.0" >> "$GITHUB_PATH"
+      - name: Verify package before signing
+        run: |
+          [[ "$TAG" =~ ^v0\.[1-9][0-9]*$ ]]
+          aapt dump badging outputs/apk/unsigned.apk > metadata
+          grep -F "package: name='dev.running.explorer.beta' versionCode='${TAG#v0.}' versionName='${TAG#v}'" metadata
+          grep -F "sdkVersion:'29'" metadata
+          if grep -q application-debuggable metadata; then exit 1; fi
+          zipalign -c -P 16 4 outputs/apk/unsigned.apk
+      - name: Sign with existing certificate
+        env:
+          KEY_DATA: ${{ secrets.RUNTASTIC_P12_BASE64 }}
+          KEY_PASSWORD: ${{ secrets.RUNTASTIC_PASSWORD }}
+        run: |
+          umask 077
+          key=$(mktemp)
+          trap 'rm -f "$key"' EXIT
+          test -n "$KEY_DATA" && test -n "$KEY_PASSWORD" || exit 1
+          printf '%s' "$KEY_DATA" | base64 --decode > "$key"
+          apksigner sign --ks "$key" --ks-type PKCS12 --ks-pass env:KEY_PASSWORD --v4-signing-enabled false --out "Runtastic-$TAG.apk" outputs/apk/unsigned.apk
+      - run: |
+          apk="Runtastic-$TAG.apk"
+          apksigner verify --verbose --print-certs "$apk" > signature
+          grep -Fx "Signer #1 certificate SHA-256 digest: $CERT" signature
+          grep -Fx 'Number of signers: 1' signature
+          zipalign -c -P 16 4 "$apk"
+          sha256sum "$apk" > "$apk.sha256"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: signed
+          path: |
+            Runtastic-*.apk*
+            notes.md
+          retention-days: 7
+  publish:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    needs: [compile, sign]
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: signed
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.compile.outputs.tag }}
+        run: |
+          sha256sum -c "Runtastic-$TAG.apk.sha256"
+          gh api --paginate "repos/$GH_REPO/releases?per_page=100" --jq '.[] | select(.draft == false) | .tag_name' > previous
+          python3 - <<'PY'
+          import os,re
+          codes=[int(s[3:]) for s in open('previous').read().splitlines() if re.fullmatch(r'v0\.\d+',s)]
+          assert int(os.environ['TAG'][3:])>max(codes,default=140), "Non-increasing release version"
+          PY
+          gh release create "$TAG" --verify-tag --draft --title "Runtastic $TAG" --notes-file notes.md "Runtastic-$TAG.apk" "Runtastic-$TAG.apk.sha256"
+          gh release edit "$TAG" --draft=false --latest
+          gh release view "$TAG" --json url,assets

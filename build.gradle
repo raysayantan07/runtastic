@@ -6,3 +6,7 @@ tasks.register('assembleDebug', Exec) {
 }
 assemble.dependsOn assembleDebug
 clean { delete 'app/build' }
+
+tasks.register('compilerHome') {
+    doLast { println gradle.gradleHomeDir.absolutePath }
+}

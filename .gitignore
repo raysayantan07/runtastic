@@ -27,3 +27,8 @@ backups/
 exports/
 __pycache__/
 *.pyc
+*.pass
+*.b64
+*.der
+*.crt
+*.p12.*
