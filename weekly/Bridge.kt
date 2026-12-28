@@ -1,0 +1,33 @@
+@file:JvmName("TicketBridge")
+package explorer
+// Compile-only declarations. The actual adapter lives in TicketBridge.smali.
+import android.view.View
+import java.time.LocalDate
+external fun source(page:Any):Int
+external fun view(page:Any):View
+external fun tap(page:Any, index:Int)
+external fun edit(page:Any, index:Int, date:LocalDate)
+external fun decorate(mod:Any, layer:(Any)->Unit, selected:Boolean, click:()->Unit, hold:(()->Unit)?):Any
+external fun transform(layer:Any, alpha:Float, rotation:Float)
+external fun angle():Any
+external fun readAngle(state:Any):Float
+external fun writeAngle(state:Any, value:Float)
+external fun observe(mod:Any, positioned:(Any)->Unit):Any
+external fun center(coords:Any):Long
+external fun overlay(mod:Any, draw:(Any)->Unit):Any
+external fun content(scope:Any):android.graphics.Canvas
+external fun extent(scope:Any):Long
+external fun setMorning(state:Any, value:Boolean)
+external fun distanceRevision(changed:Boolean)
+external fun displayYear():Int
+external fun selectYear(year:Int)
+external fun summaryMap(values:HeatMap):Any
+external fun surface(scope:Any):android.graphics.Canvas
+external fun density(scope:Any):Float
+external fun bounds(coords:Any):FloatArray
+external fun finishDay(state:Any)
+external fun screenOrigin(coords:Any):Long
+external fun translateLayer(layer:Any,x:Float,y:Float)
+external fun dialogHost(parent:Any):android.view.Window?
+external fun dayLayer(mod:Any,update:(Any)->Unit):Any
+external fun dayScale(layer:Any,x:Float,y:Float)

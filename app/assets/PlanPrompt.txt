@@ -1,0 +1,37 @@
+Generate a workout plan for Running Explorer Beta 1.01. Ask for any missing requirements first, including goals, recent weekly mileage and longest run, available days and time, equipment, limitations, preferred intensity, Monday start date and duration in months. Respect my constraints. Adapt the example to my requirements and cover the entire plan. Then provide a downloadable UTF-8 JSON file, without Markdown or commentary inside the file.
+
+Use exactly this structure:
+{
+  "name": "My plan",
+  "start": "2027-01-04",
+  "months": 2,
+  "workouts": [
+    {"week": 1, "day": 1, "type": "easy", "distanceKm": 5, "note": "Conversational pace"},
+    {"week": 1, "day": 3, "type": "upper", "minutes": 35, "sets": [
+      {"reps": 3, "restSeconds": 45, "exercises": [
+        {"name": "Dumbbell bench press", "reps": "8–10"},
+        {"name": "Seated row", "reps": "12"}
+      ]},
+      {"reps": 1, "restSeconds": 30, "exercises": [{"name":"Plank","reps":"30 sec"}]}
+    ]},
+    {"week": 1, "day": 5, "type": "intervals", "intervals": [
+      {"repeats":4, "work":{"meters":400}, "rest":{"seconds":60}},
+      {"repeats":2, "work":{"seconds":90}, "rest":{"meters":150}}
+    ]}
+  ]
+}
+
+Rules
+- One plan per file, under 1 MB. No extra fields.
+- name is required, 1 to 40 characters.
+- start is an optional Monday in YYYY-MM-DD format. If omitted the app starts the plan on Monday of the week it is imported. Use an explicit date to schedule a particular week.
+- months is an integer from 1 to 24. End date is exclusive, calculated by adding that many calendar months to the start, clamping to the last day of the destination month when necessary.
+- workouts is an array. Include all training days for every week. Omitted dates are rest. Do not repeat a date or schedule beyond the end. Week 1 starts on the start date. Week N day D is (N-1)*7+D-1 days after the start. Include only valid days of the partial last week.
+- day is an integer from 1 (Monday) through 7 (Sunday).
+- type is one of easy, long, tempo, intervals, pb, race, run, upper, lower, strength, rest. Use lowercase.
+- For runs other than intervals, including pb and race, give distanceKm as a positive number up to 1000 with up to three decimal places. Omit minutes for runs.
+- For intervals use an intervals array with 1–100 objects in order. Each needs work and rest, each with exactly one positive integer field, meters or seconds. Use repeats (integer 1–999, defaults to 1) for the total number of times to perform each work and rest pair. Include recovery after every effort including the last. Do not add a separate total distance.
+- For upper, lower and strength include minutes (integer 1–720) and a sets array with 1–100 sets. Each set has reps (integer 1–999, repeats the whole set), restSeconds (integer 0–3600, between exercises), and exercises (1–100 objects). Each exercise needs name (1–80 characters) and reps (string such as "10", "8–12" or "30 sec", up to 32 characters).
+- Omit rest days or use minutes 0.
+- note is optional plain text up to 160 characters. Use it for pace, recovery and coaching cues.
+- Validate dates, types, durations and duplicate dates before returning the JSON file.

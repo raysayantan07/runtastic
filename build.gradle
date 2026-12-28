@@ -1,0 +1,8 @@
+plugins { id 'base' }
+
+tasks.register('assembleDebug', Exec) {
+    group = 'build'
+    commandLine 'bash', 'tools/package.sh'
+}
+assemble.dependsOn assembleDebug
+clean { delete 'app/build' }

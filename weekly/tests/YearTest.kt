@@ -1,0 +1,37 @@
+package explorer
+import java.time.*
+fun main(){
+    for(m in 1..12){
+        val today=LocalDate.of(2026,m,1)
+        check(YearData.months(today,2026).map { it.monthValue }==(m downTo 1).toList())
+        val past=YearData.months(today,2024)
+        check(past.size==12 && past.all { it.year==2024 })
+        val sync=RaceWindow(today,2023,2024).syncMonths()
+        check(sync.containsAll(past) && sync.count { it.year==2023 }==12)
+        check(sync.first()==YearMonth.from(today) && sync.distinct()==sync)
+    }
+    val mon=LocalDate.of(2026,3,30)
+    val tue=mon.plusDays(1)
+    val wed=tue.plusDays(1)
+    val thu=wed.plusDays(1)
+    val fri=thu.plusDays(1)
+    val run=DayRuns(listOf(SessionRef("RUNNING")),4700.0,listOf("effort"))
+    val other=SessionRef("OTHER")
+    val runs=mapOf(YearMonth.from(mon) to mapOf(mon to run,tue to run),YearMonth.from(wed) to mapOf(wed to run))
+    fun days(n:Int)=YearData.heat(runs,mapOf(YearMonth.from(mon) to mapOf(mon to listOf(other)),YearMonth.from(thu) to mapOf(thu to List(n){other})))
+    check(YearData.mark(fri,days(0),2026)==0)
+    val sessions=mapOf(YearMonth.from(thu) to mapOf(thu to listOf(other)))
+    val cached=YearData.heat(runs,sessions)
+    check(cached===YearData.heat(runs,sessions))
+    check(cached!==YearData.heat(runs,emptyMap()))
+    val five=days(1)
+    check(YearData.mark(mon,five,2026)==2)
+    check(YearData.mark(tue,five,2026)==0)
+    check(YearData.mark(thu,five,2026)==1)
+    check(YearData.mark(fri,five,2026)==3)
+    check(YearData.mark(fri,days(2),2026)==3)
+    check(YearData.mark(fri,five,2025)==0)
+    check(YearData.mark(mon.plusWeeks(1),five,2026)==0)
+    check(five.getValue(YearMonth.from(mon)).getValue(mon).meters==4700.0 && !run.strength)
+    println("Calendar, sync, mixed sessions and cross-month streaks passed")
+}

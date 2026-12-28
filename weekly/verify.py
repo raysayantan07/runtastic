@@ -1,0 +1,44 @@
+"""Check the compiled ticket adapter against actual DEX method descriptors."""
+import struct,zipfile,glob
+apk=glob.glob('build/outputs/apk/debug/Runtastic-*.apk')[0]
+def methods(b):
+ def u(o): return struct.unpack_from('<I',b,o)[0]
+ def h(o): return struct.unpack_from('<H',b,o)[0]
+ def string(i):
+  n=u(u(60)+4*i)
+  while b[n]&128:n+=1
+  return b[n+1:b.index(b'\0',n+1)].decode('ascii','replace')
+ def typ(i):return string(u(u(68)+4*i))
+ for i in range(u(88)):
+  pos=u(92)+8*i
+  p=u(76)+12*h(pos+2)
+  a=u(p+8)
+  args=''.join(typ(h(a+4+2*j)) for j in range(u(a))) if a else ''
+  yield typ(h(pos))+'->'+string(u(pos+4))+'('+args+')'+typ(u(p+4))
+with zipfile.ZipFile(apk) as z:
+ main=z.read('classes6.dex')
+ ext=z.read('classes7.dex')
+ assert b'WEEKLY 2' not in main and b'YEARLY' in main and b'WEEKLY' in main
+ assert ext==open('app/classes7.dex','rb').read()
+ model=z.read("classes2.dex")
+ assert b"DistanceEdit;" not in model and b"distanceKey" not in model
+ detail={x for x in methods(z.read("classes4.dex")) if x.startswith("Lexplorer/TicketBridge;->detail") or x.startswith("Lexplorer/TicketBridge;->distanceButton")}
+ assert len(detail)==3 and detail<=set(methods(main))
+ print("Verified distance editor is isolated from the workout model and detail calls resolve.")
+ m=set(methods(main))
+ e=set(methods(ext))
+ for cls,dex,count in [('Effort',main,9),('DayRuns',main,6),('SessionRef',model,1)]:
+  used={x for x in e if x.startswith("Lexplorer/"+cls+";")}
+  assert len(used)==count and used<=set(methods(dex)),used-set(methods(dex))
+ assert "Landroidx/compose/runtime/snapshots/SnapshotStateMap;->toMap()Ljava/util/Map;" in set(methods(z.read("classes.dex")))
+ refs={x for x in e if x.startswith('Lexplorer/TicketBridge;')}
+ assert len(refs)==27 and refs<=m,refs-m
+ calls={x for x in m if x.startswith(('Lexplorer/Tickets;','Lexplorer/Warp;','Lexplorer/Paper;','Lexplorer/Settings;','Lexplorer/RaceWindow;','Lexplorer/Morning;','Lexplorer/BibTint;','Lexplorer/YearData;','Lexplorer/YearPicker;','Lexplorer/Expanded;','Lexplorer/Matched;'))}
+ for dex in (main,z.read("classes2.dex"),z.read("classes4.dex")):
+  calls.update(x for x in methods(dex) if x.startswith("Lexplorer/DistanceEdit;"))
+ assert len(calls)==41 and calls<=e,calls-e
+ assert all(x.split('->')[1] in open('app/smali_classes6/explorer/TicketBridge.smali').read() for x in refs)
+ print('Verified',len(refs)+len(calls),'cross-DEX method signatures and weekly labels.')
+with zipfile.ZipFile(apk.split('/')[-1][:-4]+'.zip') as z:
+ assert z.read(apk.split('/')[-1])==open(apk,'rb').read()
+ print('Verified ZIP content matches signed APK.')
