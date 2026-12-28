@@ -2,7 +2,7 @@
 
 ## Confirmed
 1. Maintain verified Actions signing with the original certificate and an independent encrypted key backup. Baseline 0.141 published.
-2. Install the updater manually once. Test a subsequent update through Settings, including cancel, denial, offline recovery and data retention.
+2. Install published 0.142 manually once and test the upgrade to 0.143. Test a subsequent update through Settings, including cancel, denial, offline recovery and data retention.
 3. Check Samsung permissions, corrections, plan completions, goals, races and settings after each migration.
 
 ## Pending validation

@@ -1,5 +1,9 @@
 # Runtastic release history
 
+## 0.143
+- Software Update test release. Install from Settings on 0.142 to test discovery, download, verification and the Android installation prompt.
+- Only the app version changes. After updating, confirm Settings shows 0.143 and check that your plans, completed workouts, race photos and preferences are intact.
+
 ## 0.142
 - Install this version manually over your existing same-signed Runtastic installation to enable Software Update in Settings.
 - Tap the update indicator in the Settings header to jump directly to Software Update. Review the latest version, date, file size and changelog. Check automatically at launch at most every 12 hours, or turn this off and check manually.

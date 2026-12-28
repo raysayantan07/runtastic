@@ -1,6 +1,6 @@
 # Runtastic · Android running companion
 
-Development version 0.142 (code 142), migration baseline 0.141, formerly Running Explorer. The goal is an expressive, quick way to plan training, review workouts and remember races without manually copying Samsung Health data.
+Update test version 0.143 (code 143), updater introduced in 0.142, migration baseline 0.141, formerly Running Explorer. The goal is an expressive, quick way to plan training, review workouts and remember races without manually copying Samsung Health data.
 
 The black interface uses condensed Anton headings, bright contrasting poster colours, paper labels and momentum-based transitions. The bottom carousel connects Goals, Training and My Races. Gear icons at both ends open Settings. Goals tracks targets and forecasts. A future My Hub is exploratory.
 
