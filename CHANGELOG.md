@@ -3,3 +3,60 @@
 ## 0.141
 - Export a single Samsung Health workout to a text file with coaching instructions, corrected statistics and interval averages. Coordinates and device identifiers are excluded.
 - Migration baseline preserves the installed package ID, data and signing identity. Public builds disable Android debugging.
+
+## 0.140
+- Moved expansion into the activity window and limited large opening steps.
+
+## 0.139
+- Prepared the expanded poster before spring motion.
+
+## 0.138
+- Added momentum-preserving springs for selection and surrounding cards.
+
+## 0.137
+- Synchronized card return and fixed screen-coordinate alignment.
+
+## 0.136
+- Expanded cards from their grid positions and removed duplicate posters.
+
+## 0.135
+- Contained long workouts and spaced the Samsung Health pill.
+
+## 0.134
+- Propagated distance corrections to summaries and linked matched stats to details.
+
+## 0.133
+- Added selected-year summaries, strength boxes and weekly streak markings.
+
+## 0.132
+- Addressed crashes reading Samsung workouts.
+
+## 0.131
+- Introduced local distance edits.
+
+## 0.130
+- Added restore controls and settings gears.
+
+## 0.129
+- Derived race colours from bibs.
+
+## 0.128
+- Added morning run filtering.
+
+## 0.127
+- Matched race picker history to the selected year.
+
+## 0.126
+- Added Settings and separate plan and race backups.
+
+## 0.125
+- Refined Weekly transitions.
+
+## 0.124
+- Added expanded paper labels and notes styling.
+
+## 0.123
+- Updated weekly posters, editing and swapping.
+
+## 0.122
+- Recovered the beta 121 Android project and introduced Runtastic branding. The recovered builds use a different signing certificate from the original beta 121 APK.

@@ -1,0 +1,14 @@
+# Priorities
+
+## Confirmed
+1. Establish the original certificate in protected signing automation. Verify each published release and keep an independent encrypted key backup.
+2. Install the updater manually once. Test a subsequent update through Settings, including cancel, denial, offline recovery and data retention.
+3. Check Samsung permissions, corrections, plan completions, goals, races and settings after each migration.
+
+## Pending validation
+- Measure first-tap frame pacing on a 120 Hz phone. Check the single-window overlay, back gesture and long strength workouts.
+- Confirm any existing XP, journey and achievement stores before extending progression.
+
+## Exploratory and deferred
+- Discuss a My Hub concept for Goals and future progression design.
+- Gradually replace recovered smali with maintainable source behind tested contracts. Review SDK redistribution and library updates before changing dependencies.
