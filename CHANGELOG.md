@@ -1,5 +1,10 @@
 # Runtastic release history
 
+## 0.153
+- Aligned the Milestones count with the Races year selector. Enlarged the cards and centered the stack between the header and section tabs.
+- Soft shadows shift across neighboring cards as the top card turns and lifts.
+- Side cards now spin back beneath the center card without a late change in stacking order.
+
 ## 0.152
 - The outgoing milestone card flips edge-on while the next card slides forward. Card edges now clear before the stack changes order, in both directions.
 - Reversing a drag unwinds the same flip. Fast flings spread rotation across more frames while preserving coast distance.

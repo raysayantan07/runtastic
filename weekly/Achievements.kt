@@ -196,8 +196,9 @@ internal class FoilCard(ctx:Context):View(ctx) {
     private var all=listOf<Medal>()
     private var cards=listOf<Medal>()
     private var pending:List<Medal>?=null
-    private val small get()=min(width*.51f,height*.39f)
-    private val slotY get()=height*.50f
+    private val headerY get()=34f*dp
+    private val small get()=min(width*.55f,height*.42f)
+    private val slotY get()=StackGeometry.center(height.toFloat(),dp)
     private val step get()=max(1f,small*.76f)
     private var pressedCard=-1
     private var anchor=0f
@@ -268,7 +269,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
             when(e.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     pressedCard=when {
-                        abs(e.y-height*.1f)<26*dp && abs(e.x-width*.5f)<75*dp -> -2
+                        abs(e.y-headerY)<26*dp && abs(e.x-width*.5f)<75*dp -> -2
                         cards.isEmpty() || abs(e.y-slotY)>small*.71f -> return false
                         e.x<width*.5f-small*.50f -> (index()-1).coerceAtLeast(0)
                         e.x>width*.5f+small*.50f -> (index()+1).coerceAtMost(cards.lastIndex)
@@ -341,6 +342,31 @@ internal class FoilCard(ctx:Context):View(ctx) {
         Achievements.focus(this,false)
         super.onDetachedFromWindow()
     }
+    // Blur once on a software canvas. Only the projection changes per frame.
+    private val shadowMask=Bitmap.createBitmap(308,398,Bitmap.Config.ARGB_8888).also {
+        val pen=Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color=Color.BLACK
+            maskFilter=BlurMaskFilter(15f,BlurMaskFilter.Blur.NORMAL)
+        }
+        Canvas(it).drawRoundRect(29f,29f,279f,369f,26.5f,26.5f,pen)
+    }
+    private val shadowBounds=RectF(-308f,-398f,308f,398f)
+    private val shade=Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    private fun shadow(c:Canvas,lift:Float=0f) {
+        for(i in 0..6 step 2) {
+            val x=points[i]
+            val y=points[i+1]
+            val h=StackGeometry.elevation(x,y,sy,cx,sx,lift)
+            projected[i]=x*cy+.105f*h
+            projected[i+1]=y*cx+x*sy*sx+.21f*h
+        }
+        if(!matrix.setPolyToPoly(points,0,projected,0,4)) return
+        shade.alpha=((64f-24f*abs(sy))/(1f+lift*.012f)).toInt()
+        c.save()
+        c.concat(matrix)
+        c.drawBitmap(shadowMask,null,shadowBounds,shade)
+        c.restore()
+    }
     private val hinge=DeckHinge()
     private fun offset(d:Float)=small*hinge.offset(d)
     private fun shrink(d:Float)=hinge.scale(d)
@@ -403,9 +429,9 @@ internal class FoilCard(ctx:Context):View(ctx) {
             }
             caption.color=0xff232328.toInt()
             caption.alpha=(fade*255).toInt()
-            c.drawRoundRect(width*.5f-50*dp,height*.1f-20*dp,width*.5f+50*dp,height*.1f+20*dp,24*dp,24*dp,caption)
-            label("${cards.size} / ${all.size}   ⌄",height*.1f+6*dp,17f,0xffffac10.toInt())
-            if(partial) label("PARTIAL HISTORY",height*.1f+38*dp,12f,Color.GRAY)
+            c.drawRoundRect(width*.5f-50*dp,headerY-20*dp,width*.5f+50*dp,headerY+20*dp,24*dp,24*dp,caption)
+            label("${cards.size} / ${all.size}   ⌄",headerY+6*dp,17f,0xffffac10.toInt())
+            if(partial) label("PARTIAL HISTORY",headerY+38*dp,12f,Color.GRAY)
             if(all.isEmpty()) {
                 label("HISTORY UNAVAILABLE",slotY,20f,Color.WHITE)
                 return
@@ -419,8 +445,14 @@ internal class FoilCard(ctx:Context):View(ctx) {
             // Side cards stay opaque so their labels never bleed through.
             val side=if(deck.value>=center) 1 else -1
             for(j in 6 downTo 0) {
-                val i=center+side*(if(j%2==0) -j/2 else (j+1)/2)
-                if(i !in cards.indices || i==selected) continue
+                val i=StackGeometry.layer(center,side,j)
+                if(i !in cards.indices) continue
+                // The selected card owns its depth slot even while spinning.
+                // Closer cards slide over it as they reappear on Back.
+                if(i==selected) {
+                    drawFlight(c,selected,t)
+                    continue
+                }
                 val d=i-deck.value
                 val depth=abs(d)
                 val alpha=fade*(3.45f-depth).coerceIn(0f,1f)
@@ -433,6 +465,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
                 cy=cos(yaw); sy=sin(yaw); cx=1f; sx=0f
                 art.medal=cards[i]
                 if(alpha<1f) c.saveLayerAlpha(-340f,-430f,340f,430f,(alpha*255).toInt())
+                if(j<6) shadow(c)
                 if(abs(sy)>.15f) {
                     plane(c,-4f,0,true)
                     plane(c,0f,0,true)
@@ -449,7 +482,10 @@ internal class FoilCard(ctx:Context):View(ctx) {
                 c.restore()
             }
         }
-        if(selected<0) return
+        if(selected>=0 && fade==0f) drawFlight(c,selected,t)
+    }
+    private fun drawFlight(c:Canvas,selected:Int,t:Float) {
+        c.save()
         art.medal=cards[selected]
         val d=selected-deck.value
         val raw=hinge.angle(selected)
@@ -463,11 +499,13 @@ internal class FoilCard(ctx:Context):View(ctx) {
         c.translate(x+(width*.5f-x)*t+size*motion.x.value,
             slotY+(height*.5f-slotY)*t+size*motion.y.value-span*.14f*sin(PI*t).toFloat())
         c.scale(scale,scale)
+        shadow(c,140f*t.coerceIn(0f,1f)+25f*motion.lift.value)
         aura.alpha=(t.coerceIn(0f,1f)*255).toInt()
         aura.colorFilter=if(art.rainbow || sy>.24f) rose else if(sy<-.24f) ice else null
         c.drawCircle(120*sy,-120*sx,520f,aura)
         for(z in -4..4) plane(c,z.toFloat(),0)
         plane(c,4.3f,1)
         for(z in 5..15 step 2) plane(c,z.toFloat(),2)
+        c.restore()
     }
 }

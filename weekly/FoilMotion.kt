@@ -193,3 +193,18 @@ class DeckHinge {
     }
     fun scale(d:Float)=1f-.045f*min(d*d,1f)-.06f*(abs(d)-1).coerceIn(0f,2f)
 }
+
+object StackGeometry {
+    // The view ends immediately above the 52 dp section row.
+    fun center(height:Float,dp:Float)=(34f*dp+height+26f*dp)*.5f
+
+    fun layer(center:Int,side:Int,rank:Int)=
+        center+side*(if(rank%2==0) -rank/2 else (rank+1)/2)
+
+    // Project each corner along the light direction onto the card below.
+    // Raise the plane just enough for its lowest edge to clear the receiver.
+    fun elevation(x:Float,y:Float,sy:Float,cx:Float,sx:Float,lift:Float):Float {
+        val slope=sy*cx
+        return 24f+lift+250f*abs(slope)+340f*abs(sx)-x*slope+y*sx
+    }
+}
