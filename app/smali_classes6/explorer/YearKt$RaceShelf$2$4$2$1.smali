@@ -257,6 +257,8 @@
 
     move-result v1
 
+    invoke-static {v1}, Ljava/lang/Math;->abs(F)F
+    move-result v1
     sub-float v1, v0, v1
 
     iget-object v2, p0, Lexplorer/YearKt$RaceShelf$2$4$2$1;->$slide:Landroidx/compose/animation/core/Animatable;

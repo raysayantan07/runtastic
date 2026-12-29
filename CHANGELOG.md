@@ -1,5 +1,9 @@
 # Runtastic release history
 
+## 0.168
+- Race cards exit left while Milestones enters from the right. The reverse swipe brings Races back from the left.
+- Leaving Milestones for Training now sends cards off individually and shrinks the count in place.
+
 ## 0.167
 - Races and its year selector now use the footer transition when switching sections in either direction.
 - Milestone cards follow staggered spring paths as the count pops in place. The glow spreads from the centre after settling, with 20% more intensity.

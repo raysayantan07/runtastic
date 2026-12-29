@@ -157,13 +157,20 @@ class DeckMotion {
     }
 }
 
-// The mounted page owns the frame until its last visible element has exited.
-// Keep each spring alive through a reversal, including during the handoff.
+// Keep both surfaces mounted while their paths overlap.
 class ShelfMotion(initial:Int) {
-    var page=initial
-        private set
     var target=initial
         private set
+    private var active=true
+    var races=initial==0
+        private set
+    var gallery=initial==1
+        private set
+    fun footer(visible:Boolean) {
+        if(active==visible) return
+        active=visible
+        elapsed=0f
+    }
     private var away=if(initial==0) 0f else 1f
     private var velocity=0f
     val departure get()=(away/.86f).coerceIn(0f,1f)
@@ -171,7 +178,7 @@ class ShelfMotion(initial:Int) {
     val pill=FoilMotion.Spring(initial.toFloat())
     val glow=FoilMotion.Spring(initial.toFloat())
     private var elapsed=0f
-    private var hidden=false
+
     var settled=true
         private set
     fun go(dest:Int) {
@@ -179,7 +186,7 @@ class ShelfMotion(initial:Int) {
         target=dest
         elapsed=0f
         settled=false
-        hidden=false
+        if(dest==1) gallery=true else races=true
     }
     // Closed-form damped spring with YearScreen's exact footer specs and cutoff.
     private fun race(dt:Float):Boolean {
@@ -195,52 +202,39 @@ class ShelfMotion(initial:Int) {
         away=target+f*(delta*c+(velocity+decay*delta)*s)
         velocity=f*(velocity*c-(decay*velocity+k*delta)*s)
         if(out && departure==1f) {
-            if(hidden) {
-                away=1f
-                velocity=0f
-                page=1
-                elapsed=0f
-                hidden=false
-            }
-            hidden=true
-            return true
+            away=1f
+            velocity=0f
+            races=false
+            return false
         }
         if(!out && abs(away)<.001f && abs(velocity)<.05f) {
             away=0f
             velocity=0f
-            settled=true
             return false
         }
         return true
     }
     fun step(dt:Float):Boolean {
-        if(page==0) return race(dt)
-        elapsed+=dt
-        val enter=target==1
+        val racing=races && race(dt)
+        val enter=target==1 && active
+        val goal=if(enter) 1f else 0f
+        // Give the lead race card room, then launch while it is still visible.
+        if(!enter || departure>=.32f) elapsed+=dt
         var moving=false
         for(i in cards.indices) {
             val card=cards[i]
             val rank=if(enter) i else 6-i
-            if(elapsed>=rank*.028f || card.speed!=0f) card.target=target.toFloat()
+            if(elapsed>rank*.028f || card.speed!=0f) card.target=goal
             val speed=if(enter) 1.10f-.043f*i else 1.38f-.032f*rank
-            card.advance(dt*speed,false)
-            if(abs(card.value-target)>.003f || abs(card.speed)>.065f) moving=true
+            if(card.advance(dt*speed,false) || card.value!=goal) moving=true
         }
-        if(!enter || elapsed>.105f || pill.speed!=0f) pill.target=target.toFloat()
-        pill.advance(dt*1.25f,false)
-        moving=moving || abs(pill.value-target)>.003f || abs(pill.speed)>.065f
-        settled=!moving && enter
-        glow.target=if(settled) 1f else 0f
+        if(!enter || elapsed>.105f || pill.speed!=0f) pill.target=goal
+        moving=pill.advance(dt*1.25f,false) || pill.value!=goal || moving
+        settled=!moving && !racing
+        glow.target=if(settled && enter) 1f else 0f
         val lighting=glow.advance(dt*(if(enter) .48f else 1.6f),false)
-        if(!moving && !enter && glow.value<.005f) {
-            page=0
-            hidden=false
-            for(card in cards) { card.value=0f; card.speed=0f }
-            pill.value=0f; pill.speed=0f
-            glow.value=0f; glow.speed=0f
-            return true
-        }
-        return moving || lighting
+        if(target==0 && !moving && glow.value<.005f) gallery=false
+        return !settled || lighting
     }
 }
 // Remember which card left the center for this interval. Reversing a drag

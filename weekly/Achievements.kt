@@ -16,10 +16,11 @@ class RunAim(val sample:Boolean) {
 
 object Achievements {
     @JvmStatic fun raceYear(show:Boolean):Boolean {
-        ShelfFlight.ready(0)
         return ShelfFlight.year(show)
     }
-    @JvmStatic fun raceDeparture(footer:()->Float):()->Float = { max(footer(),ShelfFlight.offset()) }
+    @JvmStatic fun showRaces()=ShelfFlight.races()
+    @JvmStatic fun showGallery()=ShelfFlight.gallery()
+    @JvmStatic fun raceDeparture(footer:()->Float):()->Float = { footer()-ShelfFlight.offset() }
     private val state=angle()
     private var owner=java.lang.ref.WeakReference<FoilCard>(null)
     private val onBack:()->Unit={ owner.get()?.closeCard(); Unit }
@@ -522,7 +523,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
     override fun onTouchEvent(e:MotionEvent):Boolean {
         if(e.actionMasked==MotionEvent.ACTION_DOWN) held=false
         if(held) return true
-        if(gallery.closing || (inBinder && spread.value!=1f)) return true
+        if(!ShelfFlight.flight.settled || gallery.closing || (inBinder && spread.value!=1f)) return true
         if(gallery.selected<0) {
             when(e.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
@@ -702,7 +703,6 @@ internal class FoilCard(ctx:Context):View(ctx) {
         c.restore()
     }
     override fun onDraw(c:Canvas) {
-        ShelfFlight.ready(1)
         val entry=ShelfFlight.flight
         val now=System.nanoTime()
         val frame=drawingTime

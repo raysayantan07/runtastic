@@ -610,20 +610,29 @@
 
 .method public static achievementPage(Lexplorer/RaceBook;FZLkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;Lexplorer/YearKt$YearScreen$13$1;)V
     .locals 8
-    const/4 v0,-1
-    invoke-static {v0}, Lexplorer/TicketBridge;->achievementSection(I)I
+    const v0,0x7851314
+    invoke-interface {p4,v0}, Landroidx/compose/runtime/Composer;->startReplaceGroup(I)V
+    invoke-static {}, Lexplorer/Achievements;->showRaces()Z
     move-result v0
-    if-nez v0,:foil
+    if-eqz v0,:foil
     const v0,0x7851311
     invoke-interface {p4,v0}, Landroidx/compose/runtime/Composer;->startReplaceGroup(I)V
     invoke-static {p2}, Lexplorer/Achievements;->raceYear(Z)Z
     move-result p2
     invoke-static {p3}, Lexplorer/Achievements;->raceDeparture(Lkotlin/jvm/functions/Function0;)Lkotlin/jvm/functions/Function0;
     move-result-object p3
+    move-object v7,p5
     const/4 p5,0
     invoke-static/range {p0 .. p5}, Lexplorer/YearKt;->access$RaceShelf-uFdPcIQ(Lexplorer/RaceBook;FZLkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;I)V
-    goto :tabs
+    invoke-interface {p4}, Landroidx/compose/runtime/Composer;->endReplaceGroup()V
+    move-object p5,v7
     :foil
+    invoke-interface {p4}, Landroidx/compose/runtime/Composer;->endReplaceGroup()V
+    const v0,0x7851315
+    invoke-interface {p4,v0}, Landroidx/compose/runtime/Composer;->startReplaceGroup(I)V
+    invoke-static {}, Lexplorer/Achievements;->showGallery()Z
+    move-result v0
+    if-eqz v0,:tabs
     const v0,0x7851312
     invoke-interface {p4,v0}, Landroidx/compose/runtime/Composer;->startReplaceGroup(I)V
     invoke-static {}, Lexplorer/Achievements;->focused()Z
@@ -637,9 +646,6 @@
     sget-object v1,Landroidx/compose/ui/Modifier;->Companion:Landroidx/compose/ui/Modifier$Companion;
     invoke-static {v1}, Lexplorer/TicketBridge;->aboveSections(Landroidx/compose/ui/Modifier;)Landroidx/compose/ui/Modifier;
     move-result-object v1
-    invoke-static {v1,p3}, Lexplorer/SectionTransition;->gallery(Ljava/lang/Object;Lkotlin/jvm/functions/Function0;)Ljava/lang/Object;
-    move-result-object v1
-    check-cast v1,Landroidx/compose/ui/Modifier;
     invoke-virtual {p0}, Lexplorer/RaceBook;->getEntries()Landroidx/compose/runtime/snapshots/SnapshotStateList;
     move-result-object v2
     iget-object v3,p5,Lexplorer/YearKt$YearScreen$13$1;->$loaded:Landroidx/compose/runtime/snapshots/SnapshotStateMap;
@@ -667,6 +673,7 @@
     const/4 v4,0
     const/4 v5,0
     invoke-static/range {v0 .. v5}, Landroidx/compose/ui/viewinterop/AndroidView_androidKt;->AndroidView(Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
+    invoke-interface {p4}, Landroidx/compose/runtime/Composer;->endReplaceGroup()V
     :tabs
     invoke-interface {p4}, Landroidx/compose/runtime/Composer;->endReplaceGroup()V
     const v0,0x7851313

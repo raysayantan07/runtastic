@@ -1,6 +1,7 @@
 # Priorities
 
 ## Confirmed
+- Verify the overlapping leftward Races exit and individual Milestones exit to Training on device.
 - Check both Achievements section directions and rapid reversals on device, including year selector, staggered cards and glow boundaries.
 - Verify race glow behind both footer rows, haptics on taps and swipes, and expanded Legacy lighting on device.
 - Review adaptive launcher masks, five new metal emblems and the 36-second ambient glow on device.
