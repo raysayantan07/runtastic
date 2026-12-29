@@ -1,5 +1,8 @@
 # Runtastic release history
 
+## 0.147
+- Restored the Weekly and Yearly tabs when Training opens on Weekly or returns from My Achievements. Both views now keep the same section row visible.
+
 ## 0.146
 - Matched Races and Milestones label sizing and selection emphasis to Weekly and Yearly.
 - The section rows share one spring so they pop out and back in without overlapping during page changes.

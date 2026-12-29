@@ -11,7 +11,14 @@ fun main() {
                 check(m.amount(t,true)*m.amount(t,false)==0f)
             }
         }
-        for(page in listOf(1,3,1,2,3,1,3,1)) {
+        // Cold launch on Weekly, switch within Training, then return from Achievements.
+        for(page in listOf(0,1,0,3,0,2,0)) {
+            move(page,rate)
+            val t=m.spring.value
+            check(m.amount(t,false)==if(page==0 || page==1) 1f else 0f)
+            check(m.amount(t,true)==if(page==3) 1f else 0f)
+        }
+        for(page in listOf(0,3,1,2,3,0,3,1)) {
             move(page,rate/12)
             move(if(page==3) 1 else 3,rate/20)
             move(page,rate)

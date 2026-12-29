@@ -67,7 +67,11 @@ class FoilMotion {
 // A single signed coordinate gives only one row ownership of the tab strip.
 class SectionMotion {
     val spring=FoilMotion.Spring()
-    fun target(page:Int) = when(page) { 1 -> -1f; 3 -> 1f; else -> 0f }
+    fun target(page:Int) = when(page) {
+        0, 1 -> -1f // Weekly and Yearly share Training’s section row.
+        3 -> 1f
+        else -> 0f
+    }
     fun amount(position:Float,achievements:Boolean):Float {
         val directed=if(achievements) position else -position
         return ((directed-.12f)/.88f).coerceIn(0f,1.16f)

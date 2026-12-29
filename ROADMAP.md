@@ -1,7 +1,7 @@
 # Priorities
 
 ## Confirmed
-- Check rapid Training and My Achievements switches, two-line footer spacing, tab gestures and milestone grain on a phone.
+- Check Weekly on cold launch, rapid Training and My Achievements switches, two-line footer spacing, tab gestures and milestone grain on a phone.
 - Check goal chart alignment, protected break stripes and compact rest cards on a phone.
 1. Maintain verified Actions signing with the original certificate and an independent encrypted key backup. Baseline 0.141 published.
 2. Install published 0.142 manually once and test the upgrade to 0.143. Test a subsequent update through Settings, including cancel, denial, offline recovery and data retention.
