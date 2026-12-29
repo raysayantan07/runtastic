@@ -157,7 +157,9 @@
 
     const/4 v0, 0x1
 
-    invoke-interface {p1, v0}, Landroidx/compose/ui/graphics/GraphicsLayerScope;->setClip(Z)V
+    # v0 remains one for the transition alpha below.
+    const/4 v4, 0x0
+    invoke-interface {p1, v4}, Landroidx/compose/ui/graphics/GraphicsLayerScope;->setClip(Z)V
 
     iget v1, p0, Lexplorer/YearKt$RaceShelf$2$4$2$1;->$width:F
 

@@ -294,7 +294,7 @@ internal class Silver(context:Context) {
             c.drawRoundRect(-222f,249f,222f,300f,18f,18f,p)
         }
         text(c,medal.category,0f,227f,21f,.18f,lettering)
-        text(c,"RUNTASTIC",-146f,281f,15f,.24f,lettering)
+        text(c,medal.metal,if(rainbow) -108f else -146f,281f,15f,if(rainbow) .13f else .24f,lettering)
         text(c,medal.legacySerial,156f,281f,15f,.21f,lettering)
         if(medal.count>1) {
             c.drawRoundRect(115f,-321f,222f,-261f,28f,28f,paint(dark))

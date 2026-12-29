@@ -94580,9 +94580,8 @@
 
     move-result-object v0
 
-    invoke-static {v0}, Landroidx/compose/ui/draw/ClipKt;->clipToBounds(Landroidx/compose/ui/Modifier;)Landroidx/compose/ui/Modifier;
-
-    move-result-object v8
+    # Keep reel measurements and hit targets, allow radial light to overflow.
+    move-object v8, v0
 
     .local v8, "modifier$iv":Landroidx/compose/ui/Modifier;
     sget-object v0, Landroidx/compose/ui/Alignment;->Companion:Landroidx/compose/ui/Alignment$Companion;

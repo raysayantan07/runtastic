@@ -1,5 +1,10 @@
 # Runtastic release history
 
+## 0.166
+- The milestone count pill keeps its tap action without the arrow. Legacy cards now show their metal tier beside the serial.
+- The subtle moving glow remains behind expanded bronze, silver and gold Legacy cards. Chromatic lighting stays distinct.
+- Race light can extend behind the section and footer controls. Races and Milestones now use the same selection pulse as Training for taps and swipes.
+
 ## 0.165
 - New raised Legacy emblems for Single Run, Yearly Distance, Lifetime, Yearly Workouts and Runtastic.
 - The Runtastic mark is also the new ivory-on-black Android launcher icon.

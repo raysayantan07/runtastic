@@ -133,7 +133,7 @@ private class Sections(ctx:Context):LinearLayout(ctx) {
     }
     private fun select(index:Int,speed:Float=0f) {
         if(index!=tactile) {
-            performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+            sectionTick(this)
             tactile=index
         }
         selected=index
@@ -175,7 +175,7 @@ private class Sections(ctx:Context):LinearLayout(ctx) {
                     tab.value=edge+.14f*tanh(raw-edge)
                     if((tactile==0 && raw>.53f) || (tactile==1 && raw<.47f)) {
                         tactile=1-tactile
-                        performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                        sectionTick(this)
                     }
                     styleTabs()
                 }
@@ -734,6 +734,16 @@ internal class FoilCard(ctx:Context):View(ctx) {
         else postDelayed(wake,50)
         hinge.update(deck.value)
         val center=index()
+        if(!arcane && cards.isNotEmpty()) {
+            val expanded=if(inBinder) grid.getOrNull(selected) else cards.getOrNull(selected)
+            val keep=expanded!=null && expanded.count>0 && expanded.level<3
+            val intensity=when {
+                inBinder -> if(keep) 1f-fade else 0f
+                keep -> 1f
+                else -> fade
+            }
+            if(intensity>0f) drawAmbient(c,now,intensity)
+        }
         if(fade>0f) {
             fun label(str:String,y:Float,size:Float,color:Int) {
                 caption.textSize=size*dp
@@ -744,7 +754,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
             caption.color=0xff232328.toInt()
             caption.alpha=(fade*255).toInt()
             c.drawRoundRect(width*.5f-50*dp,headerY-20*dp,width*.5f+50*dp,headerY+20*dp,24*dp,24*dp,caption)
-            label("${all.count { it.count>0 }} / ${all.size}   ⌄",headerY+6*dp,17f,0xffffac10.toInt())
+            label("${all.count { it.count>0 }} / ${all.size}",headerY+6*dp,17f,0xffffac10.toInt())
             if(partial) label("PARTIAL HISTORY",headerY+38*dp,12f,Color.GRAY)
             if(all.isEmpty()) {
                 label("HISTORY UNAVAILABLE",slotY,20f,Color.WHITE)
@@ -760,9 +770,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
                 if(selected>=0) drawFlight(c,selected,t)
                 return
             }
-            if(!arcane) {
-                drawAmbient(c,now,fade)
-            } else {
+            if(arcane) {
                 c.save()
                 c.translate(width*.5f,slotY)
                 c.scale(width*.87f,small*1.43f)

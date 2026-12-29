@@ -38,7 +38,7 @@ with zipfile.ZipFile(apk) as z:
  assert "Landroidx/compose/runtime/snapshots/SnapshotStateList;->toList()Ljava/util/List;" in set(methods(z.read("classes.dex")))
  assert "Landroidx/compose/runtime/snapshots/SnapshotStateMap;->toMap()Ljava/util/Map;" in set(methods(z.read("classes.dex")))
  refs={x for x in e if x.startswith('Lexplorer/TicketBridge;')}
- assert len(refs)==31 and refs<=m,refs-m
+ assert len(refs)==32 and refs<=m,refs-m
  calls={x for x in m if x.startswith(('Lexplorer/Tickets;','Lexplorer/Warp;','Lexplorer/Paper;','Lexplorer/Settings;','Lexplorer/RaceWindow;','Lexplorer/Morning;','Lexplorer/BibTint;','Lexplorer/YearData;','Lexplorer/YearPicker;','Lexplorer/Expanded;','Lexplorer/Matched;','Lexplorer/Achievements;','Lexplorer/SectionTransition;'))}
  for dex in (main,z.read("classes2.dex"),z.read("classes4.dex")):
   calls.update(x for x in methods(dex) if x.startswith(("Lexplorer/DistanceEdit;","Lexplorer/Updates;")))

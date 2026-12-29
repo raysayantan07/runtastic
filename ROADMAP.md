@@ -1,6 +1,7 @@
 # Priorities
 
 ## Confirmed
+- Verify race glow behind both footer rows, haptics on taps and swipes, and expanded Legacy lighting on device.
 - Review adaptive launcher masks, five new metal emblems and the 36-second ambient glow on device.
 - Check the immediate Legacy return from both faces, carousel glow and long workout lines on device.
 - Check raised split-star clearance and long category names on tilted Legacy cards.

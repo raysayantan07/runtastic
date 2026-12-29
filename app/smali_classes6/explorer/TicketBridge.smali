@@ -726,3 +726,9 @@
     move-result v0
     return v0
 .end method
+
+.method public static sectionTick(Landroid/view/View;)V
+    .locals 0
+    invoke-static {p0}, Lexplorer/YearKt;->access$selectionTick(Landroid/view/View;)V
+    return-void
+.end method
