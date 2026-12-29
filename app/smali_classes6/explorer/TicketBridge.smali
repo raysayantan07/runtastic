@@ -608,7 +608,7 @@
     return v0
 .end method
 
-.method public static achievementPage(Lexplorer/RaceBook;FZLkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;I)V
+.method public static achievementPage(Lexplorer/RaceBook;FZLkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;Ljava/util/Map;)V
     .locals 8
     const/4 v0,-1
     invoke-static {v0}, Lexplorer/TicketBridge;->achievementSection(I)I
@@ -616,20 +616,30 @@
     if-nez v0,:foil
     const v0,0x7851311
     invoke-interface {p4,v0}, Landroidx/compose/runtime/Composer;->startReplaceGroup(I)V
+    const/4 p5,0
     invoke-static/range {p0 .. p5}, Lexplorer/YearKt;->access$RaceShelf-uFdPcIQ(Lexplorer/RaceBook;FZLkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;I)V
     goto :tabs
     :foil
     const v0,0x7851312
     invoke-interface {p4,v0}, Landroidx/compose/runtime/Composer;->startReplaceGroup(I)V
+    invoke-static {}, Lexplorer/Achievements;->focused()Z
+    move-result v0
+    invoke-static {}, Lexplorer/Achievements;->dismiss()Lkotlin/jvm/functions/Function0;
+    move-result-object v1
+    const/4 v2,0
+    invoke-static {v0,v1,p4,v2,v2}, Landroidx/activity/compose/BackHandlerKt;->BackHandler(ZLkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;II)V
     invoke-static {}, Lexplorer/Achievements;->card()Lkotlin/jvm/functions/Function1;
     move-result-object v0
     sget-object v1,Landroidx/compose/ui/Modifier;->Companion:Landroidx/compose/ui/Modifier$Companion;
     invoke-static {v1}, Lexplorer/TicketBridge;->aboveSections(Landroidx/compose/ui/Modifier;)Landroidx/compose/ui/Modifier;
     move-result-object v1
-    const/4 v2,0
+    invoke-virtual {p0}, Lexplorer/RaceBook;->getEntries()Landroidx/compose/runtime/snapshots/SnapshotStateList;
+    move-result-object v2
+    invoke-static {p5,v2}, Lexplorer/Achievements;->update(Ljava/util/Map;Ljava/util/List;)Lkotlin/jvm/functions/Function1;
+    move-result-object v2
     move-object v3,p4
     const/4 v4,0
-    const/4 v5,4
+    const/4 v5,0
     invoke-static/range {v0 .. v5}, Landroidx/compose/ui/viewinterop/AndroidView_androidKt;->AndroidView(Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
     :tabs
     invoke-interface {p4}, Landroidx/compose/runtime/Composer;->endReplaceGroup()V

@@ -4,7 +4,7 @@
 
 An Android training planner and workout journal with Samsung Health integration. Plan a week, review completed sessions, browse yearly activity, archive races with bibs, and export a single workout for coaching.
 
-My Achievements groups the race collection and interactive milestone cards. In Milestones, drag the Sub 30 5K card to tilt it and swipe past halfway to see the target pace.
+My Achievements groups the race collection and interactive milestone cards. In Milestones, tap a card to lift it, drag to tilt, swipe to flip and use Back to return to the gallery.
 
 ## Install
 

@@ -1,5 +1,10 @@
 # Runtastic release history
 
+## 0.148
+- Added haptic ticks when switching between Races and Milestones.
+- Milestones opens as an earned-card gallery with previews. Tap a card to lift, tilt or flip it. Android Back spins it into its original slot.
+- Sub 30 5K has flowing dotted contours and paper fibers. Finish 5 Races features moving rainbow foil and a live finish count.
+
 ## 0.147
 - Restored the Weekly and Yearly tabs when Training opens on Weekly or returns from My Achievements. Both views now keep the same section row visible.
 

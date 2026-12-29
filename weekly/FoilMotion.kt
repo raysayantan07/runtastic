@@ -77,3 +77,37 @@ class SectionMotion {
         return ((directed-.12f)/.88f).coerceIn(0f,1.16f)
     }
 }
+
+class GalleryMotion {
+    val focus=FoilMotion.Spring()
+    val spin=FoilMotion.Spring()
+    var selected=-1
+        private set
+    val closing get()=selected>=0 && focus.target==0f
+    fun open(index:Int) {
+        selected=index
+        focus.target=1f
+        spin.value=if(index==0) -30f else 30f
+        spin.target=0f
+    }
+    fun close(yaw:Float,speed:Float) {
+        if(selected<0 || closing) return
+        focus.target=0f
+        spin.value+=yaw
+        spin.speed+=speed.coerceIn(-420f,420f)
+        val dir=if(kotlin.math.abs(speed)>60) sign(speed) else if(selected==0) -1f else 1f
+        spin.target=360f*(round(spin.value/360)+dir)
+    }
+    fun step(dt:Float):Boolean {
+        val moving=focus.advance(dt,false) or spin.advance(dt*.81f,false)
+        if(!moving && closing) {
+            selected=-1
+            spin.value=0f
+            spin.target=0f
+        }
+        return moving
+    }
+}
+
+fun subThirty(meters:Double?,seconds:Double?) =
+    meters!=null && meters.isFinite() && meters>=5000 && seconds!=null && seconds>0 && seconds<1800

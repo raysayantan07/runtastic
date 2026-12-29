@@ -9756,7 +9756,10 @@
     .local v53, "propagateMinConstraints$iv":Z
     move v8, v2
 
-    invoke-static/range {v3 .. v8}, Lexplorer/TicketBridge;->achievementPage(Lexplorer/RaceBook;FZLkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;I)V
+    move-object/from16 v8,p0
+    iget-object v8,v8,Lexplorer/YearKt$YearScreen$13$1;->$loaded:Landroidx/compose/runtime/snapshots/SnapshotStateMap;
+    invoke-static/range {v3 .. v8}, Lexplorer/TicketBridge;->achievementPage(Lexplorer/RaceBook;FZLkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;Ljava/util/Map;)V
+    const/4 v8,0
 
     .line 537
     nop
@@ -22156,7 +22159,7 @@
     invoke-static {v7}, Lexplorer/TicketBridge;->achievementSection(I)I
     move-result v7
     if-eqz v7,:subtitle_ready
-    const-string v6, "SUB 30  5K"
+    const-string v6, "MILESTONES"
     :subtitle_ready
     move-object/from16 v139, v6
 

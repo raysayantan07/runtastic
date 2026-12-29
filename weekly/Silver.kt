@@ -26,24 +26,51 @@ internal class Silver(context:Context) {
         val pixels=IntArray(128*128) { Color.argb(random.nextInt(24),55,48,88) }
         BitmapShader(Bitmap.createBitmap(pixels,128,128,Bitmap.Config.ARGB_8888),Shader.TileMode.REPEAT,Shader.TileMode.REPEAT)
     }
-    // Precompute a feathered strip of tiny silver flakes. Only its transform
-    // and brightness change during the sweep, with transparent clamped edges.
-    private val flakes=run {
-        val random=java.util.Random(145)
-        val pixels=IntArray(256*256) { index ->
-            val t=(index%256)/255f
-            val envelope=sin(PI*t).pow(3).toFloat()
-            val glint=random.nextFloat()
-            val color=when {
-                glint>.965f -> 0xfaffffff.toInt()
-                glint>.70f -> 0xa0d5faff.toInt()
-                glint<.20f -> 0x644c4287
-                else -> 0x44fff5ff
-            }
-            Color.argb((Color.alpha(color)*envelope).toInt(),Color.red(color),Color.green(color),Color.blue(color))
+    var rainbow=false
+    var finishes=0
+    private val spectrum=LinearGradient(-210f,-296f,214f,284f,intArrayOf(
+        0xff1c60ff.toInt(),0xff65fcff.toInt(),0xffb652ff.toInt(),0xffff169a.toInt(),
+        0xffff8029.toInt(),0xffffed28.toInt(),0xff39ff93.toInt(),0xff00eafa.toInt(),0xff5c39ff.toInt()
+    ),null,Shader.TileMode.MIRROR)
+    private val glow=RadialGradient(0f,0f,235f,intArrayOf(0xeeffffff.toInt(),0x86ffdb65.toInt(),0x00ff2080),null,Shader.TileMode.CLAMP)
+    private val fibers=run {
+        val texture=Bitmap.createBitmap(256,256,Bitmap.Config.ARGB_8888)
+        val paper=Canvas(texture)
+        val random=java.util.Random(5)
+        val pen=Paint(Paint.ANTI_ALIAS_FLAG)
+        repeat(3200) {
+            val x=random.nextFloat()*256
+            val y=random.nextFloat()*256
+            pen.color=if(random.nextBoolean()) 0x28ffffff else 0x13453159
+            pen.strokeWidth=.35f+random.nextFloat()
+            paper.drawLine(x,y,x+random.nextFloat()*9-4,y+random.nextFloat()*6-3,pen)
         }
-        BitmapShader(Bitmap.createBitmap(pixels,256,256,Bitmap.Config.ARGB_8888),
-            Shader.TileMode.CLAMP,Shader.TileMode.REPEAT)
+        BitmapShader(texture,Shader.TileMode.REPEAT,Shader.TileMode.REPEAT)
+    }
+    private val outline=Path().apply { addRoundRect(panel,53f,53f,Path.Direction.CW) }
+    private val dots=FloatArray(70*2)
+    private fun currents(c:Canvas,time:Float) {
+        c.save()
+        c.clipPath(outline)
+        val phase=time*2*PI
+        val dot=paint(Color.WHITE)
+        dot.strokeCap=Paint.Cap.ROUND
+        for(row in -5..38) {
+            val wave=sin(row*.35+phase)
+            val offset=(time*8%1)*10f
+            val strength=(.5+.5*cos(row*.43-phase*2)).pow(3)
+            dot.color=if(row%3==0) 0xff7562ca.toInt() else Color.WHITE
+            dot.alpha=(32+strength*147).toInt()
+            dot.strokeWidth=(1.6+strength*2.4).toFloat()
+            for(i in 0..69) {
+                val x=i*10f-350+offset
+                dots[i*2]=x
+                dots[i*2+1]=(-340+row*20+x*.16+38*sin(x*.009+phase+row*.12)+wave*12).toFloat()
+            }
+            c.drawPoints(dots,dot)
+        }
+        dot.strokeCap=Paint.Cap.BUTT
+        c.restore()
     }
     private val star=Path().apply {
         moveTo(-6f,-190f)
@@ -90,44 +117,49 @@ internal class Silver(context:Context) {
         shift.setRotate(-16f+32*y)
         shift.postTranslate(-410*x+180*y,180*y)
         beam.setLocalMatrix(shift)
-        c.drawRoundRect(panel,53f,53f,paint(Color.WHITE,foil))
-        c.drawRoundRect(panel,53f,53f,paint(Color.WHITE,beam))
-        c.drawRoundRect(panel,53f,53f,paint(Color.WHITE,grain))
-        if(sweep>0f && sweep<1f) {
-            shift.setTranslate(-128f,-sweep*180f)
-            shift.postRotate(21f)
-            shift.postTranslate(-500f+sweep*1000f,0f)
-            flakes.setLocalMatrix(shift)
-            val shimmer=paint(Color.WHITE,flakes)
-            shimmer.alpha=(255f*minOf(1f,sweep*4f,(1-sweep)*3.4f)).toInt()
-            c.drawRoundRect(panel,53f,53f,shimmer)
+        if(rainbow) {
+            val phase=sweep*2*PI
+            shift.setRotate(x*54f+18*sin(phase).toFloat()+12f)
+            shift.postTranslate(x*380+95*sin(phase).toFloat(),y*350+65*cos(phase).toFloat())
+            spectrum.setLocalMatrix(shift)
+            c.drawRoundRect(panel,53f,53f,paint(Color.WHITE,spectrum))
+            shift.setTranslate(-x*320+205*cos(phase).toFloat(),270*sin(phase).toFloat()-250*y)
+            glow.setLocalMatrix(shift)
+            c.drawRoundRect(panel,53f,53f,paint(Color.WHITE,glow))
+            c.drawRoundRect(panel,53f,53f,paint(0x94ffffff.toInt(),beam))
+        } else {
+            c.drawRoundRect(panel,53f,53f,paint(Color.WHITE,foil))
+            c.drawRoundRect(panel,53f,53f,paint(Color.WHITE,beam))
+            c.drawRoundRect(panel,53f,53f,paint(Color.WHITE,fibers))
+            currents(c,sweep)
         }
+        c.drawRoundRect(panel,53f,53f,paint(Color.WHITE,grain))
         c.drawRoundRect(panel,53f,53f,paint(Color.WHITE,bevel,3f))
         c.drawRoundRect(-247f,-337f,247f,337f,50f,50f,paint(0x9affffff.toInt(),null,1.5f))
         if(front) {
             c.save()
             c.translate(0f,-72f)
-            arc(c,"SUB 30  •  5K",true)
+            arc(c,if(rainbow) "FINISH 5 RACES" else "SUB 30  •  5K",true)
             arc(c,"MILESTONE",false)
             c.restore()
         } else {
-            text(c,"TIME TARGET",0f,-145f,23f,.43f)
-            text(c,"30:00",0f,48f,151f,-.025f)
+            text(c,if(rainbow) "RACE FINISHES" else "TIME TARGET",0f,-145f,23f,.43f)
+            text(c,if(rainbow) "05" else "30:00",0f,48f,151f,-.025f)
             c.drawLine(-170f,83f,170f,83f,paint(ink,null,1.3f))
-            text(c,"5 KM   /   UNDER 6:00 PER KM",0f,125f,18f,.17f)
+            text(c,if(rainbow) "$finishes FINISHED   /   5 REQUIRED" else "5 KM   /   UNDER 6:00 PER KM",0f,125f,18f,.17f)
         }
         val dark=0xe72b3048.toInt()
         c.drawRoundRect(-222f,192f,-142f,245f,18f,18f,paint(dark))
         c.drawRoundRect(-138f,192f,138f,245f,18f,18f,p)
         c.drawRoundRect(142f,192f,222f,245f,18f,18f,p)
         c.drawRoundRect(-222f,249f,222f,300f,18f,18f,p)
-        text(c,"5K",-182f,227f,21f,.08f,Color.WHITE)
-        text(c,"SUB 30",0f,227f,21f,.18f,Color.WHITE)
-        text(c,"01",182f,227f,21f,.1f,Color.WHITE)
+        text(c,if(rainbow) "05" else "5K",-182f,227f,21f,.08f,Color.WHITE)
+        text(c,if(rainbow) "RACES" else "SUB 30",0f,227f,21f,.18f,Color.WHITE)
+        text(c,if(rainbow) "02" else "01",182f,227f,21f,.1f,Color.WHITE)
         c.drawLine(-115f,218f,-57f,218f,paint(Color.WHITE,null,1f))
         c.drawLine(57f,218f,115f,218f,p)
         text(c,"RUNTASTIC",-146f,281f,15f,.24f,Color.WHITE)
-        text(c,"SPD–001",156f,281f,15f,.21f,Color.WHITE)
+        text(c,if(rainbow) "RCE–002" else "SPD–001",156f,281f,15f,.21f,Color.WHITE)
     }
     fun emblem(c:Canvas,front:Boolean,z:Float,x:Float,y:Float) {
         c.translate(0f,if(front) -72f else -237f)
@@ -147,6 +179,7 @@ internal class Silver(context:Context) {
         shift.setTranslate(x*300f,y*280f)
         silver.setLocalMatrix(shift)
         c.drawPath(star,paint(Color.WHITE,silver))
+        if(rainbow) c.drawPath(star,paint(0x99ffffff.toInt(),spectrum))
         c.drawPath(star,paint(0xaaffffff.toInt(),beam))
         c.drawPath(star,paint(Color.WHITE,bevel,5f))
         c.drawPath(star,paint(0xeeffffff.toInt(),null,1.8f))
