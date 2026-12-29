@@ -21,7 +21,7 @@ internal class CardCache(private val view:View) {
             canvas.translate(182f,245f)
             canvas.scale(.7f,.7f)
             art.medal=m
-            art.face(canvas,true,0f,0f,.18f)
+            art.face(canvas,true,0f,0f,.18f,bake=true)
             art.emblem(canvas,true,15f,0f,0f)
             image.prepareToDraw()
             view.post {

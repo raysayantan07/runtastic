@@ -1,6 +1,7 @@
 # Priorities
 
 ## Confirmed
+- Check Legacy silver diagonal highlights, gold surface relief and bronze lettering contrast at different tilt angles on device.
 - Check Arcane foil contrast, raised hand and title clearance, carousel angle and switching back to Legacy on device.
 - Verify a Samsung re-read and distance backup restore on a test device across workout details, goals, race selection and annual totals.
 - Verify secret card contrast and the rightward Milestones exit from both carousel and binder on the phone.

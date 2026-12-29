@@ -12,10 +12,11 @@ internal class Silver(context:Context) {
     private val p=Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val panel=RectF(-250f,-340f,250f,340f)
     private val shift=Matrix()
-    private val foil=LinearGradient(-300f,-340f,235f,300f,
-        intArrayOf(0xff777ee1.toInt(),0xffd8c8ff.toInt(),0xfff2fbff.toInt(),0xffc2caf4.toInt(),
-            0xfff4dafa.toInt(),0xfff9faff.toInt(),0xffb3f6fc.toInt(),0xffffedc8.toInt(),
-            0xffffcdf0.toInt(),0xffcac9ff.toInt(),0xff87b9fa.toInt()),floatArrayOf(0f,.14f,.26f,.37f,.46f,.54f,.63f,.685f,.735f,.82f,1f),Shader.TileMode.MIRROR)
+    private val finishMap by lazy { LegacyFinish(context.applicationContext) }
+    val standard get()=!rainbow && !secretMetal && medal.count>0
+    fun previewLight(c:Canvas,x:Float,time:Float,alpha:Float) {
+        finishMap.light(c,medal.level,x,0f,time,.83f*alpha)
+    }
     private val beam=LinearGradient(-140f,0f,140f,90f,
         intArrayOf(0x0017beff,0x5829fcef,0xacffffff.toInt(),0x75ffa6f3,0x00ffffff),
         floatArrayOf(0f,.28f,.49f,.68f,1f),Shader.TileMode.MIRROR)
@@ -36,20 +37,6 @@ internal class Silver(context:Context) {
         0xffff8029.toInt(),0xffffed28.toInt(),0xff39ff93.toInt(),0xff00eafa.toInt(),0xff5c39ff.toInt()
     ),null,Shader.TileMode.MIRROR)
     private val glow=RadialGradient(0f,0f,235f,intArrayOf(0xeeffffff.toInt(),0x86ffdb65.toInt(),0x00ff2080),null,Shader.TileMode.CLAMP)
-    private val fibers=run {
-        val texture=Bitmap.createBitmap(256,256,Bitmap.Config.ARGB_8888)
-        val paper=Canvas(texture)
-        val random=java.util.Random(5)
-        val pen=Paint(Paint.ANTI_ALIAS_FLAG)
-        repeat(3200) {
-            val x=random.nextFloat()*256
-            val y=random.nextFloat()*256
-            pen.color=if(random.nextBoolean()) 0x28ffffff else 0x13453159
-            pen.strokeWidth=.35f+random.nextFloat()
-            paper.drawLine(x,y,x+random.nextFloat()*9-4,y+random.nextFloat()*6-3,pen)
-        }
-        BitmapShader(texture,Shader.TileMode.REPEAT,Shader.TileMode.REPEAT)
-    }
     private val outline=Path().apply { addRoundRect(panel,53f,53f,Path.Direction.CW) }
     // All visible cards share the same foil phase. Build each row once per frame.
     private val dots=Array(44) { FloatArray(140) }
@@ -66,7 +53,7 @@ internal class Silver(context:Context) {
             val points=dots[row+5]
             val strength=(.5+.5*cos(row*.43-phase*2)).pow(3)
             dot.color=if(row%3==0) 0xff7562ca.toInt() else Color.WHITE
-            dot.alpha=(32+strength*147).toInt()
+            dot.alpha=(6+strength*32).toInt()
             dot.strokeWidth=(1.6+strength*2.4).toFloat()
             if(time!=dotTime) {
                 val offset=(time*8%1)*10f
@@ -112,7 +99,7 @@ internal class Silver(context:Context) {
         p.textSize=size
         p.letterSpacing=spacing
         p.textSize*=minOf(1f,423f/p.measureText(s))
-        if((rainbow || secretMetal) && color==ink) {
+        if(color==ink) {
             p.style=Paint.Style.STROKE
             p.strokeWidth=if(size>80f) 3f else 1.8f
             p.color=if(secretMetal) 0xff151224.toInt() else 0x85ffffff.toInt()
@@ -215,10 +202,7 @@ internal class Silver(context:Context) {
     fun edge(c:Canvas,z:Float) {
         c.drawRoundRect(panel,53f,53f,paint(Color.WHITE,relief[metalIndex]))
     }
-    fun face(c:Canvas,front:Boolean,x:Float,y:Float,sweep:Float) {
-        shift.setRotate(x*27+y*18)
-        shift.postTranslate(260*x,360*y)
-        foil.setLocalMatrix(shift)
+    fun face(c:Canvas,front:Boolean,x:Float,y:Float,sweep:Float,bake:Boolean=false) {
         shift.setRotate(-16f+32*y)
         shift.postTranslate(-410*x+180*y,180*y)
         beam.setLocalMatrix(shift)
@@ -254,19 +238,20 @@ internal class Silver(context:Context) {
             c.drawRoundRect(panel,53f,53f,paint(0x95ffffff.toInt(),glow))
             c.drawRoundRect(panel,53f,53f,paint(0x55ffffff,beam))
         } else {
-            c.drawRoundRect(panel,53f,53f,paint(Color.WHITE,foil))
-            c.drawRoundRect(panel,53f,53f,paint(Color.WHITE,beam))
-            c.drawRoundRect(panel,53f,53f,paint(Color.WHITE,fibers))
+            finishMap.surface(c,medal.level)
+            if(!bake) finishMap.light(c,medal.level,x,y,sweep,1f)
             currents(c,sweep)
         }
-        val metal=tints[metalIndex]
-        shift.setRotate(x*35f+y*15f)
-        shift.postTranslate(x*310f,y*330f)
-        metal.setLocalMatrix(shift)
-        c.drawRoundRect(panel,53f,53f,paint(Color.WHITE,metal).apply {
-            alpha=if(secretMetal) 42 else if(rainbow) 38 else 222
-        })
-        c.drawRoundRect(panel,53f,53f,paint(Color.WHITE,grain))
+        if(!standard) {
+            val metal=tints[metalIndex]
+            shift.setRotate(x*35f+y*15f)
+            shift.postTranslate(x*310f,y*330f)
+            metal.setLocalMatrix(shift)
+            c.drawRoundRect(panel,53f,53f,paint(Color.WHITE,metal).apply {
+                alpha=if(secretMetal) 42 else 38
+            })
+            c.drawRoundRect(panel,53f,53f,paint(Color.WHITE,grain))
+        }
         finish(c,x,y,sweep)
         if(front) {
             c.save()

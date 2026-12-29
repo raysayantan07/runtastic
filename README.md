@@ -6,7 +6,7 @@ An Android training planner and workout journal with Samsung Health integration.
 
 My Achievements groups the race collection and interactive milestone cards. In Milestones, swipe through earned cards or tap the count for locked milestones. Tap a card to lift it, drag to tilt, swipe to flip and use Back to return to the gallery.
 
-Choose Arcane or the original 0.159 Legacy foil design in Settings → Milestone Card Theme. Both themes use the same earned milestones.
+Choose Arcane or Legacy with the 0.159 carousel and refreshed metal finishes in Settings → Milestone Card Theme. Both themes use the same earned milestones.
 
 Long-press the Milestones carousel to open a three-column binder. Scroll vertically, tap an earned card or empty spot to inspect it, and use Back to return to the same spot. Long-press a slot to return to the carousel.
 

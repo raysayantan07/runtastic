@@ -1,5 +1,9 @@
 # Runtastic release history
 
+## 0.162
+- Legacy bronze now has a grainy cyan and copper glow. Silver has brushed grey metal with diagonal holographic reflections. Gold has subtle raised ripples and multi-angle sheen.
+- The new finishes appear in the carousel, binder and expanded views. Existing layouts, secret editions, chromatic tiers and Arcane stay unchanged.
+
 ## 0.161
 - Choose Arcane or Legacy in Settings → Milestone Card Theme. Legacy restores the 0.159 foil cards and carousel.
 - Arcane opens a three-card gallery with angled sides, layered runner artwork, moving highlights and category gradients. Gold and higher cards extend beyond the frame.

@@ -468,6 +468,9 @@ internal class FoilCard(ctx:Context):View(ctx) {
     private val points=floatArrayOf(-250f,-340f,250f,-340f,250f,340f,-250f,340f)
     private val projected=FloatArray(8)
     private val matrix=Matrix()
+    private val metalGlow=listOf(0xffe67850.toInt(),0xffa5b9ea.toInt(),0xffffc053.toInt()).map {
+        PorterDuffColorFilter(it,PorterDuff.Mode.SRC_IN)
+    }
     private val rose=LightingColorFilter(0xffffccff.toInt(),0x00660000)
     private val ice=LightingColorFilter(0xffccffff.toInt(),0x00005400)
     private val aura=Paint().apply {
@@ -651,11 +654,14 @@ internal class FoilCard(ctx:Context):View(ctx) {
             arcane -> poster.draw(c,art.medal,all.size,part,stack || front,sy*side,sx,sweep)
             part==3 -> {
                 cache?.draw(c,cached!!,previewAlpha)
-                lightMatrix.setRotate(-23f)
-                lightMatrix.postTranslate(sy*310+100*sin(sweep*6.283f),0f)
-                gleam.shader.setLocalMatrix(lightMatrix)
-                gleam.alpha=(previewAlpha*(if(art.rainbow) 132 else 55)).toInt()
-                c.drawRoundRect(-250f,-340f,250f,340f,53f,53f,gleam)
+                if(art.standard) art.previewLight(c,sy*side,sweep,previewAlpha)
+                else {
+                    lightMatrix.setRotate(-23f)
+                    lightMatrix.postTranslate(sy*310+100*sin(sweep*6.283f),0f)
+                    gleam.shader.setLocalMatrix(lightMatrix)
+                    gleam.alpha=(previewAlpha*(if(art.rainbow) 132 else 55)).toInt()
+                    c.drawRoundRect(-250f,-340f,250f,340f,53f,53f,gleam)
+                }
             }
             part==0 -> art.edge(c,z)
             part==1 -> art.face(c,stack || front,sy*side,sx,sweep)
@@ -798,7 +804,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
         c.scale(scale,scale*(if(arcane && art.medal.count!=0) 1.11f else 1f))
         shadow(c,140f*t.coerceIn(0f,1f)+25f*motion.lift.value)
         aura.alpha=(t.coerceIn(0f,1f)*(if(art.rainbow) 195+60*abs(sy) else 85f)).toInt()
-        aura.colorFilter=if(art.rainbow || sy>.24f) rose else if(sy<-.24f) ice else null
+        aura.colorFilter=if(!arcane && art.standard) metalGlow[art.medal.level] else if(art.rainbow || sy>.24f) rose else if(sy<-.24f) ice else null
         if(art.medal.count>0) c.drawCircle(120*sy,-120*sx,520f,aura)
         for(z in -4..4) plane(c,z.toFloat(),0)
         plane(c,4.3f,1)
