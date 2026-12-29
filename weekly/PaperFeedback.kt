@@ -28,7 +28,7 @@ internal class PaperFeedback(private val view:View) {
         view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
         if(sound==0 || !view.isSoundEffectsEnabled) return
         val force=sqrt((abs(speed)/12f).coerceIn(0f,1f))
-        val gain=.10f+.19f*force
-        pool?.play(sound,gain,gain,1,0,.78f+.69f*force)
+        val gain=.065f+.115f*force
+        pool?.play(sound,gain,gain,1,0,.84f+.39f*force)
     }
 }

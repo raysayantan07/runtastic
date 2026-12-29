@@ -137,7 +137,7 @@ internal class Silver(context:Context) {
         if(level>=2) for(inset in listOf(11f,19f)) {
             val w=250-inset
             val h=340-inset
-            val r=53-inset
+            val r=27f // Translate nested corners together to preserve the rail gap.
             moveTo(-w+r,-h); lineTo(w-r,-h); quadTo(w-r,-h+r,w,-h+r)
             lineTo(w,h-r); quadTo(w-r,h-r,w-r,h)
             lineTo(-w+r,h); quadTo(-w+r,h-r,-w,h-r)
@@ -249,7 +249,7 @@ internal class Silver(context:Context) {
         c.drawRoundRect(-222f,249f,222f,300f,18f,18f,p)
         text(c,medal.metal,0f,227f,21f,.18f,Color.WHITE)
         text(c,"RUNTASTIC",-146f,281f,15f,.24f,Color.WHITE)
-        text(c,"NO. "+medal.serial,156f,281f,15f,.21f,Color.WHITE)
+        text(c,if(medal.serial==0) "DEMO" else "NO. "+medal.serial,156f,281f,15f,.21f,Color.WHITE)
         if(medal.count>1) {
             c.drawRoundRect(115f,-321f,222f,-261f,28f,28f,paint(dark))
             text(c,"×"+medal.count,168f,-278f,32f,0f,Color.WHITE)

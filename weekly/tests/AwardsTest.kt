@@ -18,8 +18,8 @@ fun main() {
     check(award("250 KM").count==2)
     check(medals(emptyList(),0,0,0,emptyList()).all { it.count==0 })
     check(medals(listOf(first,first),0,0,0,emptyList()).none { it.title=="10 KM" && it.count>0 })
-    check(list.size==61)
-    for(family in listOf("PB","RACES","GOALS","YEARLY","SINGLE RUN","LIFETIME")) {
+    check(list.size==81)
+    for(family in listOf("PB","RACES","GOALS","YEARLY DISTANCE","YEARLY WORKOUTS","SINGLE RUN","LIFETIME")) {
         val group=list.filter { it.family==family }
         check(group.size==if(family=="PB") 20 else 5)
         group.forEachIndexed { i,m -> check(m.level==i%5) }

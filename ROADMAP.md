@@ -1,6 +1,7 @@
 # Priorities
 
 ## Confirmed
+- Remove the two chromatic samples after design review. Check section haptics, the left-hand race entrance, card curvature and new award counts on device.
 - Check medal contrast, chromatic edge light, paper volume, haptics and revised eligibility against real history on device.
 - Verify side-card returns from both sides, shadow contrast during flips and gallery spacing on the phone.
 - Check edge-on clearance during slow drags, reversals and high-speed gallery flings, interrupted section slides, edge fades and frame pacing at 120 Hz on device.

@@ -6,6 +6,8 @@ import kotlin.math.roundToInt
 
 data class ResultRun(val day:LocalDate,val start:Instant,val km:Double,val seconds:Double?)
 data class Medal(val title:String,val family:String,val level:Int,val count:Int,val result:String,val note:String,val serial:Int) {
+    val secret get()=family=="RUNTASTIC" || family=="WARRIOR" || family=="COMEBACK"
+    fun locked()=if(secret) copy(title="???",family="SECRET",result="",note="") else this
     val metal get()=metals[level]
     companion object { val metals=listOf("BRONZE","SILVER","GOLD","CHROMATIC SILVER","CHROMATIC GOLD") }
 }
@@ -17,7 +19,7 @@ internal inline fun <T> readAwardRecord(report:(Throwable)->Unit, read:()->T):T?
     catch(e:LinkageError) { report(e); null }
 }
 
-fun medals(input:List<ResultRun>, goals:Int, races:Int, streak:Int, plans:List<Pair<Int,Int>>):List<Medal> {
+fun medals(input:List<ResultRun>, goals:Int, races:Int, streak:Int, plans:List<Pair<Int,Int>>,history:TrainingHistory=TrainingHistory()):List<Medal> {
     val runs=input.filter { it.km.isFinite() && it.km>0 }.sortedBy { it.start }.distinctBy { it.start }
     val cards=mutableListOf<Medal>()
     fun add(title:String,family:String,level:Int,count:Int,result:String,note:String=title) {
@@ -62,11 +64,89 @@ fun medals(input:List<ResultRun>, goals:Int, races:Int, streak:Int, plans:List<P
     val years=runs.groupBy { it.day.year }.mapValues { (_,rs)->rs.sumOf { (it.km*1000).roundToInt().toLong() } }
     for((i,n) in listOf(250,500,750,1000,1500).withIndex()) {
         val copies=years.values.count { it>=n*1000 }
-        add("$n KM","YEARLY",i,copies,"$n KM","$copies QUALIFYING YEARS")
+        add("$n KM","YEARLY DISTANCE",i,copies,"$n KM","$copies QUALIFYING YEARS")
     }
     var lifetime=0L
     for(total in years.values) lifetime+=total
     for((i,n) in listOf(1000,2500,5000,7500,10000).withIndex())
         add("$n KM","LIFETIME",i,if(lifetime>=n*1000) 1 else 0,"$n KM","LIFETIME DISTANCE")
+    val daily=history.workouts.toMutableMap()
+    val dates=history.runDays.toMutableSet()
+    for((day,group) in runs.groupBy { it.day }) {
+        dates.add(day)
+        daily[day]=maxOf(daily[day]?:0,group.size)
+    }
+    val annual=mutableMapOf<Int,Int>()
+    for((day,n) in daily) annual[day.year]=(annual[day.year]?:0)+n
+    for((i,n) in listOf(100,150,200,250,300).withIndex()) {
+        val copies=annual.values.count { it>=n }
+        add("$n SESSIONS","YEARLY WORKOUTS",i,copies,"$n","$copies QUALIFYING YEARS")
+    }
+    var longest=0
+    var chain=0
+    var previous:LocalDate?=null
+    for(day in dates.sorted()) {
+        chain=if(previous?.plusDays(1)==day) chain+1 else 1
+        longest=maxOf(longest,chain)
+        previous=day
+    }
+    for((i,n) in listOf(5,15,30,50,100).withIndex())
+        add("$n DAYS","RUNTASTIC",i,if(longest>=n) 1 else 0,"$n","CONSECUTIVE RUN DAYS")
+    val raceDates=history.finishes.map { it.date }.toSet()
+    for((i,event) in listOf("5K","10K","HM","25K","FM").withIndex()) {
+        val earned=history.finishes.any { race ->
+            race.category==event && (1L..7L).count {
+                val date=race.date.plusDays(it)
+                date !in raceDates && (daily[date]?:0)>0
+            }>=2
+        }
+        add(event,"WARRIOR",i,if(earned) 1 else 0,event,"2 TRAINING DAYS AFTER RACING")
+    }
+    val returns=history.pauses.mapNotNull { pause ->
+        val end=pause.until ?: return@mapNotNull null
+        val weeks=((end.toEpochDay()-pause.from.toEpochDay()+1)/7).coerceAtMost(5).toInt()
+        val sessions=(1L..7L).sumOf {
+            val date=end.plusDays(it)
+            if(history.pauses.any { b -> b.covers(date) }) 0 else daily[date]?:0
+        }
+        if(sessions>=5) weeks else null
+    }
+    for(n in 1..5) {
+        val label=when(n){1->"1 WEEK";5->"5+ WEEKS";else->"$n WEEKS"}
+        add(label,"COMEBACK",n-1,if(n in returns) 1 else 0,label,"PERFECT WEEK AFTER BREAK")
+    }
     return cards
+}
+
+data class RaceDay(val date:LocalDate,val category:String)
+data class TrainingHistory(
+    val workouts:Map<LocalDate,Int> = emptyMap(),
+    val runDays:Set<LocalDate> = emptySet(),
+    val finishes:List<RaceDay> = emptyList(),
+    val pauses:List<BreakDays> = emptyList()
+)
+
+fun raceClass(category:String?,km:Double):String? {
+    val label=category?.uppercase(java.util.Locale.US)?.replace(" ","")?.replace("KM","K")
+    return when(label) {
+        "5K","10K","25K","HM","FM" -> label
+        "HALFMARATHON","21K","21.1K" -> "HM"
+        "MARATHON","FULLMARATHON","42K","42.2K" -> "FM"
+        else -> when(km) {
+            in 4.75..5.5 -> "5K"
+            in 9.5..11.0 -> "10K"
+            in 20.0..22.5 -> "HM"
+            in 23.75..26.5 -> "25K"
+            in 40.0..44.5 -> "FM"
+            else -> null
+        }
+    }
+}
+
+fun galleryCards(all:List<Medal>):List<Medal> {
+    val earned=all.filter { it.count>0 }.toMutableList()
+    if(all.isNotEmpty()) earned.addAll(earned.size/2,listOf(
+        Medal("POLAR LIGHT","SAMPLE",3,1,"24:38","5K   /   SAMPLE DATA",0),
+        Medal("SOLAR FLARE","SAMPLE",4,1,"52:10","10K   /   SAMPLE DATA",0)))
+    return earned
 }

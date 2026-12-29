@@ -55,8 +55,35 @@ internal object ShelfFlight:Choreographer.FrameCallback {
         view.translationX=x*(if(view.width>0) view.width else view.resources.displayMetrics.widthPixels)
         view.alpha=(1f-x*x).coerceIn(0f,1f)
     }
-    fun offset()=readAngle(race)
+    // Wait for the actual race graphics layer before starting its entrance.
+    // The AndroidView/Compose handoff can take longer than the exit spring.
+    private var waiting=false
+    private val arrival=FoilMotion.Spring()
+    private var arrivalTime=0L
+    private val enter=object:Choreographer.FrameCallback {
+        override fun doFrame(time:Long) {
+            val dt=if(arrivalTime==0L) 0f else ((time-arrivalTime)*1e-9f).coerceIn(0f,.04f)
+            arrivalTime=time
+            val moving=arrival.advance(dt*.67f,false)
+            writeAngle(race,arrival.value)
+            if(moving) Choreographer.getInstance().postFrameCallback(this)
+        }
+    }
+    fun offset():Float {
+        if(waiting) {
+            waiting=false
+            arrivalTime=0L
+            Choreographer.getInstance().postFrameCallback(enter)
+        }
+        return readAngle(race)
+    }
     fun go(page:Int) {
+        if(page==1 && flight.page==0) {
+            waiting=false
+            Choreographer.getInstance().removeFrameCallback(enter)
+            arrival.value=0f
+            flight.spring.value=-readAngle(race)*.5f
+        }
         flight.spring.target=page.toFloat()
         if(!running) {
             running=true
@@ -68,7 +95,16 @@ internal object ShelfFlight:Choreographer.FrameCallback {
         val dt=if(last==0L) 0f else ((time-last)*1e-9f).coerceIn(0f,.04f)
         last=time
         running=flight.spring.advance(dt*.48f,false)
-        writeAngle(race,flight.raceOffset)
+        if(flight.spring.target==1f) writeAngle(race,flight.raceOffset)
+        else if(flight.page==0 && achievementSection(-1)==1) {
+            arrival.value=-1f
+            arrival.speed=0f
+            arrival.target=0f
+            writeAngle(race,-1f)
+            waiting=true
+        } else if(flight.page==0 && !waiting && arrival.value==0f) {
+            writeAngle(race,flight.raceOffset)
+        }
         gallery.get()?.let { place(it) }
         if(achievementSection(-1)!=flight.page) achievementSection(flight.page)
         if(running) Choreographer.getInstance().postFrameCallback(this)

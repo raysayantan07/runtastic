@@ -8,21 +8,18 @@ from pathlib import Path
 rng = random.Random(154)
 rate = 44100
 samples = []
-low = mid = 0
-# A flick of the edge followed by a softer rebounding scrape.
-for i in range(int(rate * .144)):
+# Two overlapping sheets. Filtered, irregular friction with no tonal component.
+slow = fast = texture = 0.0
+for i in range(int(rate * .185)):
     t = i / rate
     noise = rng.uniform(-1, 1)
-    mid += .53 * (noise - mid)
-    low += .13 * (mid - low)
-    flex = 0
-    for start, weight in ((.0, .27), (.018, 1), (.041, .4), (.063, .13)):
-        u = t - start
-        if u < 0:
-            continue
-        env = weight * math.exp(-u * 59) * (1 - math.exp(-u * 1100))
-        flex += env * ((mid-low) + .19*math.sin(2*math.pi*(625*u-2750*u*u))*math.exp(-u*85))
-    samples.append(flex)
+    fast += .32 * (noise-fast)
+    slow += .074 * (fast-slow)
+    texture += .024 * (rng.uniform(.3,1.7)-texture)
+    envelope = sum(weight * math.exp(-((t-center)/spread)**2)
+                   for center,spread,weight in ((.032,.017,.35),(.056,.008,.65),
+                                                (.071,.022,.48),(.103,.015,.23),(.122,.025,.12)))
+    samples.append((fast-slow)*texture*envelope)
 peak = max(map(abs, samples))
 with wave.open(str(Path(__file__).resolve().parents[1]/'app/assets/paper.wav'), 'wb') as out:
     out.setparams((1, 2, rate, 0, 'NONE', 'NONE'))

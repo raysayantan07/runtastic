@@ -1,5 +1,11 @@
 # Runtastic release history
 
+## 0.155
+- Renamed Yearly Distance and added five Yearly Workouts tiers. Three new secret series bring the collection to 81 cards.
+- Two temporary chromatic samples sit in the middle of the curved stack and do not count toward progress.
+- Separated the gold border corners, softened the paper shuffle and added a tactile tick while dragging the section labels.
+- Returning to Races now starts the slide from the left when the race cards are ready.
+
 ## 0.154
 - Updated the collection to 61 cards. Added half- and full-marathon PBs and revised the 5K, 10K, race, goal and distance tiers. Earned counts recalculate from existing records.
 - Stars now match their metal. Races feature numbered medals, starting with bronze for five finishes.

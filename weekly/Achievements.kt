@@ -7,6 +7,7 @@ import android.widget.*
 import kotlin.math.*
 
 // Compile-only projections of existing models.
+class Finish(val day:String?,val start:java.time.Instant?,val category:String?,val km:Double)
 class Program(val start:java.time.LocalDate,val length:Int)
 class RunAim(val sample:Boolean) {
     external fun measure(runs:List<Effort>):List<Any>
@@ -26,7 +27,7 @@ object Achievements {
         writeAngle(state,if(active) 1f else 0f)
     }
     @JvmStatic fun update(races:List<*>,days:HeatMap,goals:List<RunAim>,best:Int,plans:List<Program>,
-                          records:Map<*,*>,breaks:List<*>):(View)->Unit = { view ->
+                          records:Map<java.time.YearMonth,Map<java.time.LocalDate,List<SessionRef>>>,breaks:List<BreakDays>):(View)->Unit = { view ->
         val card=view as FoilCard
         var partial=false
         fun report(e:Throwable) {
@@ -58,7 +59,19 @@ object Achievements {
                     else completion(plan,today,marks,records,breaks)
                 }
             }
-            medals(runs,done,races.size,best,completed)
+            val sessions=mutableMapOf<java.time.LocalDate,Int>()
+            val runDays=mutableSetOf<java.time.LocalDate>()
+            for(month in YearData.heat(days,records).values) for((date,day) in month) {
+                if(date>today) continue
+                if(day.runCount>0) runDays.add(date)
+                sessions[date]=maxOf(day.runCount,day.efforts.size)+day.refs.count { it.type=="OTHER" }
+            }
+            val events=races.filterIsInstance<Finish>().mapNotNull { race ->
+                val date=race.day?.let { runCatching { java.time.LocalDate.parse(it) }.getOrNull() }
+                    ?:race.start?.atZone(java.time.ZoneId.systemDefault())?.toLocalDate() ?:return@mapNotNull null
+                RaceDay(date,raceClass(race.category,DistanceEdit.raceKm(race.start,race.km))?:"OTHER")
+            }
+            medals(runs,done,races.size,best,completed,TrainingHistory(sessions,runDays,events,breaks))
         }
         card.partial=partial
         if(list!=null) card.records(list)
@@ -77,6 +90,7 @@ private class Sections(ctx:Context):LinearLayout(ctx) {
     private val pos get()=tab.value
     private var down=0f
     private var start=0f
+    private var tactile=selected
     private var tracking=false
     private var velocity:VelocityTracker?=null
     private var lastFrame=0L
@@ -118,7 +132,10 @@ private class Sections(ctx:Context):LinearLayout(ctx) {
         }
     }
     private fun select(index:Int,speed:Float=0f) {
-        if(index!=selected) performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+        if(index!=tactile) {
+            performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+            tactile=index
+        }
         selected=index
         tab.target=index.toFloat()
         tab.speed=speed.coerceIn(-6f,6f)
@@ -156,6 +173,10 @@ private class Sections(ctx:Context):LinearLayout(ctx) {
                     val raw=start+(down-e.x)/(108*dp)
                     val edge=raw.coerceIn(0f,1f)
                     tab.value=edge+.14f*tanh(raw-edge)
+                    if((tactile==0 && raw>.53f) || (tactile==1 && raw<.47f)) {
+                        tactile=1-tactile
+                        performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                    }
                     styleTabs()
                 }
             }
@@ -213,10 +234,10 @@ internal class FoilCard(ctx:Context):View(ctx) {
     fun records(list:List<Medal>) {
         if(gallery.selected>=0) { pending=list; return }
         if(list==all) return
-        val key=cards.getOrNull(index())?.serial
+        val key=cards.getOrNull(index())?.let { it.family to it.title }
         all=list
-        cards=list.filter { it.count>0 }
-        deck.stop(limit(cards.indexOfFirst { it.serial==key }.toFloat()))
+        cards=galleryCards(list)
+        deck.stop(limit(cards.indexOfFirst { (it.family to it.title)==key }.toFloat()))
         invalidate()
     }
     fun closeCard() {
@@ -262,7 +283,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
     override fun performClick():Boolean {
         super.performClick()
         if(gallery.selected<0) {
-            if(pressedCard==-2 || cards.isEmpty()) lockedGallery(context,all.filter { it.count==0 })
+            if(pressedCard==-2 || cards.isEmpty()) lockedGallery(context,all.filter { it.count==0 }.map { it.locked() })
             else openCard(pressedCard.takeIf { it in cards.indices }?:index())
         }
         else if(!gallery.closing) motion.flip()
@@ -376,8 +397,15 @@ internal class FoilCard(ctx:Context):View(ctx) {
         c.restore()
     }
     private val hinge=DeckHinge()
+    // Recede into an arc beyond the two cards exchanging depth.
+    private fun bend(d:Float):Float {
+        val u=((abs(d)-.6f)/1.6f).coerceIn(0f,1f)
+        return u*u*(3-2*u)
+    }
+    private fun stackYaw(i:Int,d:Float)=hinge.angle(i)+sign(d)*.55f*bend(d)
+    private fun stackY(d:Float)=slotY-small*.105f*bend(d)
     private fun offset(d:Float)=small*hinge.offset(d)
-    private fun shrink(d:Float)=hinge.scale(d)
+    private fun shrink(d:Float)=hinge.scale(d)*(1f-.085f*bend(d))
     private var cy=1f
     private var sy=0f
     private var cx=1f
@@ -444,7 +472,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
             caption.color=0xff232328.toInt()
             caption.alpha=(fade*255).toInt()
             c.drawRoundRect(width*.5f-50*dp,headerY-20*dp,width*.5f+50*dp,headerY+20*dp,24*dp,24*dp,caption)
-            label("${cards.size} / ${all.size}   ⌄",headerY+6*dp,17f,0xffffac10.toInt())
+            label("${all.count { it.count>0 }} / ${all.size}   ⌄",headerY+6*dp,17f,0xffffac10.toInt())
             if(partial) label("PARTIAL HISTORY",headerY+38*dp,12f,Color.GRAY)
             if(all.isEmpty()) {
                 label("HISTORY UNAVAILABLE",slotY,20f,Color.WHITE)
@@ -472,10 +500,10 @@ internal class FoilCard(ctx:Context):View(ctx) {
                 val alpha=fade*(3.45f-depth).coerceIn(0f,1f)
                 if(alpha<=0f) continue
                 c.save()
-                c.translate(width*.5f+offset(d)+sign(i.toFloat()-selected)*small*.55f*t,slotY+small*.11f*t)
+                c.translate(width*.5f+offset(d)+sign(i.toFloat()-selected)*small*.55f*t,stackY(d)+small*.11f*t)
                 val scale=small/500*shrink(d)
                 c.scale(scale,scale)
-                val yaw=hinge.angle(i)
+                val yaw=stackYaw(i,d)
                 cy=cos(yaw); sy=sin(yaw); cx=1f; sx=0f
                 art.medal=cards[i]
                 if(alpha<1f) c.saveLayerAlpha(-340f,-430f,340f,430f,(alpha*255).toInt())
@@ -502,7 +530,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
         c.save()
         art.medal=cards[selected]
         val d=selected-deck.value
-        val raw=hinge.angle(selected)
+        val raw=stackYaw(selected,d)
         val tilt=if(abs(raw)>PI.toFloat()/2) raw-sign(raw)*PI.toFloat() else raw
         val yaw=(motion.yaw.value+gallery.spin.value)*(PI/180).toFloat()+tilt*(1-t)
         val pitch=(motion.pitch.value-13*sin(PI*t).toFloat())*(PI/180).toFloat()
@@ -511,7 +539,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
         val scale=size/500*(1+.045f*motion.lift.value)
         val x=width*.5f+offset(d)
         c.translate(x+(width*.5f-x)*t+size*motion.x.value,
-            slotY+(height*.5f-slotY)*t+size*motion.y.value-span*.14f*sin(PI*t).toFloat())
+            stackY(d)+(height*.5f-stackY(d))*t+size*motion.y.value-span*.14f*sin(PI*t).toFloat())
         c.scale(scale,scale)
         shadow(c,140f*t.coerceIn(0f,1f)+25f*motion.lift.value)
         aura.alpha=(t.coerceIn(0f,1f)*(if(art.rainbow) 195+60*abs(sy) else 85f)).toInt()

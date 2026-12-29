@@ -30,7 +30,7 @@ with zipfile.ZipFile(apk) as z:
  print("Verified distance editor is isolated from the workout model and detail calls resolve.")
  m=set(methods(main))
  e=set(methods(ext))
- for cls,dex,count in [('RunAim',main,3),('Program',main,2),('BreakDays',main,1),('Run',model,23),('Sample',model,5),('Effort',main,9),('DayRuns',main,6),('SessionRef',model,1)]:
+ for cls,dex,count in [('RunAim',main,3),('Program',main,2),('Finish',main,4),('BreakDays',main,3),('Run',model,23),('Sample',model,5),('Effort',main,9),('DayRuns',main,6),('SessionRef',model,1)]:
   used={x for x in e if x.startswith("Lexplorer/"+cls+";")}
   assert len(used)==count and used<=set(methods(dex)),used-set(methods(dex))
  assert "Landroidx/compose/runtime/snapshots/SnapshotStateList;->toList()Ljava/util/List;" in set(methods(z.read("classes.dex")))

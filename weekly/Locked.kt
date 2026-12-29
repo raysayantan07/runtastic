@@ -47,6 +47,7 @@ internal fun lockedGallery(ctx:Context,items:List<Medal>) {
                 c.drawRoundRect(-61f,-120f,61f,-22f,12f,12f,p)
                 p.textSize=37f
                 p.color=0xff777780.toInt()
+                p.textSize*=minOf(1f,434f/p.measureText(m.family))
                 c.drawText(m.family,0f,-240f,p)
                 p.textSize=65f
                 p.textSize*=minOf(1f,436f/p.measureText(m.title))
