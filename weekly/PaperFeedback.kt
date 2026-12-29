@@ -2,7 +2,6 @@ package explorer
 
 import android.media.AudioAttributes
 import android.media.SoundPool
-import android.view.HapticFeedbackConstants
 import android.view.View
 import kotlin.math.*
 
@@ -25,10 +24,9 @@ internal class PaperFeedback(private val view:View) {
         sound=0
     }
     fun flip(speed:Float) {
-        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
         if(sound==0 || !view.isSoundEffectsEnabled) return
         val force=sqrt((abs(speed)/12f).coerceIn(0f,1f))
-        val gain=.065f+.115f*force
-        pool?.play(sound,gain,gain,1,0,.84f+.39f*force)
+        val gain=.055f+.052f*force
+        pool?.play(sound,gain,gain,1,0,.91f+.20f*force)
     }
 }

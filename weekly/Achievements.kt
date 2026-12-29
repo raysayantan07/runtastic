@@ -213,6 +213,11 @@ internal class FoilCard(ctx:Context):View(ctx) {
         textAlign=Paint.Align.CENTER
     }
     private val paper=PaperFeedback(this)
+    private fun flipFeedback(speed:Float) {
+        if(!performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY))
+            performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+        paper.flip(speed)
+    }
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         paper.attach()
@@ -442,10 +447,10 @@ internal class FoilCard(ctx:Context):View(ctx) {
         val previousFace=floor((motion.yaw.value+90f)/180f)
         val moving=gallery.step(dt) or motion.tick(dt) or (gallery.selected<0 && deck.advance(dt,dragging,cards.lastIndex))
         if(before!=index()) repeat(abs(before-index())) {
-            paper.flip((deck.value-previousPosition)/dt.coerceAtLeast(.001f))
+            flipFeedback((deck.value-previousPosition)/dt.coerceAtLeast(.001f))
         }
         if(gallery.selected>=0 && !gallery.closing && previousFace!=floor((motion.yaw.value+90f)/180f))
-            paper.flip(motion.yaw.speed/180f)
+            flipFeedback(motion.yaw.speed/180f)
         if(wasClosing && gallery.selected<0) {
             deck.release(0f,cards.lastIndex)
             pending?.let { records(it) }

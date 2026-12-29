@@ -17,6 +17,8 @@ def methods(b):
   args=''.join(typ(h(a+4+2*j)) for j in range(u(a))) if a else ''
   yield typ(h(pos))+'->'+string(u(pos+4))+'('+args+')'+typ(u(p+4))
 with zipfile.ZipFile(apk) as z:
+ for name in ("liquid-silver.webp","liquid-gold.webp"):
+  assert z.read("assets/"+name)==open("app/assets/"+name,"rb").read()
  assert z.getinfo("assets/paper.wav").compress_type==zipfile.ZIP_STORED, "SoundPool needs an uncompressed asset"
  assert z.read("assets/paper.wav")==open("app/assets/paper.wav","rb").read()
  main=z.read('classes6.dex')

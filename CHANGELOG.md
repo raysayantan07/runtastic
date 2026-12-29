@@ -1,5 +1,10 @@
 # Runtastic release history
 
+## 0.156
+- Milestones now uses a much quieter book-page turn. Each flip requests haptic feedback independently of sound playback.
+- Yearly Distance and Yearly Workouts show the calendar years earned on the back of each card.
+- Chromatic Silver and Gold now have distinct flowing reflections, tilt-responsive highlights and matching metallic footer panels.
+
 ## 0.155
 - Renamed Yearly Distance and added five Yearly Workouts tiers. Three new secret series bring the collection to 81 cards.
 - Two temporary chromatic samples sit in the middle of the curved stack and do not count toward progress.

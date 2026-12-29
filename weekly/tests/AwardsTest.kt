@@ -15,7 +15,7 @@ fun main() {
     check(award("10 RACES").count==1 && award("15 RACES").count==0)
     check(award("2 MONTHS").count==1 && award("3 MONTHS").count==0)
     check(award("90% COMPLETE").count==3 && award("100% COMPLETE").count==1)
-    check(award("250 KM").count==2)
+    check(award("250 KM").count==2 && award("250 KM").note=="2025  ·  2026")
     check(medals(emptyList(),0,0,0,emptyList()).all { it.count==0 })
     check(medals(listOf(first,first),0,0,0,emptyList()).none { it.title=="10 KM" && it.count>0 })
     check(list.size==81)

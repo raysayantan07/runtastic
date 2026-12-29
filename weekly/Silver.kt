@@ -110,6 +110,13 @@ internal class Silver(context:Context) {
         p.textSize=size
         p.letterSpacing=spacing
         p.textSize*=minOf(1f,423f/p.measureText(s))
+        if(rainbow && color==ink) {
+            p.style=Paint.Style.STROKE
+            p.strokeWidth=if(size>80f) 3f else 1.8f
+            p.color=0x85ffffff.toInt()
+            c.drawText(s,x,y,p)
+            paint(color)
+        }
         c.drawText(s,x,y,p)
     }
     private fun arc(c:Canvas,s:String,upper:Boolean) {
@@ -171,7 +178,14 @@ internal class Silver(context:Context) {
     } }
     private val glint=LinearGradient(-76f,0f,76f,0f,intArrayOf(0x00ffffff,0x5537faff,
         0xddffffff.toInt(),0x77ffd0fd,0x00ffffff),null,Shader.TileMode.CLAMP)
-    private val etching=LinearGradient(0f,0f,3f,4f,0x1cffffff,0x14192450,Shader.TileMode.MIRROR)
+    private val liquid=listOf("silver","gold").map { name ->
+        val bitmap=context.assets.open("liquid-$name.webp").use { BitmapFactory.decodeStream(it) }
+        BitmapShader(bitmap,Shader.TileMode.MIRROR,Shader.TileMode.MIRROR)
+    }
+    private val plates=listOf(
+        intArrayOf(0xffa5b3ca.toInt(),0xfff9fdff.toInt(),0xffbcc9d9.toInt(),0xffedf5ff.toInt(),0xff97a8c2.toInt()),
+        intArrayOf(0xffd49827.toInt(),0xfffff2ad.toInt(),0xfff9c24a.toInt(),0xffffdf82.toInt(),0xffde9d2b.toInt())
+    ).map { LinearGradient(-232f,190f,205f,306f,it,null,Shader.TileMode.MIRROR) }
     private fun finish(c:Canvas,x:Float,y:Float,sweep:Float) {
         val level=medal.level
         if(level==0) return
@@ -180,7 +194,6 @@ internal class Silver(context:Context) {
             shift.setRotate(-31f+14f*x)
             shift.postTranslate(400f*x+185f*light,260f*y)
             glint.setLocalMatrix(shift)
-            c.drawRoundRect(panel,53f,53f,paint(Color.WHITE,etching))
             c.drawRoundRect(panel,53f,53f,paint(0xaaffffff.toInt(),glint))
             val flash=(abs(x)*.85f+abs(y)*.45f).coerceAtMost(1f)
             for(k in 1..4) {
@@ -209,14 +222,22 @@ internal class Silver(context:Context) {
         beam.setLocalMatrix(shift)
         if(rainbow) {
             val phase=sweep*2*PI
-            shift.setRotate(x*54f+18*sin(phase).toFloat()+12f)
-            shift.postTranslate(x*380+95*sin(phase).toFloat(),y*350+65*cos(phase).toFloat())
+            val flow=liquid[medal.level-3]
+            val drift=sin(phase).toFloat()
+            val rise=cos(phase).toFloat()
+            shift.setTranslate(-384f,-512f)
+            shift.postScale(.80f,.80f)
+            shift.postRotate(5f*drift+9f*x-5f*y)
+            shift.postTranslate(62f*x+15f*drift,52f*y+18f*rise)
+            flow.setLocalMatrix(shift)
+            c.drawRoundRect(panel,53f,53f,paint(Color.WHITE,flow))
+            shift.setRotate(x*48f+16*drift)
+            shift.postTranslate(x*380+95*drift,y*350+65*rise)
             spectrum.setLocalMatrix(shift)
-            c.drawRoundRect(panel,53f,53f,paint(Color.WHITE,spectrum))
-            shift.setTranslate(-x*320+205*cos(phase).toFloat(),270*sin(phase).toFloat()-250*y)
+            shift.setTranslate(-x*320+205*rise,270*drift-250*y)
             glow.setLocalMatrix(shift)
-            c.drawRoundRect(panel,53f,53f,paint(Color.WHITE,glow))
-            c.drawRoundRect(panel,53f,53f,paint(0x94ffffff.toInt(),beam))
+            c.drawRoundRect(panel,53f,53f,paint(0x95ffffff.toInt(),glow))
+            c.drawRoundRect(panel,53f,53f,paint(0x55ffffff,beam))
         } else {
             c.drawRoundRect(panel,53f,53f,paint(Color.WHITE,foil))
             c.drawRoundRect(panel,53f,53f,paint(Color.WHITE,beam))
@@ -228,7 +249,7 @@ internal class Silver(context:Context) {
         shift.postTranslate(x*310f,y*330f)
         metal.setLocalMatrix(shift)
         c.drawRoundRect(panel,53f,53f,paint(Color.WHITE,metal).apply {
-            alpha=if(medal.level==3) 72 else if(rainbow) 126 else 222
+            alpha=if(rainbow) 38 else 222
         })
         c.drawRoundRect(panel,53f,53f,paint(Color.WHITE,grain))
         finish(c,x,y,sweep)
@@ -245,11 +266,21 @@ internal class Silver(context:Context) {
             text(c,medal.note,0f,125f,18f,.17f)
         }
         val dark=0xe72b3048.toInt()
-        c.drawRoundRect(-222f,192f,222f,245f,18f,18f,paint(dark))
+        val plate=if(rainbow) plates[medal.level-3] else null
+        if(plate!=null) {
+            shift.setTranslate(150*x-55*y,0f)
+            plate.setLocalMatrix(shift)
+        }
+        val lettering=if(rainbow) 0xff141525.toInt() else Color.WHITE
+        c.drawRoundRect(-222f,192f,222f,245f,18f,18f,paint(if(rainbow) Color.WHITE else dark,plate))
         c.drawRoundRect(-222f,249f,222f,300f,18f,18f,p)
-        text(c,medal.metal,0f,227f,21f,.18f,Color.WHITE)
-        text(c,"RUNTASTIC",-146f,281f,15f,.24f,Color.WHITE)
-        text(c,if(medal.serial==0) "DEMO" else "NO. "+medal.serial,156f,281f,15f,.21f,Color.WHITE)
+        if(rainbow) {
+            c.drawRoundRect(-222f,192f,222f,245f,18f,18f,paint(0x94241d31.toInt(),null,1.6f))
+            c.drawRoundRect(-222f,249f,222f,300f,18f,18f,p)
+        }
+        text(c,medal.metal,0f,227f,21f,.18f,lettering)
+        text(c,"RUNTASTIC",-146f,281f,15f,.24f,lettering)
+        text(c,if(medal.serial==0) "DEMO" else "NO. "+medal.serial,156f,281f,15f,.21f,lettering)
         if(medal.count>1) {
             c.drawRoundRect(115f,-321f,222f,-261f,28f,28f,paint(dark))
             text(c,"×"+medal.count,168f,-278f,32f,0f,Color.WHITE)

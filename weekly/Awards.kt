@@ -63,8 +63,8 @@ fun medals(input:List<ResultRun>, goals:Int, races:Int, streak:Int, plans:List<P
     }
     val years=runs.groupBy { it.day.year }.mapValues { (_,rs)->rs.sumOf { (it.km*1000).roundToInt().toLong() } }
     for((i,n) in listOf(250,500,750,1000,1500).withIndex()) {
-        val copies=years.values.count { it>=n*1000 }
-        add("$n KM","YEARLY DISTANCE",i,copies,"$n KM","$copies QUALIFYING YEARS")
+        val earned=years.filterValues { it>=n*1000 }.keys.sorted()
+        add("$n KM","YEARLY DISTANCE",i,earned.size,"$n KM",earned.joinToString("  ·  "))
     }
     var lifetime=0L
     for(total in years.values) lifetime+=total
@@ -79,8 +79,8 @@ fun medals(input:List<ResultRun>, goals:Int, races:Int, streak:Int, plans:List<P
     val annual=mutableMapOf<Int,Int>()
     for((day,n) in daily) annual[day.year]=(annual[day.year]?:0)+n
     for((i,n) in listOf(100,150,200,250,300).withIndex()) {
-        val copies=annual.values.count { it>=n }
-        add("$n SESSIONS","YEARLY WORKOUTS",i,copies,"$n","$copies QUALIFYING YEARS")
+        val earned=annual.filterValues { it>=n }.keys.sorted()
+        add("$n SESSIONS","YEARLY WORKOUTS",i,earned.size,"$n",earned.joinToString("  ·  "))
     }
     var longest=0
     var chain=0
