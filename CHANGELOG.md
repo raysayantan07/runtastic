@@ -1,5 +1,9 @@
 # Runtastic release history
 
+## 0.170
+- Build and validate the ZIP before opening the save picker. Reopen the saved copy and verify its size and SHA-256 digest before confirming success.
+- Ask before exporting available history when individual workout records could not be evaluated.
+
 ## 0.169
 - Settings now has a Runtastic header, compact orange actions and separate panels for backups, milestones and software updates.
 - Save one ZIP for plans, races and photos, distance edits, unlocked milestones and streaks. Choose categories before restoring. Older single-category imports remain available.

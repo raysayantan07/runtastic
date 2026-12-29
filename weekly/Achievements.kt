@@ -99,12 +99,13 @@ object Achievements {
     @JvmStatic fun snapshot(races:List<*>,days:HeatMap,goals:List<RunAim>,best:Int,plans:List<Program>,
                           records:Map<java.time.YearMonth,Map<java.time.LocalDate,List<SessionRef>>>,breaks:List<BreakDays>,journal:List<LogDay>,context:Context):Stores {
         val (cards,partial)=evaluate(context,races,days,goals,best,plans,records,breaks)
-        check(!partial)
+
         val today=java.time.LocalDate.now()
         val history=history(journal).filter { !it.date.isAfter(today) }.associate {
             it.date.toString() to (if(it.work.type==0) "0:" else "1:")+it.result
         }
-        return mapOf("earned-cards" to ProgressArchive.encode(requireNotNull(cards)),"streak-days" to history)
+        return mapOf("earned-cards" to ProgressArchive.encode(requireNotNull(cards)),"streak-days" to history,
+            "snapshot-status" to mapOf("partial" to partial))
     }
 
     // Use restored evidence only for streak calculations, never create Samsung workouts.

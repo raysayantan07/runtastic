@@ -12,7 +12,7 @@ Long-press the Milestones carousel to open a three-column binder. Scroll vertica
 
 ## Backups
 
-Let your workout history load before opening Settings → Backups → Save ZIP. Keep the unencrypted ZIP private. It includes plans and schedule changes, race records with workout links and photos, local distance corrections, earned cards and daily streak history. Runtastic cannot verify Samsung account identity. Use only your own files.
+Let your workout history load before opening Settings → Backups → Save ZIP. Wait for “Saved and verified” and the file size before relying on the backup. Keep the unencrypted ZIP private. It includes plans and schedule changes, race records with workout links and photos, local distance corrections, earned cards and daily streak history. Runtastic cannot verify Samsung account identity. Use only your own files.
 
 To restore, save a current backup first. Choose Restore, select the ZIP, uncheck anything you want to keep as is, then review and confirm. Selected stores are replaced. Live workouts can still earn milestones and streaks. The app does not write to Samsung Health or back up the full Samsung workout database. Use Import an older backup for single-category ZIPs.
 

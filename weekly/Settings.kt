@@ -92,6 +92,9 @@ class Settings : Activity() {
     }
     override fun onCreate(state:Bundle?) {
         super.onCreate(state)
+        state?.getString("prepared")?.takeIf { it.startsWith("runtastic-export-") && File(it).name==it }?.let {
+            prepared=File(cacheDir,it)
+        }
         window.statusBarColor = Color.BLACK
         window.navigationBarColor = Color.BLACK
         val page = column().apply { setPadding(dp(22),dp(12),dp(22),dp(38)) }
@@ -141,7 +144,7 @@ class Settings : Activity() {
         val actions=LinearLayout(this)
         for((index,text) in listOf("SAVE ZIP","RESTORE").withIndex()) {
             val button=chip(text,index==0)
-            button.setOnClickListener { choose(if(index==0) FULL else FULL+100) }
+            button.setOnClickListener { if(index==0) prepare() else choose(FULL+100) }
             buttons.add(button)
             actions.addView(button,LinearLayout.LayoutParams(-2,-2).apply { leftMargin=dp(index*10) })
         }
@@ -366,6 +369,67 @@ class Settings : Activity() {
         if(::redraw.isInitialized) Updates.forget(redraw)
         super.onDestroy()
     }
+    private var prepared:File?=null
+    override fun onSaveInstanceState(out:Bundle) {
+        super.onSaveInstanceState(out)
+        out.putString("prepared",prepared?.name)
+    }
+    private fun discard() {
+        prepared?.delete()
+        prepared=null
+    }
+    private fun busy(value:Boolean) {
+        writing=value
+        buttons.forEach { it.isEnabled=!value; it.alpha=if(value) .5f else 1f }
+    }
+    private fun prepare() {
+        if(writing) return
+        discard()
+        busy(true)
+        status.text="Preparing and checking your ZIP…"
+        Thread {
+            var step="workout history"
+            var partial=false
+            val file=try {
+                val progress=Achievements.progress(this)
+                partial=progress["snapshot-status"]?.get("partial")==true
+                ProgressArchive.validate(progress)
+                step="plans, distance edits or race files"
+                PreparedBackup.build(cacheDir,filesDir) { progress[it] ?: getSharedPreferences(it,MODE_PRIVATE).all }
+            } catch(e:Exception) {
+                null
+            } catch(e:LinkageError) {
+                null
+            }
+            runOnUiThread {
+                busy(false)
+                if(isFinishing || isDestroyed || !visible) {
+                    file?.delete()
+                    if(!isDestroyed) status.text="Preparation interrupted. Tap Save ZIP again."
+                    return@runOnUiThread
+                }
+                if(file==null) {
+                    status.text=if(step=="workout history") "Couldn’t read workout history. Reopen Training, let it load and retry."
+                        else "Couldn’t prepare the ZIP. Check free space, race photos and saved edits. No file was created."
+                    return@runOnUiThread
+                }
+                prepared=file
+                status.text="ZIP ready · "+android.text.format.Formatter.formatFileSize(this,file.length())
+                if(partial) {
+                    android.app.AlertDialog.Builder(this,android.R.style.Theme_Material_Dialog_Alert)
+                        .setTitle("Some history is unavailable")
+                        .setMessage("The ZIP includes all five categories, but some earned cards may be missing. Save available history or cancel and let Training reload.")
+                        .setNegativeButton("Cancel") { _,_ -> cancelBackup() }
+                        .setOnCancelListener { cancelBackup() }
+                        .setPositiveButton("Save available") { _,_ -> choose(FULL) }.show()
+                } else choose(FULL)
+            }
+        }.start()
+    }
+    private fun cancelBackup() {
+        discard()
+        status.text="Backup canceled."
+    }
     private fun choose(code:Int) {
         if(writing) return
         val name = "backup"
@@ -375,7 +439,7 @@ class Settings : Activity() {
             if(code<=DISTANCES) putExtra(Intent.EXTRA_TITLE,"Runtastic-$name-${LocalDate.now()}.zip")
         }
         try { startActivityForResult(pick,code) }
-        catch (_:android.content.ActivityNotFoundException) { status.text="No file picker available." }
+        catch (_:android.content.ActivityNotFoundException) { discard(); status.text="No file picker available." }
     }
     override fun onActivityResult(code:Int,result:Int,data:Intent?) {
         super.onActivityResult(code,result,data)
@@ -405,7 +469,7 @@ class Settings : Activity() {
         }
         if(code !in listOf(FULL,FULL+100,PLAN+100,RACES+100,DISTANCES+100)) return
         val dest = data?.data
-        if(result!=RESULT_OK || dest==null) { status.text="Backup canceled."; return }
+        if(result!=RESULT_OK || dest==null) { cancelBackup(); return }
         if(code==FULL+100) {
             val parts=Part.values()
             val choices=BooleanArray(parts.size) { true }
@@ -450,23 +514,22 @@ class Settings : Activity() {
         } else runJob(dest,code)
     }
     override fun onBackPressed() { if(!writing) super.onBackPressed() }
-    private class HistoryUnavailable:Exception()
     private fun runJob(dest:Uri,code:Int,selected:Set<Part> = emptySet()) {
         val restoring=code>DISTANCES
-        writing=true
-        buttons.forEach { it.isEnabled=false; it.alpha=.5f }
+        val archive=prepared
+        prepared=null
+        busy(true)
         status.text=if(restoring) "Checking and applying backup…" else "Saving backup…"
         Thread {
             var refresh=false
             val message = try {
                 if(code==FULL) {
-                    val progress=runCatching { Achievements.progress(this) }.getOrNull()
-                        ?: throw HistoryUnavailable()
-                    ProgressArchive.validate(progress)
-                    Backup.full(filesDir,{ progress[it] ?: getSharedPreferences(it,MODE_PRIVATE).all }) {
-                        requireNotNull(contentResolver.openOutputStream(dest,"wt"))
-                    }
-                    "Saved all five categories in one ZIP. Keep the unencrypted file safe."
+                    val size=PreparedBackup.save(requireNotNull(archive),{
+                        requireNotNull(contentResolver.openOutputStream(dest,"w"))
+                    },{
+                        requireNotNull(contentResolver.openInputStream(dest))
+                    })
+                    "Saved and verified · "+android.text.format.Formatter.formatFileSize(this,size)+". Keep this unencrypted ZIP private."
                 } else if(code==FULL+100) {
                     requireNotNull(contentResolver.openInputStream(dest)).use {
                         Restore.full(it,selected,filesDir,::saveStores)
@@ -490,20 +553,26 @@ class Settings : Activity() {
                     refresh=true
                     "Backup applied."
                 }
-            } catch (_:HistoryUnavailable) {
-                "Backup failed. Reopen Training, let history load and try again. Discard the empty file."
             } catch (_:Exception) {
-                if(restoring) "Couldn’t apply backup. Check the ZIP category, file contents and free space." else
-                "Backup failed. Discard any incomplete ZIP and try another location."
+                if(restoring) "Couldn’t apply backup. Check the ZIP category, file contents and free space."
+                else {
+                    // Only remove a confirmed empty document from this create request.
+                    runCatching {
+                        if(contentResolver.openFileDescriptor(dest,"r")?.use { it.statSize }==0L)
+                            android.provider.DocumentsContract.deleteDocument(contentResolver,dest)
+                    }
+                    "Couldn’t verify the saved ZIP. Discard any incomplete file and retry in local storage."
+                }
+            } finally {
+                archive?.delete()
             }
             runOnUiThread {
-                writing=false
+                busy(false)
                 if(refresh) {
                     Toast.makeText(applicationContext,message,Toast.LENGTH_SHORT).show()
                     startActivity(Intent().setClassName(this,"explorer.MainActivity")
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
                 } else if(!isDestroyed && !isFinishing) {
-                    buttons.forEach { it.isEnabled=true; it.alpha=1f }
                     status.text=message
                 } else Toast.makeText(applicationContext,message,Toast.LENGTH_LONG).show()
             }

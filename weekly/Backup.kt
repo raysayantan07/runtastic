@@ -115,3 +115,62 @@ object ProgressArchive {
         }
     }
 }
+
+// Finish the archive before ACTION_CREATE_DOCUMENT can create a public file.
+object PreparedBackup {
+    fun build(cache:File,root:File,read:(String)->Map<String,*>):File {
+        val file=File.createTempFile("runtastic-export-", ".zip",cache)
+        try {
+            Backup.full(root,read) { file.outputStream() }
+            ZipFile(file).use { zip ->
+                for(name in listOf("manifest.json","data.json")) {
+                    check((zip.getEntry(name)?.size ?: 0L)>0)
+                }
+                val buffer=ByteArray(65536)
+                for(entry in zip.entries().asSequence()) {
+                    val crc=CRC32()
+                    var length=0L
+                    zip.getInputStream(entry).use { input ->
+                        while(true) {
+                            val n=input.read(buffer)
+                            if(n<0) break
+                            crc.update(buffer,0,n)
+                            length+=n
+                        }
+                    }
+                    check(length==entry.size && crc.value==entry.crc)
+                }
+            }
+            return file
+        } catch(e:Throwable) {
+            file.delete()
+            throw e
+        }
+    }
+
+    // A provider can accept a write and still expose an empty or truncated file.
+    fun save(file:File,output:()->OutputStream,reopen:()->InputStream):Long {
+        val length=file.length()
+        check(length>0)
+        val digest=java.security.MessageDigest.getInstance("SHA-256")
+        file.inputStream().use { source ->
+            java.security.DigestOutputStream(output().buffered(),digest).use {
+                check(source.copyTo(it,65536)==length)
+            }
+        }
+        val expected=digest.digest()
+        reopen().use { source ->
+            val buffer=ByteArray(65536)
+            var total=0L
+            while(true) {
+                val n=source.read(buffer)
+                if(n<0) break
+                total+=n
+                check(total<=length)
+                digest.update(buffer,0,n)
+            }
+            check(total==length && expected.contentEquals(digest.digest()))
+        }
+        return length
+    }
+}

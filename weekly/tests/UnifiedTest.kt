@@ -26,7 +26,20 @@ fun main() {
             mapOf("streak-days" to mapOf("2026-03-01" to "1:invalid")),
             mapOf("run-distances" to mapOf("time:$instant:RUNNING" to -1))
         )) check(runCatching { ProgressArchive.validate(invalid) }.isFailure)
-        val bytes=ByteArrayOutputStream().also { out -> Backup.full(root,stores::getValue) { out } }.toByteArray()
+        val cache=File(root,"private").apply { mkdir() }
+        val file=PreparedBackup.build(cache,root,stores::getValue)
+        val output=ByteArrayOutputStream()
+        check(PreparedBackup.save(file,{ output },{ output.toByteArray().inputStream() })==file.length())
+        val bytes=output.toByteArray()
+        check(bytes.isNotEmpty())
+        for(broken in listOf(ByteArray(0),bytes.copyOf(90),ByteArray(bytes.size))) {
+            check(runCatching { PreparedBackup.save(file,{ ByteArrayOutputStream() },{ broken.inputStream() }) }.isFailure)
+        }
+        check(runCatching { PreparedBackup.save(file,{ throw IOException() },{ bytes.inputStream() }) }.isFailure)
+        file.delete()
+        check(runCatching { PreparedBackup.build(cache,root) { throw IOException() } }.isFailure)
+        check(cache.listFiles()!!.isEmpty())
+        println("Verified saved ZIP, rejected empty, truncated and corrupt output, cleaned failed staging")
         val parts=Part.values()
         for(mask in 1..31) {
             photo.writeText("current")
