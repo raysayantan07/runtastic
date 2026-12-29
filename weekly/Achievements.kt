@@ -191,6 +191,11 @@ internal class FoilCard(ctx:Context):View(ctx) {
         typeface=resources.getFont(0x7f050000)
         textAlign=Paint.Align.CENTER
     }
+    private val paper=PaperFeedback(this)
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        paper.attach()
+    }
     private val deck=DeckMotion()
     var partial=false
     private var all=listOf<Medal>()
@@ -216,6 +221,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
     }
     fun closeCard() {
         if(gallery.selected<0 || gallery.closing) return
+        performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
         gallery.close(motion.yaw.value,motion.yaw.speed)
         motion.release(cancel=true)
         motion.yaw.value=0f
@@ -316,6 +322,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
                 startX=e.x
                 startY=e.y
                 tracker=VelocityTracker.obtain()
+                performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
                 motion.grab()
             }
             MotionEvent.ACTION_MOVE -> motion.drag((e.x-startX)/w,(e.y-startY)/w)
@@ -337,6 +344,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
     }
     override fun onDetachedFromWindow() {
         removeCallbacks(wake)
+        paper.detach()
         tracker?.recycle()
         tracker=null
         Achievements.focus(this,false)
@@ -402,8 +410,14 @@ internal class FoilCard(ctx:Context):View(ctx) {
         last=now
         val wasClosing=gallery.closing
         val before=index()
+        val previousPosition=deck.value
+        val previousFace=floor((motion.yaw.value+90f)/180f)
         val moving=gallery.step(dt) or motion.tick(dt) or (gallery.selected<0 && deck.advance(dt,dragging,cards.lastIndex))
-        if(before!=index()) performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+        if(before!=index()) repeat(abs(before-index())) {
+            paper.flip((deck.value-previousPosition)/dt.coerceAtLeast(.001f))
+        }
+        if(gallery.selected>=0 && !gallery.closing && previousFace!=floor((motion.yaw.value+90f)/180f))
+            paper.flip(motion.yaw.speed/180f)
         if(wasClosing && gallery.selected<0) {
             deck.release(0f,cards.lastIndex)
             pending?.let { records(it) }
@@ -500,7 +514,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
             slotY+(height*.5f-slotY)*t+size*motion.y.value-span*.14f*sin(PI*t).toFloat())
         c.scale(scale,scale)
         shadow(c,140f*t.coerceIn(0f,1f)+25f*motion.lift.value)
-        aura.alpha=(t.coerceIn(0f,1f)*255).toInt()
+        aura.alpha=(t.coerceIn(0f,1f)*(if(art.rainbow) 195+60*abs(sy) else 85f)).toInt()
         aura.colorFilter=if(art.rainbow || sy>.24f) rose else if(sy<-.24f) ice else null
         c.drawCircle(120*sy,-120*sx,520f,aura)
         for(z in -4..4) plane(c,z.toFloat(),0)

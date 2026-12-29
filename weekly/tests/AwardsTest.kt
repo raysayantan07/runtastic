@@ -6,7 +6,7 @@ fun main() {
     fun run(day:String,km:Double,seconds:Double?)=ResultRun(LocalDate.parse(day),Instant.parse(day+"T00:00:00Z"),km,seconds)
     val first=run("2025-01-01",5.0,1758.0)
     val later=run("2025-02-01",5.0,1600.0)
-    val list=medals(listOf(later,first,first,run("2025-03-01",90.0,null),run("2026-01-01",100.0,null)),
+    val list=medals(listOf(later,first,first,run("2025-03-01",240.0,null),run("2026-01-01",250.0,null)),
         3,14,60,listOf(9 to 10,10 to 10,8 to 10,0 to 0,9 to 10))
     fun award(title:String)=list.single { it.title==title }
     check(award("SUB 30 • 5K").result=="29:18")
@@ -15,9 +15,26 @@ fun main() {
     check(award("10 RACES").count==1 && award("15 RACES").count==0)
     check(award("2 MONTHS").count==1 && award("3 MONTHS").count==0)
     check(award("90% COMPLETE").count==3 && award("100% COMPLETE").count==1)
-    check(award("100 KM").count==2)
+    check(award("250 KM").count==2)
     check(medals(emptyList(),0,0,0,emptyList()).all { it.count==0 })
     check(medals(listOf(first,first),0,0,0,emptyList()).none { it.title=="10 KM" && it.count>0 })
+    check(list.size==61)
+    for(family in listOf("PB","RACES","GOALS","YEARLY","SINGLE RUN","LIFETIME")) {
+        val group=list.filter { it.family==family }
+        check(group.size==if(family=="PB") 20 else 5)
+        group.forEachIndexed { i,m -> check(m.level==i%5) }
+    }
+    check(award("5 RACES").metal=="BRONZE")
+    for((event,km,limits) in listOf(
+        Triple("5K",5.0,listOf(40,35,30,27,25)),Triple("10K",10.0,listOf(75,70,65,60,55)),
+        Triple("HM",21.0975,listOf(180,165,150,120,105)),Triple("FM",42.195,listOf(360,330,300,240,210)))) {
+        for((i,n) in limits.withIndex()) {
+            fun at(distance:Double,seconds:Double)=medals(listOf(run("2026-03-01",distance,seconds)),0,0,0,emptyList())
+                .single { it.family=="PB" && it.title.endsWith("• $event") && it.level==i }
+            check(at(km,n*60.0).count==0 && at(km,n*60.0-1).count==1)
+            check(at(km-.001,n*60.0-1).count==0)
+        }
+    }
     var errors=0
     val restored=listOf(1,2,3,4).mapNotNull { n ->
         readAwardRecord({ errors++ }) {

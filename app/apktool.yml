@@ -12,12 +12,13 @@ packageInfo:
   forcedPackageId: 127
   renameManifestPackage: null
 versionInfo:
-  versionCode: 153
-  versionName: 0.153
+  versionCode: 154
+  versionName: 0.154
 sharedLibrary: false
 sparseResources: false
 compactEntries: false
 doNotCompress:
+- wav
 - arsc
 - dex
 - png

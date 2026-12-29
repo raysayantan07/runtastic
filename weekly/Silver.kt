@@ -17,17 +17,13 @@ internal class Silver(context:Context) {
     private val beam=LinearGradient(-140f,0f,140f,90f,
         intArrayOf(0x0017beff,0x5829fcef,0xacffffff.toInt(),0x75ffa6f3,0x00ffffff),
         floatArrayOf(0f,.28f,.49f,.68f,1f),Shader.TileMode.MIRROR)
-    private val silver=LinearGradient(-125f,-130f,100f,180f,
-        intArrayOf(0xff939ddd.toInt(),Color.WHITE,0xffcecafa.toInt(),0xffffe2fc.toInt(),Color.WHITE,0xff95eeff.toInt(),0xff8a80c6.toInt()),null,Shader.TileMode.MIRROR)
-    private val bevel=LinearGradient(-100f,-170f,150f,120f,
-        intArrayOf(Color.WHITE,0xff7274ae.toInt(),0xffedcaff.toInt(),0xff545689.toInt(),Color.WHITE,0xff678ecc.toInt()),null,Shader.TileMode.MIRROR)
     private val grain=run {
         val random=java.util.Random(30)
         val pixels=IntArray(128*128) { Color.argb(random.nextInt(24),55,48,88) }
         BitmapShader(Bitmap.createBitmap(pixels,128,128,Bitmap.Config.ARGB_8888),Shader.TileMode.REPEAT,Shader.TileMode.REPEAT)
     }
     lateinit var medal:Medal
-    val rainbow get()=medal.level>=3 || medal.family=="RACES"
+    val rainbow get()=medal.level>=3
     private val tints=listOf(
         intArrayOf(0xff995b3b.toInt(),0xffffd7ac.toInt(),0xffc48156.toInt()),
         intArrayOf(0xff9199ac.toInt(),0xfff6fcff.toInt(),0xffc4cbdb.toInt()),
@@ -124,8 +120,85 @@ internal class Silver(context:Context) {
             c.restore()
         }
     }
+    // The three base metals also tint the relief and the cut edges.
+    private val metalIndex get()=when(medal.level) { 3->1; 4->2; else->medal.level }
+    private val relief=listOf(
+        intArrayOf(0xff65301c.toInt(),0xffd58654.toInt(),0xffffe3bf.toInt(),0xffad5632.toInt(),0xfff9b774.toInt()),
+        intArrayOf(0xff566478.toInt(),0xffbdcee6.toInt(),Color.WHITE,0xff8294ab.toInt(),0xffeefaff.toInt()),
+        intArrayOf(0xff996016.toInt(),0xfff4bb36.toInt(),0xfffffbd6.toInt(),0xffcc8417.toInt(),0xffffdb68.toInt())
+    ).map { LinearGradient(-100f,-115f,130f,85f,it,null,Shader.TileMode.MIRROR) }
+    private val ribbon=Path().apply {
+        moveTo(-124f,-166f);lineTo(-41f,-166f);lineTo(31f,-38f);lineTo(-48f,-14f);close()
+        moveTo(124f,-166f);lineTo(41f,-166f);lineTo(-31f,-38f);lineTo(48f,-14f);close()
+    }
+    private val disc=Path().apply { addCircle(0f,61f,112f,Path.Direction.CW) }
+    private val frames=Array(5) { level -> Path().apply {
+        if(level==1) addRoundRect(-234f,-324f,234f,324f,38f,38f,Path.Direction.CW)
+        if(level>=2) for(inset in listOf(11f,19f)) {
+            val w=250-inset
+            val h=340-inset
+            val r=53-inset
+            moveTo(-w+r,-h); lineTo(w-r,-h); quadTo(w-r,-h+r,w,-h+r)
+            lineTo(w,h-r); quadTo(w-r,h-r,w-r,h)
+            lineTo(-w+r,h); quadTo(-w+r,h-r,-w,h-r)
+            lineTo(-w,-h+r); quadTo(-w+r,-h+r,-w+r,-h); close()
+        }
+        if(level>=3) {
+            // Interlaced engraving follows the four rails.
+            for(s in listOf(-1,1)) for(axis in 0..1) {
+                val reach=if(axis==0) 280 else 190
+                val edge=if(axis==0) 235 else 325
+                for(k in -reach until reach step 10) {
+                    val bump=if(level==4 || k%20==0) 4f else -4f
+                    if(axis==0) {
+                        moveTo(s*edge.toFloat(),k.toFloat())
+                        quadTo(s*(edge+bump*2),k+5f,s*edge.toFloat(),k+10f)
+                        if(level==4) { moveTo(s*(edge-4f),k+5f);lineTo(s*(edge+4f),k+5f) }
+                    } else {
+                        moveTo(k.toFloat(),s*edge.toFloat())
+                        quadTo(k+5f,s*(edge+bump*2),k+10f,s*edge.toFloat())
+                        if(level==4) { moveTo(k+5f,s*(edge-4f));lineTo(k+5f,s*(edge+4f)) }
+                    }
+                }
+            }
+            for(i in listOf(-1,1)) for(j in listOf(-1,1)) {
+                val a=i*217f
+                val b=j*307f
+                moveTo(a,b-10);lineTo(a+8,b);lineTo(a,b+10);lineTo(a-8,b);close()
+                if(level==4) addCircle(a,b,13f,Path.Direction.CW)
+            }
+        }
+    } }
+    private val glint=LinearGradient(-76f,0f,76f,0f,intArrayOf(0x00ffffff,0x5537faff,
+        0xddffffff.toInt(),0x77ffd0fd,0x00ffffff),null,Shader.TileMode.CLAMP)
+    private val etching=LinearGradient(0f,0f,3f,4f,0x1cffffff,0x14192450,Shader.TileMode.MIRROR)
+    private fun finish(c:Canvas,x:Float,y:Float,sweep:Float) {
+        val level=medal.level
+        if(level==0) return
+        if(rainbow) {
+            val light=sin(sweep*2*PI).toFloat()
+            shift.setRotate(-31f+14f*x)
+            shift.postTranslate(400f*x+185f*light,260f*y)
+            glint.setLocalMatrix(shift)
+            c.drawRoundRect(panel,53f,53f,paint(Color.WHITE,etching))
+            c.drawRoundRect(panel,53f,53f,paint(0xaaffffff.toInt(),glint))
+            val flash=(abs(x)*.85f+abs(y)*.45f).coerceAtMost(1f)
+            for(k in 1..4) {
+                val edge=paint(Color.WHITE,spectrum,4f+k*(5f+flash*5f))
+                edge.alpha=((6+flash*13)*(5-k)).toInt()
+                c.drawRoundRect(panel,53f,53f,edge)
+            }
+            c.drawRoundRect(panel,53f,53f,paint(Color.WHITE,glint,7f))
+        }
+        val frame=frames[level]
+        c.drawPath(frame,paint(0x78271c2e,null,if(level>=3) 2f else 3f))
+        c.save()
+        c.translate(.6f,1.1f)
+        c.drawPath(frame,paint(0xdfffffff.toInt(),if(rainbow) glint else null,1.4f))
+        c.restore()
+    }
     fun edge(c:Canvas,z:Float) {
-        c.drawRoundRect(panel,53f,53f,paint(if(z in -1f..1f) 0xff858aac.toInt() else Color.WHITE,if(z in -1f..1f) null else bevel))
+        c.drawRoundRect(panel,53f,53f,paint(Color.WHITE,relief[metalIndex]))
     }
     fun face(c:Canvas,front:Boolean,x:Float,y:Float,sweep:Float) {
         shift.setRotate(x*27+y*18)
@@ -150,16 +223,15 @@ internal class Silver(context:Context) {
             c.drawRoundRect(panel,53f,53f,paint(Color.WHITE,fibers))
             currents(c,sweep)
         }
-        val metal=tints[if(medal.level==4) 2 else if(medal.level==3) 1 else medal.level]
+        val metal=tints[metalIndex]
         shift.setRotate(x*35f+y*15f)
         shift.postTranslate(x*310f,y*330f)
         metal.setLocalMatrix(shift)
         c.drawRoundRect(panel,53f,53f,paint(Color.WHITE,metal).apply {
-            alpha=if(medal.level==3) 88 else if(rainbow) 146 else 189
+            alpha=if(medal.level==3) 72 else if(rainbow) 126 else 222
         })
         c.drawRoundRect(panel,53f,53f,paint(Color.WHITE,grain))
-        c.drawRoundRect(panel,53f,53f,paint(Color.WHITE,bevel,3f))
-        c.drawRoundRect(-247f,-337f,247f,337f,50f,50f,paint(0x9affffff.toInt(),null,1.5f))
+        finish(c,x,y,sweep)
         if(front) {
             c.save()
             c.translate(0f,-72f)
@@ -186,24 +258,36 @@ internal class Silver(context:Context) {
     fun emblem(c:Canvas,front:Boolean,z:Float,x:Float,y:Float) {
         c.translate(0f,if(front) -72f else -237f)
         if(front) c.scale(.77f,.77f) else c.scale(.23f,.23f)
-        c.rotate(22f)
+        val race=medal.family=="RACES"
+        if(!race) c.rotate(22f)
         c.translate((15-z)*1.3f,(15-z)*.77f)
+        val icon=if(race) disc else star
+        val alloy=relief[metalIndex]
+        shift.setRotate(x*30f-y*20f)
+        shift.postTranslate(x*240f,y*210f)
+        alloy.setLocalMatrix(shift)
         if(z==5f) {
             c.save()
             c.translate(4f-x*6,8f+y*8)
-            c.drawPath(star,paint(0x45312a59))
+            c.drawPath(icon,paint(0x45312a59))
             c.restore()
         }
-        if(z<15f) {
-            c.drawPath(star,paint(Color.WHITE,bevel))
-            return
+        if(race) {
+            c.drawPath(ribbon,paint(Color.WHITE,alloy))
+            c.drawPath(ribbon,paint(0x90282030.toInt(),null,3f))
         }
-        shift.setTranslate(x*300f,y*280f)
-        silver.setLocalMatrix(shift)
-        c.drawPath(star,paint(Color.WHITE,silver))
-        if(rainbow) c.drawPath(star,paint(0x99ffffff.toInt(),spectrum))
-        c.drawPath(star,paint(0xaaffffff.toInt(),beam))
-        c.drawPath(star,paint(Color.WHITE,bevel,5f))
-        c.drawPath(star,paint(0xeeffffff.toInt(),null,1.8f))
+        c.drawPath(icon,paint(Color.WHITE,alloy))
+        if(z<15f) return
+        if(rainbow) {
+            c.drawPath(icon,paint(0x85ffffff.toInt(),spectrum))
+            c.drawPath(icon,paint(Color.WHITE,glint))
+        }
+        c.drawPath(icon,paint(0x63231c32,null,6f))
+        c.drawPath(icon,paint(0xeeffffff.toInt(),null,2f))
+        if(race) {
+            c.drawCircle(0f,61f,94f,paint(0x8f382730.toInt(),null,4f))
+            c.drawCircle(0f,61f,89f,paint(0xadffffff.toInt(),null,2f))
+            text(c,medal.title.substringBefore(' '),0f,103f,99f,0f,0xcb302336.toInt())
+        }
     }
 }

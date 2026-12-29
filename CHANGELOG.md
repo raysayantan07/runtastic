@@ -1,5 +1,11 @@
 # Runtastic release history
 
+## 0.154
+- Updated the collection to 61 cards. Added half- and full-marathon PBs and revised the 5K, 10K, race, goal and distance tiers. Earned counts recalculate from existing records.
+- Stars now match their metal. Races feature numbered medals, starting with bronze for five finishes.
+- Added inset silver lines, double gold borders with inverted corners and engraved chromatic foil with moving edge light.
+- Added tactile feedback for handling cards and a speed-sensitive paper flick when a card turns.
+
 ## 0.153
 - Aligned the Milestones count with the Races year selector. Enlarged the cards and centered the stack between the header and section tabs.
 - Soft shadows shift across neighboring cards as the top card turns and lifts.
