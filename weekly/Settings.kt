@@ -113,6 +113,31 @@ class Settings : Activity() {
         }
         title.addView(badge)
         page.add(title,12)
+        page.add(label("MILESTONE CARD THEME",16,GOLD,true),24)
+        val themes=getSharedPreferences("card-theme",MODE_PRIVATE)
+        val row=LinearLayout(this).apply {
+            background=shape(0xff1c1c22.toInt(),30)
+            setPadding(dp(4),dp(4),dp(4),dp(4))
+        }
+        val choices=listOf(label("ARCANE",19,Color.WHITE,true),label("LEGACY",19,Color.WHITE,true))
+        fun select(arcane:Boolean) {
+            choices.forEachIndexed { i,v ->
+                v.isSelected=(i==0)==arcane
+                v.background=shape(if(v.isSelected) GOLD else Color.TRANSPARENT,28)
+                v.setTextColor(if(v.isSelected) Color.BLACK else Color.WHITE)
+            }
+        }
+        choices.forEachIndexed { i,v ->
+            v.gravity=Gravity.CENTER
+            v.setOnClickListener {
+                themes.edit().putBoolean("arcane",i==0).apply()
+                select(i==0)
+                it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+            }
+            row.addView(v,LinearLayout.LayoutParams(0,dp(48),1f))
+        }
+        select(themes.getBoolean("arcane",true))
+        page.add(row,10)
         page.add(label("DATA BACKUPS",16,GOLD,true),24)
         fun card(code:Int,title:String,body:String) {
             val panel = column().apply {

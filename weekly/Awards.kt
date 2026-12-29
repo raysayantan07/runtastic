@@ -149,3 +149,13 @@ fun galleryCards(all:List<Medal>):List<Medal> {
         Medal("SOLAR FLARE","SAMPLE",4,1,"52:10","10K   /   SAMPLE DATA",0)))
     return earned
 }
+
+internal class ArcaneLabel(m:Medal,total:Int) {
+    val title=m.title.substringBefore(" • ")
+    val strip=if(m.family=="PB") m.title.substringAfter(" • ")+"   PERSONAL BEST" else m.family
+    val serial=if(m.serial==0) "SAMPLE" else "RUNTASTIC  ${m.serial}/$total"
+    val note=if(m.family=="PB" || m.family=="SINGLE RUN") runCatching {
+        java.time.LocalDate.parse(m.note.substringAfterLast('/').trim()).format(
+            java.time.format.DateTimeFormatter.ofPattern("dd MMM yyyy",java.util.Locale.ENGLISH))
+    }.getOrDefault(m.note) else m.note
+}

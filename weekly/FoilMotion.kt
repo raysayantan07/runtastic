@@ -184,27 +184,14 @@ class DeckHinge {
         val flip=if(u<.5f) arc else 1f-arc
         return sign(d)*(.92f*flip+.08f*u*u*(3-2*u))*PI.toFloat()
     }
-    private fun ease(value:Float):Float {
-        val u=value.coerceIn(0f,1f)
-        return u*u*(3-2*u)
-    }
-    // Separate early for the edge-on handoff, then tuck behind the new lead.
     fun offset(d:Float):Float {
         val u=abs(d)
-        return sign(d)*(.36f*ease(u/.63f)+.28f*ease(u-1f))
+        // A smooth stack near the center, closely spaced tabs at the edges.
+        val a=u.coerceAtMost(1f)
+        val tail=(u-1).coerceAtLeast(0f)
+        return sign(d)*(.66f*a*a*(3-2*a)+.19f*(1-exp(-1.8f*tail*tail)))
     }
-    fun scale(d:Float)=1f-.19f*ease(abs(d))-.115f*ease(abs(d)-1f)
-    fun yaw(d:Float)=-sign(d)*(.18f*ease((abs(d)-.6f)/.4f)+.04f*ease(abs(d)-1f))
-    fun opacity(d:Float)=1f-ease((abs(d)-2f)*2f)
-    fun hit(x:Float,y:Float,center:Int,last:Int):Int {
-        for(depth in 0..2) {
-            val d=depth*sign(x)
-            val i=center+d.toInt()
-            if(i in 0..last && abs(x-offset(d))<=scale(d)*.505f &&
-                abs(y)<=scale(d)*.93f) return i
-        }
-        return -1
-    }
+    fun scale(d:Float)=1f-.045f*min(d*d,1f)-.06f*(abs(d)-1).coerceIn(0f,2f)
 }
 
 object StackGeometry {
@@ -241,5 +228,17 @@ class BinderLayout(val w:Float,val h:Float,val top:Float,val count:Int) {
     fun progress(i:Int,t:Float):Float {
         val lag=(i%3)*.055f+(i/3%4)*.025f
         return t-lag*4f*t*(1-t)
+    }
+}
+
+object ArcaneDeck {
+    fun offset(d:Float)=d*1.125f
+    fun yaw(d:Float)=-.74f*d.coerceIn(-1f,1f)
+    fun scale(d:Float)=1f-.105f*min(d*d,1f)
+    fun opacity(d:Float)=(2f-abs(d)).coerceIn(0f,1f)
+    fun pick(x:Float,y:Float,at:Int,last:Int):Int {
+        val n=if(abs(x)<.55f) 0 else sign(x).toInt()
+        if(abs(y)>.78f || abs(x)>1.55f || (n!=0 && abs(x)<.74f)) return -1
+        return (at+n).takeIf { it in 0..last } ?: -1
     }
 }

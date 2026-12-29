@@ -1,5 +1,10 @@
 # Runtastic release history
 
+## 0.161
+- Choose Arcane or Legacy in Settings → Milestone Card Theme. Legacy restores the 0.159 foil cards and carousel.
+- Arcane opens a three-card gallery with angled sides, layered runner artwork, moving highlights and category gradients. Gold and higher cards extend beyond the frame.
+- Personal best cards show the qualifying time and date. Switching themes preserves your collection.
+
 ## 0.160
 - Milestones opens with the first card centered and the next two tucked behind it on the right. Swipe left to build a five-card spread with two layers per side.
 - Tap either exposed layer to expand its card. The carousel retains its spring motion, momentum, haptics and page sounds.
