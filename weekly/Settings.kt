@@ -17,6 +17,7 @@ class Settings : Activity() {
     companion object {
         private const val PLAN = 501
         private const val RACES = 502
+        private const val DISTANCES = 503
         private const val GOLD = 0xffffd526.toInt()
         @JvmStatic fun gear(): (android.content.Context)->View = { ctx ->
             object:View(ctx) {
@@ -142,6 +143,7 @@ class Settings : Activity() {
         }
         card(PLAN,"WORKOUT PLANS","Saved plans, schedule changes, breaks and completion marks.")
         card(RACES,"MY RACES","Race details, finish times, bibs and saved race photos.")
+        card(DISTANCES,"DISTANCE EDITS","Corrected distances and workout start times. Restore after clearing app data or changing phones.")
         status = label("Choose where to save each ZIP. Backups are unencrypted, so keep them somewhere private.",14,0xffb6b6ba.toInt()).apply {
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         }
@@ -333,11 +335,11 @@ class Settings : Activity() {
     }
     private fun choose(code:Int) {
         if(writing) return
-        val name = if(code==PLAN) "workout-plans" else "my-races"
-        val pick = Intent(if(code>RACES) Intent.ACTION_OPEN_DOCUMENT else Intent.ACTION_CREATE_DOCUMENT).apply {
+        val name = when(code) { PLAN -> "workout-plans"; DISTANCES -> "distance-edits"; else -> "my-races" }
+        val pick = Intent(if(code>DISTANCES) Intent.ACTION_OPEN_DOCUMENT else Intent.ACTION_CREATE_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
             type = "application/zip"
-            if(code<=RACES) putExtra(Intent.EXTRA_TITLE,"Runtastic-$name-${LocalDate.now()}.zip")
+            if(code<=DISTANCES) putExtra(Intent.EXTRA_TITLE,"Runtastic-$name-${LocalDate.now()}.zip")
         }
         try { startActivityForResult(pick,code) }
         catch (_:android.content.ActivityNotFoundException) { status.text="No file picker available." }
@@ -368,10 +370,18 @@ class Settings : Activity() {
             }
             return
         }
-        if(code !in listOf(PLAN,RACES,PLAN+100,RACES+100)) return
+        if(code !in listOf(PLAN,RACES,DISTANCES,PLAN+100,RACES+100,DISTANCES+100)) return
         val dest = data?.data
         if(result!=RESULT_OK || dest==null) { status.text="Backup canceled."; return }
-        if(code>RACES) {
+        if(code>DISTANCES) {
+            if(code==DISTANCES+100) {
+                android.app.AlertDialog.Builder(this)
+                    .setTitle("Restore distance edits?")
+                    .setMessage("Add missing corrections from this ZIP. Existing edits take priority. Only use a backup you trust.")
+                    .setNegativeButton("Cancel",null)
+                    .setPositiveButton("Merge") { _,_ -> runJob(dest,code) }.show()
+                return
+            }
             val category=if(code==PLAN+100) "workout plans and completion marks" else "races and race photos"
             android.app.AlertDialog.Builder(this)
                 .setTitle("Apply backup?")
@@ -382,14 +392,31 @@ class Settings : Activity() {
     }
     override fun onBackPressed() { if(!writing) super.onBackPressed() }
     private fun runJob(dest:Uri,code:Int) {
-        val restoring=code>RACES
+        val restoring=code>DISTANCES
         writing=true
         buttons.forEach { it.isEnabled=false; it.alpha=.5f }
         status.text=if(restoring) "Checking and applying backup…" else "Saving backup…"
         Thread {
             var refresh=false
             val message = try {
-                if(restoring) {
+                if(code==DISTANCES || code==DISTANCES+100) {
+                    val store=getSharedPreferences("run-distances",MODE_PRIVATE)
+                    if(restoring) {
+                        val added=requireNotNull(contentResolver.openInputStream(dest)).use {
+                            DistanceArchive.merge(it,store.all)
+                        }
+                        if(added.isNotEmpty()) {
+                            saveStores(mapOf("run-distances" to (store.all+added)))
+                            refresh=true
+                        }
+                        "Restored ${added.size} distance edits. Existing edits kept."
+                    } else {
+                        requireNotNull(contentResolver.openOutputStream(dest,"wt")).use {
+                            DistanceArchive.write(it,store.all)
+                        }
+                        "Distance edits backup saved."
+                    }
+                } else if(restoring) {
                     requireNotNull(contentResolver.openInputStream(dest)).use {
                         Restore.apply(it,code==PLAN+100,filesDir,::saveStores)
                     }

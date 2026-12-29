@@ -577,7 +577,7 @@
 
     iget-object v1, p0, Lexplorer/YearKt$RaceEditor$3$4$1$1$2$1$1;->$e:Lexplorer/Effort;
 
-    invoke-virtual {v1}, Lexplorer/Effort;->getMeters()Ljava/lang/Double;
+    invoke-static {v1}, Lexplorer/DistanceEdit;->effortMeters(Lexplorer/Effort;)Ljava/lang/Double;
 
     move-result-object v1
 

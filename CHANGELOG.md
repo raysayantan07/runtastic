@@ -1,5 +1,10 @@
 # Runtastic release history
 
+## 0.159
+- Runtastic reapplies saved distances when Samsung workouts return with the same start time, even if the record ID changes.
+- Goals, race selection, daily totals and statistics use the corrected distance. Reset removes the saved correction after a reimport too.
+- Settings → Distance Edits now backs up and restores corrections separately. Store the ZIP privately outside the app. Restore adds missing edits and preserves current ones.
+
 ## 0.158
 - Earned bronze, silver and gold secret cards now have luminous curved ribbons, metal-specific highlights and a tilt-responsive sheen on both faces.
 - The Milestones carousel and binder slide off the right edge when returning to Training.

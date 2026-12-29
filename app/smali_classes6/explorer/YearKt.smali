@@ -27666,7 +27666,7 @@
 
     .line 926
     .local v100, "$i$a$-mapNotNull-YearKt$Metrics$1$1$2$1":I
-    invoke-virtual/range {v99 .. v99}, Lexplorer/Effort;->getMeters()Ljava/lang/Double;
+    invoke-static/range {v99 .. v99}, Lexplorer/DistanceEdit;->effortMeters(Lexplorer/Effort;)Ljava/lang/Double;
 
     move-result-object v99
 
@@ -161137,7 +161137,7 @@
     invoke-virtual {v9}, Landroid/util/JsonWriter;->beginObject()Landroid/util/JsonWriter;
 
     .line 3486
-    invoke-virtual {v3}, Lexplorer/Effort;->getMeters()Ljava/lang/Double;
+    invoke-static {v3}, Lexplorer/DistanceEdit;->effortMeters(Lexplorer/Effort;)Ljava/lang/Double;
 
     move-result-object v5
 
@@ -161207,7 +161207,7 @@
 
     invoke-virtual {v13, v11, v12}, Landroid/util/JsonWriter;->value(D)Landroid/util/JsonWriter;
 
-    invoke-virtual {v3}, Lexplorer/Effort;->getMeters()Ljava/lang/Double;
+    invoke-static {v3}, Lexplorer/DistanceEdit;->effortMeters(Lexplorer/Effort;)Ljava/lang/Double;
 
     move-result-object v13
 
@@ -163305,7 +163305,7 @@
 
     .line 866
     .local v20, "$i$a$-any-YearKt$panels$recent$1$1":I
-    invoke-virtual/range {v19 .. v19}, Lexplorer/Effort;->getMeters()Ljava/lang/Double;
+    invoke-static/range {v19 .. v19}, Lexplorer/DistanceEdit;->effortMeters(Lexplorer/Effort;)Ljava/lang/Double;
 
     move-result-object v22
 
@@ -163375,7 +163375,7 @@
 
     .line 866
     .local v19, "$i$a$-sumOfDouble-YearKt$panels$recent$1$2":I
-    invoke-virtual/range {v18 .. v18}, Lexplorer/Effort;->getMeters()Ljava/lang/Double;
+    invoke-static/range {v18 .. v18}, Lexplorer/DistanceEdit;->effortMeters(Lexplorer/Effort;)Ljava/lang/Double;
 
     move-result-object v20
 
@@ -163550,7 +163550,7 @@
 
     .line 870
     .local v29, "$i$a$-mapNotNull-YearKt$panels$recent$2$ds$1":I
-    invoke-virtual/range {v28 .. v28}, Lexplorer/Effort;->getMeters()Ljava/lang/Double;
+    invoke-static/range {v28 .. v28}, Lexplorer/DistanceEdit;->effortMeters(Lexplorer/Effort;)Ljava/lang/Double;
 
     move-result-object v28
 
@@ -163772,7 +163772,7 @@
 
     if-eqz v19, :cond_16
 
-    invoke-virtual {v14}, Lexplorer/Effort;->getMeters()Ljava/lang/Double;
+    invoke-static {v14}, Lexplorer/DistanceEdit;->effortMeters(Lexplorer/Effort;)Ljava/lang/Double;
 
     move-result-object v19
 
@@ -163886,7 +163886,7 @@
 
     mul-double v22, v22, v13
 
-    invoke-virtual/range {v19 .. v19}, Lexplorer/Effort;->getMeters()Ljava/lang/Double;
+    invoke-static/range {v19 .. v19}, Lexplorer/DistanceEdit;->effortMeters(Lexplorer/Effort;)Ljava/lang/Double;
 
     move-result-object v13
 
@@ -163993,7 +163993,7 @@
 
     .line 875
     .local v26, "$i$a$-mapNotNull-YearKt$panels$km$1":I
-    invoke-virtual/range {v25 .. v25}, Lexplorer/Effort;->getMeters()Ljava/lang/Double;
+    invoke-static/range {v25 .. v25}, Lexplorer/DistanceEdit;->effortMeters(Lexplorer/Effort;)Ljava/lang/Double;
 
     move-result-object v27
 
@@ -165138,7 +165138,7 @@
 
     .line 883
     .local v27, "$i$a$-all-YearKt$panels$bestMonth$1$1":I
-    invoke-virtual/range {v26 .. v26}, Lexplorer/Effort;->getMeters()Ljava/lang/Double;
+    invoke-static/range {v26 .. v26}, Lexplorer/DistanceEdit;->effortMeters(Lexplorer/Effort;)Ljava/lang/Double;
 
     move-result-object v28
 
@@ -165303,7 +165303,7 @@
 
     .line 883
     .local v22, "$i$a$-sumOfDouble-YearKt$panels$bestMonth$2$1":I
-    invoke-virtual {v15}, Lexplorer/Effort;->getMeters()Ljava/lang/Double;
+    invoke-static {v15}, Lexplorer/DistanceEdit;->effortMeters(Lexplorer/Effort;)Ljava/lang/Double;
 
     move-result-object v23
 
@@ -165378,7 +165378,7 @@
 
     .line 883
     .local v26, "$i$a$-sumOfDouble-YearKt$panels$bestMonth$2$1":I
-    invoke-virtual/range {v25 .. v25}, Lexplorer/Effort;->getMeters()Ljava/lang/Double;
+    invoke-static/range {v25 .. v25}, Lexplorer/DistanceEdit;->effortMeters(Lexplorer/Effort;)Ljava/lang/Double;
 
     move-result-object v27
 
@@ -165822,7 +165822,7 @@
 
     .line 891
     .local v14, "$i$a$-sumOfDouble-YearKt$panels$3":I
-    invoke-virtual {v8}, Lexplorer/Effort;->getMeters()Ljava/lang/Double;
+    invoke-static {v8}, Lexplorer/DistanceEdit;->effortMeters(Lexplorer/Effort;)Ljava/lang/Double;
 
     move-result-object v15
 

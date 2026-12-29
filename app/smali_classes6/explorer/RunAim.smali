@@ -1743,7 +1743,7 @@
 
     .line 1015
     :cond_4
-    invoke-virtual {v13}, Lexplorer/Effort;->getMeters()Ljava/lang/Double;
+    invoke-static {v13}, Lexplorer/DistanceEdit;->effortMeters(Lexplorer/Effort;)Ljava/lang/Double;
 
     move-result-object v1
 

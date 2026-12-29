@@ -28,6 +28,10 @@ object DistanceEdit {
         projected=snapshot
         return snapshot
     }
+    @JvmStatic fun effortMeters(e:Effort):Double? {
+        distanceRevision(false)
+        return index[e.start]?.toDouble() ?: e.meters
+    }
     @JvmStatic fun dailyMeters(day:DayRuns):Double? {
         distanceRevision(false)
         return Corrections.corrected(day,index).meters
@@ -45,7 +49,9 @@ object DistanceEdit {
 
     private fun correction(key:String):Double? {
         distanceRevision(false)
-        return prefs?.getInt(key,0)?.takeIf { it>0 }?.toDouble()
+        val direct=prefs?.getInt(key,0) ?: 0
+        if(direct>0) return direct.toDouble()
+        return Corrections.start(key)?.let { index[it]?.toDouble() }
     }
     @JvmStatic fun adjust(key:String,original:Double?)=correction(key) ?: original
     @JvmStatic fun adjust(key:String,original:Double?,active:Duration):Double? =
@@ -104,7 +110,8 @@ object DistanceEdit {
         val source=raw?.takeIf { it.isFinite() }?.let { km(it)+" km" } ?: "No distance"
         fun store(value:Double?) {
             val edit=requireNotNull(prefs).edit()
-            if(value==null) edit.remove(key) else edit.putInt(key,value.toInt())
+            for(alias in Corrections.aliases(key,requireNotNull(prefs).all)) edit.remove(alias)
+            if(value!=null) edit.putInt(key,value.toInt())
             edit.apply()
             index=Corrections.index(requireNotNull(prefs).all)
             distanceRevision(true)

@@ -460,7 +460,7 @@
 
     move-result-object v2
 
-    invoke-virtual {v10}, Lexplorer/Effort;->getMeters()Ljava/lang/Double;
+    invoke-static {v10}, Lexplorer/DistanceEdit;->effortMeters(Lexplorer/Effort;)Ljava/lang/Double;
 
     move-result-object v3
 

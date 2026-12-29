@@ -1,6 +1,7 @@
 # Priorities
 
 ## Confirmed
+- Verify a Samsung re-read and distance backup restore on a test device across workout details, goals, race selection and annual totals.
 - Verify secret card contrast and the rightward Milestones exit from both carousel and binder on the phone.
 - Check frame pacing during rapid swipes, binder fades, long-press transitions and return to scrolled slots on device.
 - Verify quieter page turns with sound on and off, haptic strength and chromatic text contrast under tilt on the phone.

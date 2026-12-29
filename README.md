@@ -8,6 +8,8 @@ My Achievements groups the race collection and interactive milestone cards. In M
 
 Long-press the Milestones carousel to open a three-column binder. Scroll vertically, tap an earned card or empty spot to inspect it, and use Back to return to the same spot. Long-press a slot to return to the carousel.
 
+Distance edits survive Samsung refreshes. Use Settings → Distance Edits → Back Up to save corrections before clearing app storage or moving phones. Keep this unencrypted ZIP private. Apply Backup merges missing corrections using exact workout start times. Samsung Health stays unchanged.
+
 ## Install
 
 Download the APK from [GitHub Releases](https://github.com/raysayantan07/runtastic/releases). Choose the highest published version and open it on Android 10 or newer. Confirm the Android update prompt. If Android reports a signing conflict, stop and check the certificate. Uninstalling removes app data.

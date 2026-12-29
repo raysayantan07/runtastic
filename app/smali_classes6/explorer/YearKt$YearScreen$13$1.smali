@@ -4730,7 +4730,7 @@
 
     .line 484
     .local v33, "$i$a$-mapNotNull-YearKt$YearScreen$13$1$distances$1":I
-    invoke-virtual/range {v32 .. v32}, Lexplorer/Effort;->getMeters()Ljava/lang/Double;
+    invoke-static/range {v32 .. v32}, Lexplorer/DistanceEdit;->effortMeters(Lexplorer/Effort;)Ljava/lang/Double;
 
     move-result-object v32
 
@@ -16811,7 +16811,7 @@
 
     .line 633
     .local v20, "$i$a$-count-YearKt$YearScreen$13$1$13$2$8$incomplete$2":I
-    invoke-virtual/range {v19 .. v19}, Lexplorer/Effort;->getMeters()Ljava/lang/Double;
+    invoke-static/range {v19 .. v19}, Lexplorer/DistanceEdit;->effortMeters(Lexplorer/Effort;)Ljava/lang/Double;
 
     move-result-object v21
 

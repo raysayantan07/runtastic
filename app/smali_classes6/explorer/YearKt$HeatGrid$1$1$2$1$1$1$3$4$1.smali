@@ -138,7 +138,7 @@
 
     iget-object v1, p0, Lexplorer/YearKt$HeatGrid$1$1$2$1$1$1$3$4$1;->$data:Lexplorer/DayRuns;
 
-    invoke-virtual {v1}, Lexplorer/DayRuns;->getMeters()Ljava/lang/Double;
+    invoke-static {v1}, Lexplorer/DistanceEdit;->dailyMeters(Lexplorer/DayRuns;)Ljava/lang/Double;
 
     move-result-object v1
 
