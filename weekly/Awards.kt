@@ -5,7 +5,8 @@ import java.time.Instant
 import kotlin.math.roundToInt
 
 data class ResultRun(val day:LocalDate,val start:Instant,val km:Double,val seconds:Double?)
-data class Medal(val title:String,val family:String,val level:Int,val count:Int,val result:String,val note:String,val serial:Int) {
+data class Medal(val title:String,val family:String,val level:Int,val count:Int,val result:String,val note:String,val serial:Int,
+                 val legacySerial:String="DEMO") {
     // Keep the original title for award identity and Arcane's event split.
     val legacyTitle=title.replace(" • "," ")
     val category=if(family=="PB") "PERSONAL BEST" else family
@@ -117,7 +118,11 @@ fun medals(input:List<ResultRun>, goals:Int, races:Int, streak:Int, plans:List<P
         val label=when(n){1->"1 WEEK";5->"5+ WEEKS";else->"$n WEEKS"}
         add(label,"COMEBACK",n-1,if(n in returns) 1 else 0,label,"PERFECT WEEK AFTER BREAK")
     }
-    return cards
+    // Number the complete catalogue before filtering by ownership.
+    var secretNumber=0
+    return cards.map { m ->
+        m.copy(legacySerial=if(m.secret) "S${++secretNumber}" else "${m.serial}/${cards.size}")
+    }
 }
 
 data class RaceDay(val date:LocalDate,val category:String)

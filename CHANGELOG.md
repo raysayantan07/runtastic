@@ -1,5 +1,9 @@
 # Runtastic release history
 
+## 0.164
+- Larger workout details on the backs of Legacy cards. Standard serials now read 1/72 through 57/72, with S1 through S15 for secrets.
+- Back immediately flattens the returning Legacy card while the spin continues. The carousel has a subtle background glow.
+
 ## 0.163
 - Legacy cards use a raised split-star emblem. Race cards retain their medals.
 - Category names replace metal names on the plate, including PERSONAL BEST. The duplicate lower arc is gone and PB titles read SUB 40 5K without the dot.

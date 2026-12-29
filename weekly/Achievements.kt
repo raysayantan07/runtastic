@@ -399,8 +399,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
             cached=null
         } else {
             if(alpha<1f) c.saveLayerAlpha(-340f,-430f,340f,430f,(alpha*255).toInt())
-            plane(c,4.3f,1,true)
-            plane(c,15f,2,true)
+            plane(c,4.3f,5,true)
             if(alpha<1f) c.restore()
         }
     }
@@ -663,6 +662,11 @@ internal class FoilCard(ctx:Context):View(ctx) {
                     c.drawRoundRect(-250f,-340f,250f,340f,53f,53f,gleam)
                 }
             }
+            part==5 -> {
+                // Cache miss. Flatten the emblem into the face on one plane too.
+                art.face(c,true,0f,0f,.18f,bake=true)
+                art.emblem(c,true,15f,0f,0f)
+            }
             part==0 -> art.edge(c,z)
             part==1 -> art.face(c,stack || front,sy*side,sx,sweep)
             else -> art.emblem(c,stack || front,z,sy*side,sx)
@@ -738,7 +742,14 @@ internal class FoilCard(ctx:Context):View(ctx) {
                 if(selected>=0) drawFlight(c,selected,t)
                 return
             }
-            if(arcane) {
+            if(!arcane) {
+                c.save()
+                c.translate(width*.5f,slotY)
+                c.scale(width*.82f,small*1.26f)
+                stage.alpha=(156*fade).toInt()
+                c.drawCircle(0f,0f,1f,stage)
+                c.restore()
+            } else {
                 c.save()
                 c.translate(width*.5f,slotY)
                 c.scale(width*.87f,small*1.43f)
@@ -803,6 +814,13 @@ internal class FoilCard(ctx:Context):View(ctx) {
             y+(height*.5f-y)*t+size*motion.y.value-span*.14f*sin(PI*t).toFloat())
         c.scale(scale,scale*(if(arcane && art.medal.count!=0) 1.11f else 1f))
         shadow(c,140f*t.coerceIn(0f,1f)+25f*motion.lift.value)
+        // Back changes the artwork immediately. Only the card transform
+        // continues to move, using the same flat face as its destination.
+        if(gallery.closing && !arcane && !inBinder) {
+            if(abs(cy)>.012f) preview(c,1f) else plane(c,0f,0,true)
+            c.restore()
+            return
+        }
         aura.alpha=(t.coerceIn(0f,1f)*(if(art.rainbow) 195+60*abs(sy) else 85f)).toInt()
         aura.colorFilter=if(!arcane && art.standard) metalGlow[art.medal.level] else if(art.rainbow || sy>.24f) rose else if(sy<-.24f) ice else null
         if(art.medal.count>0) c.drawCircle(120*sy,-120*sx,520f,aura)

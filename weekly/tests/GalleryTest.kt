@@ -8,7 +8,7 @@ fun main() {
         repeat(frames){g.step(1f/rate)}
         g.close(180f,-200f)
         check(g.closing)
-        repeat(rate*2){g.step(1f/rate)}
+        repeat(rate){g.step(1f/rate)}
         check(g.selected==-1 && g.focus.value==0f && g.spin.value==0f)
     }
     println("Gallery return, early dismissal and 5K threshold checks passed")

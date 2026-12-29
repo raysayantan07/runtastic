@@ -8,6 +8,9 @@ fun main() {
     val later=run("2025-02-01",5.0,1600.0)
     val list=medals(listOf(later,first,first,run("2025-03-01",240.0,null),run("2026-01-01",250.0,null)),
         3,14,60,listOf(9 to 10,10 to 10,8 to 10,0 to 0,9 to 10))
+    check(list.filterNot { it.secret }.map { it.legacySerial }==(1..57).map { "$it/72" })
+    check(list.filter { it.secret }.map { it.legacySerial }==(1..15).map { "S$it" })
+    check(list.map { it.legacySerial }==medals(emptyList(),0,0,0,emptyList()).map { it.legacySerial })
     check(list.first().legacyTitle=="SUB 40 5K")
     check(list.count { it.category=="PERSONAL BEST" }==20)
     check(list.all { '•' !in it.legacyTitle && it.category!="PB" })

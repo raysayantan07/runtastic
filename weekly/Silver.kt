@@ -277,7 +277,7 @@ internal class Silver(context:Context) {
             text(c,medal.legacyTitle,0f,-145f,23f,.43f)
             text(c,medal.result,0f,48f,151f,-.025f)
             c.drawLine(-170f,83f,170f,83f,paint(ink,null,1.3f))
-            text(c,medal.note,0f,125f,18f,.17f)
+            text(c,medal.note,0f,139f,29f,.12f)
         }
         val dark=0xe72b3048.toInt()
         val plate=if(rainbow) plates[medal.level-3] else null
@@ -294,7 +294,7 @@ internal class Silver(context:Context) {
         }
         text(c,medal.category,0f,227f,21f,.18f,lettering)
         text(c,"RUNTASTIC",-146f,281f,15f,.24f,lettering)
-        text(c,if(medal.serial==0) "DEMO" else "NO. "+medal.serial,156f,281f,15f,.21f,lettering)
+        text(c,medal.legacySerial,156f,281f,15f,.21f,lettering)
         if(medal.count>1) {
             c.drawRoundRect(115f,-321f,222f,-261f,28f,28f,paint(dark))
             text(c,"×"+medal.count,168f,-278f,32f,0f,Color.WHITE)

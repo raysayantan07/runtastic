@@ -101,10 +101,15 @@ class GalleryMotion {
     }
     fun step(dt:Float):Boolean {
         val moving=focus.advance(dt,false) or spin.advance(dt*.81f,false)
-        if(!moving && closing) {
+        // An angular spring measured in degrees otherwise spends extra frames
+        // chasing a fraction of a pixel after the position spring has settled.
+        if(closing && focus.value==0f && focus.speed==0f &&
+            abs(spin.value-spin.target)<.1f && abs(spin.speed)<3f) {
             selected=-1
             spin.value=0f
+            spin.speed=0f
             spin.target=0f
+            return false
         }
         return moving
     }
