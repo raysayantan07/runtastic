@@ -1,5 +1,9 @@
 # Runtastic release history
 
+## 0.160
+- Milestones opens with the first card centered and the next two tucked behind it on the right. Swipe left to build a five-card spread with two layers per side.
+- Tap either exposed layer to expand its card. The carousel retains its spring motion, momentum, haptics and page sounds.
+
 ## 0.159
 - Runtastic reapplies saved distances when Samsung workouts return with the same start time, even if the record ID changes.
 - Goals, race selection, daily totals and statistics use the corrected distance. Reset removes the saved correction after a reimport too.

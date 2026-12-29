@@ -342,13 +342,13 @@ internal class FoilCard(ctx:Context):View(ctx) {
             return
         }
         val d=j-deck.value
-        val source=(3.45f-abs(d)).coerceIn(0f,1f)
+        val source=hinge.opacity(d)
         val alpha=fade*(if(i<0) source*(1-u) else source+(1-source)*u)
         if(alpha<=0f) return
         val arc=sin(PI*p).toFloat()
         val start=width*.5f+offset(d)
         val px=start+(x-start)*p
-        val py=stackY(d)+(y-stackY(d))*p-arc*small*.26f
+        val py=slotY+(y-slotY)*p-arc*small*.26f
         val size=small*shrink(d)*(1-p)+b.size*p
         if(py+size<b.top || py-size>height) return
         val angle=if(i==flipSlot) ((now-flipTime)*1e-9f/1.15f).coerceIn(0f,1f) else 0f
@@ -357,7 +357,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
         c.save()
         c.translate(px,py)
         c.rotate(arc*12f*sin(i*2.1f+7f*p)+u*.85f*sin(sweep*12.56637f+i))
-        c.scale(size/500,size/500)
+        c.scale(size/500,size/500*portrait(u))
         art.medal=m
         if(angle>0f && cy<0f) {
             plane(c,4.3f,1)
@@ -391,9 +391,9 @@ internal class FoilCard(ctx:Context):View(ctx) {
     private var cards=listOf<Medal>()
     private var pending:List<Medal>?=null
     private val headerY get()=34f*dp
-    private val small get()=min(width*.55f,height*.42f)
+    private val small get()=min(width*.47f,height*.36f)
     private val slotY get()=StackGeometry.center(height.toFloat(),dp)
-    private val step get()=max(1f,small*.76f)
+    private val step get()=max(1f,min(width*.55f,height*.42f)*.76f)
     private var pressedCard=-1
     private var anchor=0f
     private var dragging=false
@@ -475,10 +475,9 @@ internal class FoilCard(ctx:Context):View(ctx) {
                     pressedCard=when {
                         abs(e.y-headerY)<26*dp && abs(e.x-width*.5f)<75*dp -> -2
                         inBinder -> layoutGrid.hit(e.x,e.y,scroll)
-                        cards.isEmpty() || abs(e.y-slotY)>small*.71f -> return false
-                        e.x<width*.5f-small*.50f -> (index()-1).coerceAtLeast(0)
-                        e.x>width*.5f+small*.50f -> (index()+1).coerceAtMost(cards.lastIndex)
-                        else -> index()
+                        cards.isEmpty() -> return false
+                        else -> hinge.hit((e.x-width*.5f)/small,(e.y-slotY)/small,index(),cards.lastIndex)
+                            .takeIf { it>=0 } ?: return false
                     }
                     parent.requestDisallowInterceptTouchEvent(true)
                     startX=e.x
@@ -589,15 +588,11 @@ internal class FoilCard(ctx:Context):View(ctx) {
         c.restore()
     }
     private val hinge=DeckHinge()
-    // Recede into an arc beyond the two cards exchanging depth.
-    private fun bend(d:Float):Float {
-        val u=((abs(d)-.6f)/1.6f).coerceIn(0f,1f)
-        return u*u*(3-2*u)
-    }
-    private fun stackYaw(i:Int,d:Float)=hinge.angle(i)+sign(d)*.55f*bend(d)
-    private fun stackY(d:Float)=slotY-small*.105f*bend(d)
+    private fun stackYaw(i:Int,d:Float)=hinge.angle(i)+hinge.yaw(d)
     private fun offset(d:Float)=small*hinge.offset(d)
-    private fun shrink(d:Float)=hinge.scale(d)*(1f-.085f*bend(d))
+    private fun shrink(d:Float)=hinge.scale(d)
+    // The tall shelf silhouette relaxes to the original foil proportions in hand.
+    private fun portrait(progress:Float)=1f+.345f*(1f-progress)
     private var cy=1f
     private var sy=0f
     private var cx=1f
@@ -715,13 +710,12 @@ internal class FoilCard(ctx:Context):View(ctx) {
                     continue
                 }
                 val d=i-deck.value
-                val depth=abs(d)
-                val alpha=fade*(3.45f-depth).coerceIn(0f,1f)
+                val alpha=fade*hinge.opacity(d)
                 if(alpha<=0f) continue
                 c.save()
-                c.translate(width*.5f+offset(d)+sign(i.toFloat()-selected)*small*.55f*t,stackY(d)+small*.11f*t)
+                c.translate(width*.5f+offset(d)+sign(i.toFloat()-selected)*small*.55f*t,slotY+small*.11f*t)
                 val scale=small/500*shrink(d)
-                c.scale(scale,scale)
+                c.scale(scale,scale*portrait(0f))
                 val yaw=stackYaw(i,d)
                 cy=cos(yaw); sy=sin(yaw); cx=1f; sx=0f
                 art.medal=cards[i]
@@ -754,10 +748,10 @@ internal class FoilCard(ctx:Context):View(ctx) {
         val size=(if(inBinder) layoutGrid.size else small*shrink(d))*(1-t)+span*t
         val scale=size/500*(1+.045f*motion.lift.value)
         val x=if(inBinder) layoutGrid.x(selected) else width*.5f+offset(d)
-        val y=if(inBinder) layoutGrid.y(selected,scroll) else stackY(d)
+        val y=if(inBinder) layoutGrid.y(selected,scroll) else slotY
         c.translate(x+(width*.5f-x)*t+size*motion.x.value,
             y+(height*.5f-y)*t+size*motion.y.value-span*.14f*sin(PI*t).toFloat())
-        c.scale(scale,scale)
+        c.scale(scale,scale*if(inBinder) 1f else portrait(t))
         shadow(c,140f*t.coerceIn(0f,1f)+25f*motion.lift.value)
         aura.alpha=(t.coerceIn(0f,1f)*(if(art.rainbow) 195+60*abs(sy) else 85f)).toInt()
         aura.colorFilter=if(art.rainbow || sy>.24f) rose else if(sy<-.24f) ice else null
