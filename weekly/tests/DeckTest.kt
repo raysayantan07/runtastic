@@ -8,7 +8,7 @@ fun main() {
         val deck=DeckMotion()
         deck.release(30f,12)
         repeat(rate/2) { deck.advance(dt,false,12) }
-        check(deck.value in 7f..7.5f)
+        check(deck.value in 5.5f..6.01f)
         repeat(rate*3) { deck.advance(dt,false,12) }
         check(deck.value==9f)
         deck.release(36f,12)

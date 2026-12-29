@@ -1,5 +1,10 @@
 # Runtastic release history
 
+## 0.152
+- The outgoing milestone card flips edge-on while the next card slides forward. Card edges now clear before the stack changes order, in both directions.
+- Reversing a drag unwinds the same flip. Fast flings spread rotation across more frames while preserving coast distance.
+- Opaque foreground cards keep the labels behind them from showing through.
+
 ## 0.151
 - Fast Milestones swipes now coast across multiple cards, slow progressively and spring into place. Touch the stack to stop it.
 - The Races and Milestones labels follow your finger. Switching sections uses a reversible slide through the race-year animation layer.

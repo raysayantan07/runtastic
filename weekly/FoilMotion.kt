@@ -134,7 +134,10 @@ class DeckMotion {
     fun advance(dt:Float,held:Boolean,last:Int):Boolean {
         if(!coast) return snap.advance(dt,held)
         val end=last.coerceAtLeast(0).toFloat()
-        val decay=exp(-3.35f*dt)
+        // Keep the same coasting distance but give each flip at least five
+        // rendered frames, even after a very fast fling on a slower display.
+        val travel=min(dt,min(12f*dt,.2f)/abs(snap.speed))
+        val decay=exp(-3.35f*travel)
         snap.value+=snap.speed*(1-decay)/3.35f
         snap.speed*=decay
         if(value !in 0f..end || abs(snap.speed)<2.2f) {
@@ -154,4 +157,39 @@ class ShelfMotion(initial:Int) {
     val page get()=if(spring.value>=.5f) 1 else 0
     val raceOffset get()=(-2*spring.value).coerceIn(-1f,.12f)
     val milestoneOffset get()=(2*(1-spring.value)).coerceIn(-.12f,1f)
+}
+
+// Remember which card left the center for this interval. Reversing a drag
+// unwinds that same hinge instead of transferring the flip to the other card.
+class DeckHinge {
+    private var interval=0
+    private var origin=0
+    private var position=0f
+    fun update(x:Float) {
+        val low=floor(x).toInt()
+        if(low!=interval || position==low.toFloat() || position==low+1f) {
+            origin=if(x>=position) low else low+1
+            interval=low
+        }
+        position=x
+    }
+    fun angle(index:Int):Float {
+        if(index!=origin) return 0f
+        val d=index-position
+        val u=abs(d).coerceAtMost(1f)
+        // Slow through edge-on without a full stop. The two eased halves
+        // keep the faces clear for 20% of a slot, even during a fling.
+        val half=2f*min(u,1f-u)
+        val arc=.5f*half*half*(3-2*half)
+        val flip=if(u<.5f) arc else 1f-arc
+        return sign(d)*(.92f*flip+.08f*u*u*(3-2*u))*PI.toFloat()
+    }
+    fun offset(d:Float):Float {
+        val u=abs(d)
+        // A smooth stack near the center, closely spaced tabs at the edges.
+        val a=u.coerceAtMost(1f)
+        val tail=(u-1).coerceAtLeast(0f)
+        return sign(d)*(.66f*a*a*(3-2*a)+.19f*(1-exp(-1.8f*tail*tail)))
+    }
+    fun scale(d:Float)=1f-.045f*min(d*d,1f)-.06f*(abs(d)-1).coerceIn(0f,2f)
 }

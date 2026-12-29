@@ -341,15 +341,15 @@ internal class FoilCard(ctx:Context):View(ctx) {
         Achievements.focus(this,false)
         super.onDetachedFromWindow()
     }
-    private fun offset(d:Float)=small*(.54f*tanh(d*1.48f)+.115f*d)
-    private fun shrink(d:Float)=1f-.145f*abs(d).coerceAtMost(3f)
-    private fun turn(d:Float)=.61f*tanh(d*1.7f)
+    private val hinge=DeckHinge()
+    private fun offset(d:Float)=small*hinge.offset(d)
+    private fun shrink(d:Float)=hinge.scale(d)
     private var cy=1f
     private var sy=0f
     private var cx=1f
     private var sx=0f
     // Rotate a plane at local depth z, then perspective-project its four vertices.
-    private fun plane(c:Canvas,z:Float,part:Int) {
+    private fun plane(c:Canvas,z:Float,part:Int,stack:Boolean=false) {
         val front=cy>=0
         val side=if(front) 1f else -1f
         for(i in 0..6 step 2) {
@@ -365,8 +365,8 @@ internal class FoilCard(ctx:Context):View(ctx) {
         c.concat(matrix)
         when(part) {
             0 -> art.edge(c,z)
-            1 -> art.face(c,front,sy*side,sx,sweep)
-            else -> art.emblem(c,front,z,sy*side,sx)
+            1 -> art.face(c,stack || front,sy*side,sx,sweep)
+            else -> art.emblem(c,stack || front,z,sy*side,sx)
         }
         c.restore()
     }
@@ -392,6 +392,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
         removeCallbacks(wake)
         if(moving || dragging || selected>=0) postInvalidateOnAnimation()
         else postDelayed(wake,50)
+        hinge.update(deck.value)
         val center=index()
         if(fade>0f) {
             fun label(str:String,y:Float,size:Float,color:Int) {
@@ -414,24 +415,36 @@ internal class FoilCard(ctx:Context):View(ctx) {
                 label("TAP THE COUNT TO EXPLORE",slotY+28*dp,13f,Color.GRAY)
                 return
             }
-            // Draw the most distant layer first, swapping depth at half a slot.
+            // Only swap the two lead layers in the clearance around edge-on.
+            // Side cards stay opaque so their labels never bleed through.
             val side=if(deck.value>=center) 1 else -1
             for(j in 6 downTo 0) {
                 val i=center+side*(if(j%2==0) -j/2 else (j+1)/2)
                 if(i !in cards.indices || i==selected) continue
                 val d=i-deck.value
                 val depth=abs(d)
-                val alpha=fade*(1-depth*.31f).coerceIn(0f,1f)
+                val alpha=fade*(3.45f-depth).coerceIn(0f,1f)
                 if(alpha<=0f) continue
                 c.save()
-                c.translate(width*.5f+offset(d)+sign(i-selected.toFloat())*small*.55f*t,slotY+small*.11f*t)
+                c.translate(width*.5f+offset(d)+sign(i.toFloat()-selected)*small*.55f*t,slotY+small*.11f*t)
                 val scale=small/500*shrink(d)
                 c.scale(scale,scale)
-                cy=cos(turn(d)); sy=sin(turn(d)); cx=1f; sx=0f
+                val yaw=hinge.angle(i)
+                cy=cos(yaw); sy=sin(yaw); cx=1f; sx=0f
                 art.medal=cards[i]
                 if(alpha<1f) c.saveLayerAlpha(-340f,-430f,340f,430f,(alpha*255).toInt())
-                plane(c,4.3f,1)
-                plane(c,15f,2)
+                if(abs(sy)>.15f) {
+                    plane(c,-4f,0,true)
+                    plane(c,0f,0,true)
+                }
+                if(abs(cy)>.012f) {
+                    plane(c,4.3f,1,true)
+                    plane(c,15f,2,true)
+                } else {
+                    // At exactly 90 degrees the perspective matrix is singular.
+                    caption.color=0xffedeaf6.toInt()
+                    c.drawRoundRect(-4f,-337f,4f,337f,4f,4f,caption)
+                }
                 if(alpha<1f) c.restore()
                 c.restore()
             }
@@ -439,7 +452,9 @@ internal class FoilCard(ctx:Context):View(ctx) {
         if(selected<0) return
         art.medal=cards[selected]
         val d=selected-deck.value
-        val yaw=(motion.yaw.value+gallery.spin.value)*(PI/180).toFloat()+turn(d)*(1-t)
+        val raw=hinge.angle(selected)
+        val tilt=if(abs(raw)>PI.toFloat()/2) raw-sign(raw)*PI.toFloat() else raw
+        val yaw=(motion.yaw.value+gallery.spin.value)*(PI/180).toFloat()+tilt*(1-t)
         val pitch=(motion.pitch.value-13*sin(PI*t).toFloat())*(PI/180).toFloat()
         cy=cos(yaw); sy=sin(yaw); cx=cos(pitch); sx=sin(pitch)
         val size=small*shrink(d)*(1-t)+span*t
