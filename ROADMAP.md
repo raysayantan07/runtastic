@@ -1,6 +1,7 @@
 # Priorities
 
 ## Confirmed
+- Check raised split-star clearance and long category names on tilted Legacy cards.
 - Check Legacy silver diagonal highlights, gold surface relief and bronze lettering contrast at different tilt angles on device.
 - Check Arcane foil contrast, raised hand and title clearance, carousel angle and switching back to Legacy on device.
 - Verify a Samsung re-read and distance backup restore on a test device across workout details, goals, race selection and annual totals.

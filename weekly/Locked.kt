@@ -30,7 +30,7 @@ internal fun lockedGallery(ctx:Context,items:List<Medal>) {
     for(pair in items.chunked(2)) {
         val row=LinearLayout(ctx)
         for(m in pair) row.addView(object:View(ctx) {
-            init { contentDescription="Locked. ${m.family} ${m.title}. ${m.metal}" }
+            init { contentDescription="Locked. ${m.category} ${m.legacyTitle}. ${m.metal}" }
             override fun onDraw(c:Canvas) {
                 val scale=minOf(width/556f,height/746f)
                 c.translate(width*.5f,height*.5f)
@@ -69,12 +69,12 @@ internal fun drawLocked(c:Canvas,p:Paint,m:Medal) {
     c.drawRoundRect(-61f,-120f,61f,-22f,12f,12f,p)
     p.textSize=37f
     p.color=0xff777780.toInt()
-    p.textSize*=minOf(1f,434f/p.measureText(m.family))
-    c.drawText(m.family,0f,-240f,p)
+    p.textSize*=minOf(1f,434f/p.measureText(m.category))
+    c.drawText(m.category,0f,-240f,p)
     p.textSize=65f
-    p.textSize*=minOf(1f,436f/p.measureText(m.title))
+    p.textSize*=minOf(1f,436f/p.measureText(m.legacyTitle))
     p.color=0xffaaaaaf.toInt()
-    c.drawText(m.title,0f,103f,p)
+    c.drawText(m.legacyTitle,0f,103f,p)
     p.color=0xff202025.toInt()
     c.drawRoundRect(-221f,201f,221f,301f,22f,22f,p)
     p.color=0xff85858e.toInt()

@@ -1,5 +1,10 @@
 # Runtastic release history
 
+## 0.163
+- Legacy cards use a raised split-star emblem. Race cards retain their medals.
+- Category names replace metal names on the plate, including PERSONAL BEST. The duplicate lower arc is gone and PB titles read SUB 40 5K without the dot.
+- Card backs show the milestone target above the result.
+
 ## 0.162
 - Legacy bronze now has a grainy cyan and copper glow. Silver has brushed grey metal with diagonal holographic reflections. Gold has subtle raised ripples and multi-angle sheen.
 - The new finishes appear in the carousel, binder and expanded views. Existing layouts, secret editions, chromatic tiers and Arcane stay unchanged.

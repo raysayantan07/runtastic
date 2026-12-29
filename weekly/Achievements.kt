@@ -453,7 +453,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
         Achievements.focus(this,true)
         performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
         flipSlot=-1
-        contentDescription=(if(inBinder) grid[i] else cards[i]).title+". Tap to flip."
+        contentDescription=(if(inBinder) grid[i] else cards[i]).legacyTitle+". Tap to flip."
         postInvalidateOnAnimation()
     }
     private val art=Silver(ctx)

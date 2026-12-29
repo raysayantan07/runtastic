@@ -73,17 +73,32 @@ internal class Silver(context:Context) {
         dot.strokeCap=Paint.Cap.BUTT
         c.restore()
     }
+    // One continuous silhouette, including the two tapered cuts through the waist.
     private val star=Path().apply {
-        moveTo(-6f,-190f)
-        quadTo(0f,-209f,6f,-190f)
-        cubicTo(25f,-55f,56f,-22f,159f,-6f)
-        quadTo(179f,0f,159f,6f)
-        cubicTo(56f,22f,25f,55f,6f,190f)
-        quadTo(0f,209f,-6f,190f)
-        cubicTo(-25f,55f,-56f,22f,-159f,6f)
-        quadTo(-179f,0f,-159f,-6f)
-        cubicTo(-56f,-22f,-25f,-55f,-6f,-190f)
+        moveTo(-162f,3f)
+        lineTo(-233f,-98f)
+        quadTo(-240f,-110f,-226f,-107f)
+        lineTo(-94f,-84f)
+        quadTo(-76f,-80f,-66f,-95f)
+        lineTo(10f,-201f)
+        quadTo(22f,-217f,25f,-195f)
+        cubicTo(36f,-111f,35f,-96f,76f,-109f)
+        lineTo(269f,-175f)
+        lineTo(-17f,-4f)
+        cubicTo(-70f,28f,-75f,63f,-20f,41f)
+        lineTo(69f,1f)
+        lineTo(139f,102f)
+        quadTo(147f,114f,130f,110f)
+        lineTo(-1f,88f)
+        quadTo(-17f,85f,-26f,99f)
+        lineTo(-102f,203f)
+        quadTo(-114f,217f,-117f,197f)
+        cubicTo(-134f,97f,-125f,79f,-171f,97f)
+        lineTo(-269f,129f)
+        lineTo(-91f,23f)
+        cubicTo(-24f,-18f,-9f,-62f,-73f,-36f)
         close()
+        transform(Matrix().apply { setScale(.75f,.75f) })
     }
     private fun paint(color:Int,shader:Shader?=null,stroke:Float=0f):Paint {
         p.color=color
@@ -108,11 +123,11 @@ internal class Silver(context:Context) {
         }
         c.drawText(s,x,y,p)
     }
-    private fun arc(c:Canvas,s:String,upper:Boolean) {
+    private fun arc(c:Canvas,s:String) {
         for(i in s.indices) {
             c.save()
-            c.rotate((i-(s.length-1)*.5f)*(if(upper) 11f else -10f))
-            text(c,s[i].toString(),0f,if(upper) -169f else 195f,32f)
+            c.rotate((i-(s.length-1)*.5f)*11f)
+            text(c,s[i].toString(),0f,-169f,32f)
             c.restore()
         }
     }
@@ -256,11 +271,10 @@ internal class Silver(context:Context) {
         if(front) {
             c.save()
             c.translate(0f,-72f)
-            arc(c,medal.title,true)
-            arc(c,medal.family,false)
+            arc(c,medal.legacyTitle)
             c.restore()
         } else {
-            text(c,medal.family,0f,-145f,23f,.43f)
+            text(c,medal.legacyTitle,0f,-145f,23f,.43f)
             text(c,medal.result,0f,48f,151f,-.025f)
             c.drawLine(-170f,83f,170f,83f,paint(ink,null,1.3f))
             text(c,medal.note,0f,125f,18f,.17f)
@@ -278,7 +292,7 @@ internal class Silver(context:Context) {
             c.drawRoundRect(-222f,192f,222f,245f,18f,18f,paint(0x94241d31.toInt(),null,1.6f))
             c.drawRoundRect(-222f,249f,222f,300f,18f,18f,p)
         }
-        text(c,medal.metal,0f,227f,21f,.18f,lettering)
+        text(c,medal.category,0f,227f,21f,.18f,lettering)
         text(c,"RUNTASTIC",-146f,281f,15f,.24f,lettering)
         text(c,if(medal.serial==0) "DEMO" else "NO. "+medal.serial,156f,281f,15f,.21f,lettering)
         if(medal.count>1) {
@@ -287,10 +301,9 @@ internal class Silver(context:Context) {
         }
     }
     fun emblem(c:Canvas,front:Boolean,z:Float,x:Float,y:Float) {
-        c.translate(0f,if(front) -72f else -237f)
-        if(front) c.scale(.77f,.77f) else c.scale(.23f,.23f)
         val race=medal.family=="RACES"
-        if(!race) c.rotate(22f)
+        c.translate(0f,when { !front -> -237f; race -> -72f; else -> -32f })
+        if(front) c.scale(.77f,.77f) else c.scale(.23f,.23f)
         c.translate((15-z)*1.3f,(15-z)*.77f)
         val icon=if(race) disc else star
         val alloy=relief[metalIndex]

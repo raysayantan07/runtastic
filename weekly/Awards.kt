@@ -6,6 +6,9 @@ import kotlin.math.roundToInt
 
 data class ResultRun(val day:LocalDate,val start:Instant,val km:Double,val seconds:Double?)
 data class Medal(val title:String,val family:String,val level:Int,val count:Int,val result:String,val note:String,val serial:Int) {
+    // Keep the original title for award identity and Arcane's event split.
+    val legacyTitle=title.replace(" • "," ")
+    val category=if(family=="PB") "PERSONAL BEST" else family
     val secret get()=family=="RUNTASTIC" || family=="WARRIOR" || family=="COMEBACK"
     fun locked()=if(secret) copy(title="???",family="SECRET",result="",note="") else this
     val metal get()=metals[level]
