@@ -1,5 +1,9 @@
 # Runtastic release history
 
+## 0.150
+- Milestones now takes a consistent snapshot of workouts, sessions and plans when opening the gallery.
+- Isolated award calculations so an unreadable goal, day or plan can be skipped. A partial history notice appears if a read fails. Saved records remain unchanged.
+
 ## 0.149
 - Swipe through earned milestones in a horizontal foil stack. Tap to lift and flip a card, then use Back to return it as the stack closes around it.
 - Tap the collection count to browse locked cards. Added 52 milestones across PBs, goals, races, streaks, plans and distances, with five metal finishes.

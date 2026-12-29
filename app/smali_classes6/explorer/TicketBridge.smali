@@ -636,6 +636,8 @@
     invoke-virtual {p0}, Lexplorer/RaceBook;->getEntries()Landroidx/compose/runtime/snapshots/SnapshotStateList;
     move-result-object v2
     iget-object v3,p5,Lexplorer/YearKt$YearScreen$13$1;->$loaded:Landroidx/compose/runtime/snapshots/SnapshotStateMap;
+    invoke-virtual {v3}, Landroidx/compose/runtime/snapshots/SnapshotStateMap;->toMap()Ljava/util/Map;
+    move-result-object v3
     iget-object v4,p5,Lexplorer/YearKt$YearScreen$13$1;->$book:Lexplorer/GoalBook;
     invoke-virtual {v4}, Lexplorer/GoalBook;->getItems()Ljava/util/List;
     move-result-object v4
@@ -643,9 +645,13 @@
     invoke-virtual {v5}, Lexplorer/Consistency;->getBest()I
     move-result v5
     iget-object v6,p5,Lexplorer/YearKt$YearScreen$13$1;->$plans:Landroidx/compose/runtime/snapshots/SnapshotStateList;
+    invoke-virtual {v6}, Landroidx/compose/runtime/snapshots/SnapshotStateList;->toList()Ljava/util/List;
+    move-result-object v6
     iget-object v7,p5,Lexplorer/YearKt$YearScreen$13$1;->$recordings:Landroidx/compose/runtime/snapshots/SnapshotStateMap;
+    invoke-virtual {v7}, Landroidx/compose/runtime/snapshots/SnapshotStateMap;->toMap()Ljava/util/Map;
+    move-result-object v7
     iget-object p0,p5,Lexplorer/YearKt$YearScreen$13$1;->$breaks$delegate:Landroidx/compose/runtime/MutableState;
-    invoke-interface {p0}, Landroidx/compose/runtime/MutableState;->getValue()Ljava/lang/Object;
+    invoke-interface {p0}, Landroidx/compose/runtime/State;->getValue()Ljava/lang/Object;
     move-result-object p0
     check-cast p0,Ljava/util/List;
     invoke-static/range {v2 .. v8}, Lexplorer/Achievements;->update(Ljava/util/List;Ljava/util/Map;Ljava/util/List;ILjava/util/List;Ljava/util/Map;Ljava/util/List;)Lkotlin/jvm/functions/Function1;

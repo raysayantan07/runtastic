@@ -1,6 +1,7 @@
 # Priorities
 
 ## Confirmed
+- Confirm the 0.150 Milestones startup fix on the affected phone with existing records and during Samsung sync.
 - Verify the earned stack and locked grid against complete and partial Samsung history, repeat plans and yearly totals, Back during a flip, paper grain, foil lighting and section haptics on device.
 - Check Weekly on cold launch, rapid Training and My Achievements switches, two-line footer spacing, tab gestures and milestone grain on a phone.
 - Check goal chart alignment, protected break stripes and compact rest cards on a phone.

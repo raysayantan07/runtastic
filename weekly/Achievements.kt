@@ -6,7 +6,7 @@ import android.view.*
 import android.widget.*
 import kotlin.math.*
 
-// Compile-only projection of the original race record.
+// Compile-only projections of existing models.
 class Program(val start:java.time.LocalDate,val length:Int)
 class RunAim(val sample:Boolean) {
     external fun measure(runs:List<Effort>):List<Any>
@@ -26,18 +26,42 @@ object Achievements {
     }
     @JvmStatic fun update(races:List<*>,days:HeatMap,goals:List<RunAim>,best:Int,plans:List<Program>,
                           records:Map<*,*>,breaks:List<*>):(View)->Unit = { view ->
-        val today=java.time.LocalDate.now()
-        val efforts=mutableListOf<Effort>()
-        val runs=mutableListOf<ResultRun>()
-        for(month in days.values) for((date,day) in month) for(e in day.efforts) if(e is Effort) {
-            efforts+=e
-            runs+=ResultRun(date,e.start,DistanceEdit.raceKm(e.start,(e.meters?:0.0)/1000),e.seconds)
+        val card=view as FoilCard
+        var partial=false
+        fun report(e:Throwable) {
+            partial=true
+            // Keep health values and identifiers out of logs.
+            android.util.Log.w("Milestones",e.javaClass.simpleName+" at "+e.stackTrace.firstOrNull())
         }
-        val done=goals.count { !it.sample && it.progress(it.measure(efforts))>=1.0 }
-        val marks=view.context.getSharedPreferences("weekly-completion",0).all
-        val completed=plans.filter { it.start.plusDays(it.length.toLong())<=today }
-            .map { completion(it,today,marks,records,breaks) }
-        (view as FoilCard).records(medals(runs,done,races.size,best,completed))
+        val list=readAwardRecord(::report) {
+            val today=java.time.LocalDate.now()
+            val efforts=mutableListOf<Effort>()
+            val runs=mutableListOf<ResultRun>()
+            for(month in days.values) for((date,day) in month) {
+                readAwardRecord(::report) {
+                    for(e in day.efforts) if(e is Effort) {
+                        val km=DistanceEdit.raceKm(e.start,(e.meters?:0.0)/1000)
+                        if(!km.isFinite() || km<0) continue
+                        efforts.add(e)
+                        runs.add(ResultRun(date,e.start,km,e.seconds))
+                    }
+                }
+            }
+            val done=goals.count { goal ->
+                readAwardRecord(::report) { !goal.sample && goal.progress(goal.measure(efforts))>=1.0 }==true
+            }
+            val marks=readAwardRecord(::report) { view.context.getSharedPreferences("weekly-completion",0).all }
+            val completed=plans.mapNotNull { plan ->
+                readAwardRecord(::report) {
+                    if(marks==null || plan.start.plusDays(plan.length.toLong())>today) null
+                    else completion(plan,today,marks,records,breaks)
+                }
+            }
+            medals(runs,done,races.size,best,completed)
+        }
+        card.partial=partial
+        if(list!=null) card.records(list)
+        card.invalidate()
     }
     @JvmStatic fun card():(Context)->View = { FoilCard(it) }
     @JvmStatic fun sections():(Context)->View = { Sections(it) }
@@ -123,6 +147,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
         textAlign=Paint.Align.CENTER
     }
     private val deck=FoilMotion.Spring()
+    var partial=false
     private var all=listOf<Medal>()
     private var cards=listOf<Medal>()
     private var pending:List<Medal>?=null
@@ -337,6 +362,11 @@ internal class FoilCard(ctx:Context):View(ctx) {
             caption.alpha=(fade*255).toInt()
             c.drawRoundRect(width*.5f-50*dp,height*.1f-20*dp,width*.5f+50*dp,height*.1f+20*dp,24*dp,24*dp,caption)
             label("${cards.size} / ${all.size}   ⌄",height*.1f+6*dp,17f,0xffffac10.toInt())
+            if(partial) label("PARTIAL HISTORY",height*.1f+38*dp,12f,Color.GRAY)
+            if(all.isEmpty()) {
+                label("HISTORY UNAVAILABLE",slotY,20f,Color.WHITE)
+                return
+            }
             if(cards.isEmpty()) {
                 label("YOUR FIRST MILESTONE",slotY,23f,Color.WHITE)
                 label("TAP THE COUNT TO EXPLORE",slotY+28*dp,13f,Color.GRAY)

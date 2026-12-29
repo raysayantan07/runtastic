@@ -18,5 +18,18 @@ fun main() {
     check(award("100 KM").count==2)
     check(medals(emptyList(),0,0,0,emptyList()).all { it.count==0 })
     check(medals(listOf(first,first),0,0,0,emptyList()).none { it.title=="10 KM" && it.count>0 })
+    var errors=0
+    val restored=listOf(1,2,3,4).mapNotNull { n ->
+        readAwardRecord({ errors++ }) {
+            if(n==2) error("incomplete record")
+            if(n==3) throw NoSuchMethodError()
+            n
+        }
+    }
+    check(restored==listOf(1,4) && errors==2)
+    val invalid=run("2025-03-02",Double.NaN,null)
+    val partial=medals(listOf(invalid,first),1,5,0,listOf(0 to 0))
+    check(partial.single { it.title=="5 RACES" }.count==1)
+    check(partial.single { it.title=="SUB 30 • 5K" }.count==1)
     println("Verified ${list.size} milestones, evidence, repeats and boundaries")
 }

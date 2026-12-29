@@ -10,6 +10,13 @@ data class Medal(val title:String,val family:String,val level:Int,val count:Int,
     companion object { val metals=listOf("BRONZE","SILVER","GOLD","SILVER CHROME","GOLD CHROME") }
 }
 
+// Keep failures in a legacy record local to that record. Never persist partial counts.
+internal inline fun <T> readAwardRecord(report:(Throwable)->Unit, read:()->T):T? {
+    return try { read() }
+    catch(e:RuntimeException) { report(e); null }
+    catch(e:LinkageError) { report(e); null }
+}
+
 fun medals(input:List<ResultRun>, goals:Int, races:Int, streak:Int, plans:List<Pair<Int,Int>>):List<Medal> {
     val runs=input.filter { it.km.isFinite() && it.km>0 }.sortedBy { it.start }.distinctBy { it.start }
     val cards=mutableListOf<Medal>()
@@ -49,7 +56,9 @@ fun medals(input:List<ResultRun>, goals:Int, races:Int, streak:Int, plans:List<P
         val copies=years.values.count { it>=n*1000 }
         add("$n KM","YEARLY",i+1,copies,"$n KM","$copies QUALIFYING YEARS")
     }
+    var lifetime=0L
+    for(total in years.values) lifetime+=total
     for((i,n) in listOf(1000,2500,5000,10000).withIndex())
-        add("$n KM","LIFETIME",i+1,if(years.values.sum()>=n*1000) 1 else 0,"$n KM","LIFETIME DISTANCE")
+        add("$n KM","LIFETIME",i+1,if(lifetime>=n*1000) 1 else 0,"$n KM","LIFETIME DISTANCE")
     return cards
 }
