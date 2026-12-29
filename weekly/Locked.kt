@@ -62,7 +62,12 @@ internal fun lockedGallery(ctx:Context,items:List<Medal>) {
         row.weightSum=2f
         grid.addView(row,-1,(dm.widthPixels*.60f).toInt())
     }
-    sheet.addView(ScrollView(ctx).apply { addView(grid) },-1,(dm.heightPixels*.65f).toInt())
+    sheet.addView(ScrollView(ctx).apply {
+        isVerticalFadingEdgeEnabled=true
+        setFadingEdgeLength((32*dp).toInt())
+        isVerticalScrollBarEnabled=false
+        addView(grid)
+    },-1,(dm.heightPixels*.65f).toInt())
     dialog.setContentView(sheet)
     dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
     dialog.show()

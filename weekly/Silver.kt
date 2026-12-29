@@ -53,7 +53,11 @@ internal class Silver(context:Context) {
         BitmapShader(texture,Shader.TileMode.REPEAT,Shader.TileMode.REPEAT)
     }
     private val outline=Path().apply { addRoundRect(panel,53f,53f,Path.Direction.CW) }
-    private val dots=FloatArray(70*2)
+    // All visible cards share the same foil phase. Build each row once per frame.
+    private val dots=Array(44) { FloatArray(140) }
+    private val waveSin=DoubleArray(70) { sin((it*10-350)*.009) }
+    private val waveCos=DoubleArray(70) { cos((it*10-350)*.009) }
+    private var dotTime=-1f
     private fun currents(c:Canvas,time:Float) {
         c.save()
         c.clipPath(outline)
@@ -61,19 +65,26 @@ internal class Silver(context:Context) {
         val dot=paint(Color.WHITE)
         dot.strokeCap=Paint.Cap.ROUND
         for(row in -5..38) {
-            val wave=sin(row*.35+phase)
-            val offset=(time*8%1)*10f
+            val points=dots[row+5]
             val strength=(.5+.5*cos(row*.43-phase*2)).pow(3)
             dot.color=if(row%3==0) 0xff7562ca.toInt() else Color.WHITE
             dot.alpha=(32+strength*147).toInt()
             dot.strokeWidth=(1.6+strength*2.4).toFloat()
-            for(i in 0..69) {
-                val x=i*10f-350+offset
-                dots[i*2]=x
-                dots[i*2+1]=(-340+row*20+x*.16+38*sin(x*.009+phase+row*.12)+wave*12).toFloat()
+            if(time!=dotTime) {
+                val offset=(time*8%1)*10f
+                val base=-340+row*20+sin(row*.35+phase)*12
+                val angle=phase+row*.12+offset*.009
+                val a=38*cos(angle)
+                val b=38*sin(angle)
+                for(i in 0..69) {
+                    val x=i*10f-350+offset
+                    points[i*2]=x
+                    points[i*2+1]=(base+x*.16+a*waveSin[i]+b*waveCos[i]).toFloat()
+                }
             }
-            c.drawPoints(dots,dot)
+            c.drawPoints(points,dot)
         }
+        dotTime=time
         dot.strokeCap=Paint.Cap.BUTT
         c.restore()
     }

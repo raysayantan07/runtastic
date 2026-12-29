@@ -237,6 +237,9 @@
 
     add-float/2addr v2, v3
 
+    invoke-static {}, Lexplorer/Achievements;->raceSlide()F
+    move-result v3
+    add-float/2addr v2, v3
     mul-float/2addr v1, v2
 
     invoke-interface {p1, v1}, Landroidx/compose/ui/graphics/GraphicsLayerScope;->setTranslationX(F)V
@@ -269,6 +272,9 @@
 
     move-result v2
 
+    invoke-static {}, Lexplorer/Achievements;->raceSlide()F
+    move-result v3
+    add-float/2addr v2, v3
     invoke-static {v2}, Ljava/lang/Math;->abs(F)F
 
     move-result v2

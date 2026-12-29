@@ -1,5 +1,11 @@
 # Runtastic release history
 
+## 0.151
+- Fast Milestones swipes now coast across multiple cards, slow progressively and spring into place. Touch the stack to stop it.
+- The Races and Milestones labels follow your finger. Switching sections uses a reversible slide through the race-year animation layer.
+- Removed duplicate captions beneath the collection and added fading edges to the locked list.
+- Reused foil dot positions across visible cards to reduce drawing work.
+
 ## 0.150
 - Milestones now takes a consistent snapshot of workouts, sessions and plans when opening the gallery.
 - Isolated award calculations so an unreadable goal, day or plan can be skipped. A partial history notice appears if a read fails. Saved records remain unchanged.

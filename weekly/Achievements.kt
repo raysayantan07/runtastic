@@ -14,6 +14,7 @@ class RunAim(val sample:Boolean) {
 }
 
 object Achievements {
+    @JvmStatic fun raceSlide()=ShelfFlight.offset()
     private val state=angle()
     private var owner=java.lang.ref.WeakReference<FoilCard>(null)
     private val onBack:()->Unit={ owner.get()?.closeCard(); Unit }
@@ -71,9 +72,23 @@ private class Sections(ctx:Context):LinearLayout(ctx) {
     private val dp=resources.displayMetrics.density
     private val line=Paint(Paint.ANTI_ALIAS_FLAG).apply { color=0xffff6500.toInt() }
     private var selected=achievementSection(-1)
-    private var pos=selected.toFloat()
+    private val colors=android.animation.ArgbEvaluator()
+    private val tab=FoilMotion.Spring(selected.toFloat())
+    private val pos get()=tab.value
     private var down=0f
-    private var slide:android.animation.ValueAnimator?=null
+    private var start=0f
+    private var tracking=false
+    private var velocity:VelocityTracker?=null
+    private var lastFrame=0L
+    private val tick=object:Choreographer.FrameCallback {
+        override fun doFrame(time:Long) {
+            val dt=if(lastFrame==0L) 0f else ((time-lastFrame)*1e-9f).coerceIn(0f,.04f)
+            lastFrame=time
+            val moving=tab.advance(dt,false)
+            styleTabs()
+            if(moving) Choreographer.getInstance().postFrameCallback(this)
+        }
+    }
     init {
         clipToPadding=false
         setPadding((54*dp).toInt(),0,(54*dp).toInt(),0)
@@ -99,37 +114,67 @@ private class Sections(ctx:Context):LinearLayout(ctx) {
             scaleX=.76f+.24f*strength
             scaleY=scaleX
             translationX=(.5f-pos)*108*dp
-            setTextColor(if(isSelected) 0xffffac10.toInt() else 0xff858585.toInt())
+            setTextColor(colors.evaluate(strength,0xff858585.toInt(),0xffffac10.toInt()) as Int)
         }
     }
-    private fun select(index:Int) {
-        if(index==selected) return
-        performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+    private fun select(index:Int,speed:Float=0f) {
+        if(index!=selected) performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
         selected=index
-        styleTabs()
-        slide?.cancel()
-        slide=android.animation.ValueAnimator.ofFloat(pos,index.toFloat()).apply {
-            duration=320
-            interpolator=android.view.animation.OvershootInterpolator(1.3f)
-            addUpdateListener { pos=it.animatedValue as Float; styleTabs(); invalidate() }
-            start()
-        }
-        achievementSection(index)
+        tab.target=index.toFloat()
+        tab.speed=speed.coerceIn(-6f,6f)
+        lastFrame=0L
+        Choreographer.getInstance().removeFrameCallback(tick)
+        Choreographer.getInstance().postFrameCallback(tick)
+        ShelfFlight.go(index)
+    }
+    override fun onDetachedFromWindow() {
+        Choreographer.getInstance().removeFrameCallback(tick)
+        velocity?.recycle()
+        velocity=null
+        super.onDetachedFromWindow()
     }
     override fun dispatchTouchEvent(e:MotionEvent):Boolean {
-        if(e.actionMasked==MotionEvent.ACTION_DOWN) {
-            down=e.x
-            parent.requestDisallowInterceptTouchEvent(true)
+        when(e.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                parent.requestDisallowInterceptTouchEvent(true)
+                down=e.x
+                start=pos
+                tracking=false
+                velocity?.recycle()
+                velocity=VelocityTracker.obtain()
+            }
+            MotionEvent.ACTION_MOVE -> {
+                if(!tracking && abs(e.x-down)>ViewConfiguration.get(context).scaledTouchSlop) {
+                    tracking=true
+                    Choreographer.getInstance().removeFrameCallback(tick)
+                    val cancel=MotionEvent.obtain(e)
+                    cancel.action=MotionEvent.ACTION_CANCEL
+                    super.dispatchTouchEvent(cancel)
+                    cancel.recycle()
+                }
+                if(tracking) {
+                    val raw=start+(down-e.x)/(108*dp)
+                    val edge=raw.coerceIn(0f,1f)
+                    tab.value=edge+.14f*tanh(raw-edge)
+                    styleTabs()
+                }
+            }
+            MotionEvent.ACTION_UP,MotionEvent.ACTION_CANCEL -> {
+                velocity?.addMovement(e)
+                velocity?.computeCurrentVelocity(1000)
+                val v=-(velocity?.xVelocity?:0f)/(108*dp)
+                velocity?.recycle()
+                velocity=null
+                if(tracking) {
+                    if(e.actionMasked==MotionEvent.ACTION_CANCEL) select(selected)
+                    else select((pos+v*.14f).roundToInt().coerceIn(0,1),v)
+                    return true
+                }
+            }
         }
-        if(e.actionMasked==MotionEvent.ACTION_UP && abs(e.x-down)>28*dp) {
-            val cancel=MotionEvent.obtain(e)
-            cancel.action=MotionEvent.ACTION_CANCEL
-            super.dispatchTouchEvent(cancel)
-            cancel.recycle()
-            select(if(e.x<down) 1 else 0)
-            return true
-        }
-        return super.dispatchTouchEvent(e)
+        velocity?.addMovement(e)
+        if(!tracking) super.dispatchTouchEvent(e)
+        return true
     }
     override fun onDraw(c:Canvas) {
         val mid=width*.5f
@@ -146,7 +191,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
         typeface=resources.getFont(0x7f050000)
         textAlign=Paint.Align.CENTER
     }
-    private val deck=FoilMotion.Spring()
+    private val deck=DeckMotion()
     var partial=false
     private var all=listOf<Medal>()
     private var cards=listOf<Medal>()
@@ -165,9 +210,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
         val key=cards.getOrNull(index())?.serial
         all=list
         cards=list.filter { it.count>0 }
-        deck.target=limit(cards.indexOfFirst { it.serial==key }.toFloat())
-        deck.value=deck.target
-        deck.speed=0f
+        deck.stop(limit(cards.indexOfFirst { it.serial==key }.toFloat()))
         invalidate()
     }
     fun closeCard() {
@@ -207,9 +250,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
     init {
         isClickable=true
         contentDescription="Milestones. Swipe to browse. Tap the count for locked cards."
-        alpha=0f
-        translationX=resources.displayMetrics.widthPixels*.25f
-        animate().alpha(1f).translationX(0f).setDuration(340).setInterpolator(android.view.animation.DecelerateInterpolator()).start()
+        ShelfFlight.bind(this)
     }
     override fun performClick():Boolean {
         super.performClick()
@@ -236,6 +277,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
                     parent.requestDisallowInterceptTouchEvent(true)
                     startX=e.x
                     startY=e.y
+                    deck.stop()
                     anchor=deck.value
                     tracker=VelocityTracker.obtain().also { it.addMovement(e) }
                 }
@@ -244,21 +286,20 @@ internal class FoilCard(ctx:Context):View(ctx) {
                     if(pressedCard>=0 && abs(e.x-startX)>ViewConfiguration.get(context).scaledTouchSlop) {
                         dragging=true
                         val raw=anchor+(startX-e.x)/step
-                        deck.target=limit(raw)+.19f*tanh(raw-limit(raw))
+                        deck.drag(limit(raw)+.19f*tanh(raw-limit(raw)))
                         postInvalidateOnAnimation()
                     }
                 }
                 MotionEvent.ACTION_UP,MotionEvent.ACTION_CANCEL -> {
                     tracker?.addMovement(e)
                     tracker?.computeCurrentVelocity(1000)
-                    val v=(-(tracker?.xVelocity?:0f)/step).coerceIn(-9f,9f)
+                    val v=(-(tracker?.xVelocity?:0f)/step)
                     tracker?.recycle()
                     tracker=null
                     if(e.actionMasked==MotionEvent.ACTION_UP && !dragging &&
                         hypot(e.x-startX,e.y-startY)<ViewConfiguration.get(context).scaledTouchSlop) performClick()
                     else {
-                        deck.speed=if(e.actionMasked==MotionEvent.ACTION_UP) v else 0f
-                        deck.target=limit(deck.target+deck.speed*.19f).roundToInt().toFloat()
+                        deck.release(if(e.actionMasked==MotionEvent.ACTION_UP) v else 0f,cards.lastIndex)
                     }
                     dragging=false
                     postInvalidateOnAnimation()
@@ -335,9 +376,10 @@ internal class FoilCard(ctx:Context):View(ctx) {
         last=now
         val wasClosing=gallery.closing
         val before=index()
-        val moving=gallery.step(dt) or motion.tick(dt) or (gallery.selected<0 && deck.advance(dt,dragging))
+        val moving=gallery.step(dt) or motion.tick(dt) or (gallery.selected<0 && deck.advance(dt,dragging,cards.lastIndex))
         if(before!=index()) performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
         if(wasClosing && gallery.selected<0) {
+            deck.release(0f,cards.lastIndex)
             pending?.let { records(it) }
             pending=null
             Achievements.focus(this,false)
@@ -348,7 +390,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
         val fade=(1f-t*1.35f).coerceIn(0f,1f)
         sweep=((now-epoch)%8_000_000_000L)/8_000_000_000f
         removeCallbacks(wake)
-        if(moving || selected>=0) postInvalidateOnAnimation()
+        if(moving || dragging || selected>=0) postInvalidateOnAnimation()
         else postDelayed(wake,50)
         val center=index()
         if(fade>0f) {
@@ -372,9 +414,6 @@ internal class FoilCard(ctx:Context):View(ctx) {
                 label("TAP THE COUNT TO EXPLORE",slotY+28*dp,13f,Color.GRAY)
                 return
             }
-            val m=cards[center]
-            label(m.title,slotY+small*.68f+32*dp,21f,Color.WHITE)
-            label(m.family+"   ·   "+m.metal,slotY+small*.68f+54*dp,12f,0xffffac10.toInt())
             // Draw the most distant layer first, swapping depth at half a slot.
             val side=if(deck.value>=center) 1 else -1
             for(j in 6 downTo 0) {

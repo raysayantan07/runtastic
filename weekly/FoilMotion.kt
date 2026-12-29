@@ -112,3 +112,46 @@ class GalleryMotion {
 
 fun subThirty(meters:Double?,seconds:Double?) =
     meters!=null && meters.isFinite() && meters>=5000 && seconds!=null && seconds>0 && seconds<1800
+
+// Position and velocity are measured in card slots and slots per second.
+class DeckMotion {
+    private val snap=FoilMotion.Spring()
+    val value get()=snap.value
+    private var coast=false
+    fun stop(at:Float=value) {
+        snap.value=at
+        snap.target=at
+        snap.speed=0f
+        coast=false
+    }
+    fun drag(at:Float) { snap.target=at }
+    fun release(v:Float,last:Int) {
+        val end=last.coerceAtLeast(0).toFloat()
+        snap.speed=v.coerceIn(-36f,36f)
+        coast=end>0 && abs(v)>2.2f && value in 0f..end
+        snap.target=round((snap.target+v*.12f).coerceIn(0f,end))
+    }
+    fun advance(dt:Float,held:Boolean,last:Int):Boolean {
+        if(!coast) return snap.advance(dt,held)
+        val end=last.coerceAtLeast(0).toFloat()
+        val decay=exp(-3.35f*dt)
+        snap.value+=snap.speed*(1-decay)/3.35f
+        snap.speed*=decay
+        if(value !in 0f..end || abs(snap.speed)<2.2f) {
+            coast=false
+            snap.target=round((value+snap.speed*.12f).coerceIn(0f,end))
+            if(value !in 0f..end) {
+                snap.value=snap.target+.24f*tanh((value-snap.target)/.24f)
+                snap.speed=snap.speed.coerceIn(-6f,6f)
+            }
+        }
+        return true
+    }
+}
+
+class ShelfMotion(initial:Int) {
+    val spring=FoilMotion.Spring(initial.toFloat())
+    val page get()=if(spring.value>=.5f) 1 else 0
+    val raceOffset get()=(-2*spring.value).coerceIn(-1f,.12f)
+    val milestoneOffset get()=(2*(1-spring.value)).coerceIn(-.12f,1f)
+}
