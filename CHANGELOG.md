@@ -1,5 +1,10 @@
 # Runtastic release history
 
+## 0.157
+- Long-press the milestone carousel to open a scrolling binder with bouncing cards, idle flips and fading edges. Tap an empty slot to preview the locked card. Long-press a slot to return.
+- Cached artwork and directional preloading reduce rendering work during swipes.
+- Yearly distance now awards 200, 300, 500, 750 and 1000 km. Consistency now awards two weeks and one, two, three and six months. The collection has 72 slots. Earned counts can change when recalculated from existing history.
+
 ## 0.156
 - Milestones now uses a much quieter book-page turn. Each flip requests haptic feedback independently of sound playback.
 - Yearly Distance and Yearly Workouts show the calendar years earned on the back of each card.

@@ -208,3 +208,25 @@ object StackGeometry {
         return 24f+lift+250f*abs(slope)+340f*abs(sx)-x*slope+y*sx
     }
 }
+
+class BinderLayout(val w:Float,val h:Float,val top:Float,val count:Int) {
+    val pitch=w/3.2f
+    val size=pitch*.92f
+    val row=size*1.36f+pitch*.10f
+    val inset=(h-top)*.075f
+    val limit=(((count+2)/3)*row+2*inset-(h-top)).coerceAtLeast(0f)
+    fun x(i:Int)=w*.5f+(i%3-1)*pitch
+    fun y(i:Int,scroll:Float)=top+inset+(i/3+.5f)*row-scroll
+    fun center(i:Int)=(y(i,0f)-(top+h)*.5f).coerceIn(0f,limit)
+    fun hit(px:Float,py:Float,scroll:Float):Int {
+        if(py<top || py>h) return -1
+        val r=floor((py-top-inset+scroll)/row).toInt()
+        val col=((px-w*.5f)/pitch).roundToInt()+1
+        val i=r*3+col
+        return if(i in 0 until count && col in 0..2 && abs(px-x(i))<size*.5f && abs(py-y(i,scroll))<size*.68f) i else -1
+    }
+    fun progress(i:Int,t:Float):Float {
+        val lag=(i%3)*.055f+(i/3%4)*.025f
+        return t-lag*4f*t*(1-t)
+    }
+}

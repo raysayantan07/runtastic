@@ -48,10 +48,9 @@ fun medals(input:List<ResultRun>, goals:Int, races:Int, streak:Int, plans:List<P
     }
     series("GOALS",listOf(1,3,5,10,15),goals)
     series("RACES",listOf(5,10,15,20,25),races)
-    for(m in (1..12).toList()+listOf(24,36)) {
-        val days=m/12*365+m%12*30
-        val label=when(m){1->"1 MONTH";12->"1 YEAR";24,36->"${m/12} YEARS";else->"$m MONTHS"}
-        add(label,"STREAK",listOf(3,6,12,24).count { m>=it },if(streak>=days) 1 else 0,"$streak","BEST STREAK IN DAYS")
+    for((i,days) in listOf(14,30,60,90,180).withIndex()) {
+        val label=when(days){14->"2 WEEKS";30->"1 MONTH";else->"${days/30} MONTHS"}
+        add(label,"CONSISTENCY",i,if(streak>=days) 1 else 0,"$streak","BEST STREAK IN DAYS")
     }
     for(n in listOf(90,100)) {
         val copies=plans.count { (done,total)->total>0 && done*100>=n*total }
@@ -62,7 +61,7 @@ fun medals(input:List<ResultRun>, goals:Int, races:Int, streak:Int, plans:List<P
         add("$n KM","SINGLE RUN",i,if(first==null) 0 else 1,"$n KM",first?.day.toString())
     }
     val years=runs.groupBy { it.day.year }.mapValues { (_,rs)->rs.sumOf { (it.km*1000).roundToInt().toLong() } }
-    for((i,n) in listOf(250,500,750,1000,1500).withIndex()) {
+    for((i,n) in listOf(200,300,500,750,1000).withIndex()) {
         val earned=years.filterValues { it>=n*1000 }.keys.sorted()
         add("$n KM","YEARLY DISTANCE",i,earned.size,"$n KM",earned.joinToString("  ·  "))
     }

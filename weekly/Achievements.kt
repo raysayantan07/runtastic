@@ -221,7 +221,170 @@ internal class FoilCard(ctx:Context):View(ctx) {
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         paper.attach()
+        cache=CardCache(this)
+        cards.take(5).forEach { cache?.get(it) }
     }
+    private var cache:CardCache?=null
+    private var grid=listOf<Medal>()
+    private val spread=FoilMotion.Spring()
+    private val inBinder get()=spread.target==1f || spread.value!=0f || spread.speed!=0f
+    private var layoutGrid=BinderLayout(1f,1f,0f,0)
+    private var scroll=0f
+    private val fling=OverScroller(context)
+    private var held=false
+    private val slop=ViewConfiguration.get(context).scaledTouchSlop
+    private val emptySlot=Paint(Paint.ANTI_ALIAS_FLAG).apply { color=0xff18181d.toInt() }
+    private val seam=Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color=0xff404046.toInt()
+        style=Paint.Style.STROKE
+        strokeWidth=dp
+        pathEffect=DashPathEffect(floatArrayOf(5*dp,5*dp),0f)
+    }
+    private val curtain=Paint().apply {
+        shader=LinearGradient(0f,0f,26*dp,0f,Color.BLACK,Color.TRANSPARENT,Shader.TileMode.CLAMP)
+    }
+    private val random=java.util.Random()
+    private var flipSlot=-1
+    private var flipTime=0L
+    private var nextFlip=0L
+    private val longPress=Runnable {
+        if(dragging || gallery.selected>=0 || pressedCard<0 || grid.isEmpty()) return@Runnable
+        held=true
+        tracker?.recycle()
+        tracker=null
+        switchBinder(!inBinder)
+    }
+    private fun resizeGrid() {
+        if(width<=0 || height<=0) return
+        layoutGrid=BinderLayout(width.toFloat(),height.toFloat(),headerY+(if(partial) 43 else 25)*dp,grid.size)
+        scroll=scroll.coerceIn(0f,layoutGrid.limit)
+    }
+    override fun onSizeChanged(w:Int,h:Int,ow:Int,oh:Int) {
+        super.onSizeChanged(w,h,ow,oh)
+        resizeGrid()
+    }
+    private fun switchBinder(open:Boolean) {
+        performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+        fling.forceFinished(true)
+        if(open) {
+            resizeGrid()
+            val item=cards.getOrNull(index())
+            val dest=grid.indexOf(item)
+            scroll=layoutGrid.center(if(dest>=0) dest else grid.size/2)
+            Achievements.focus(this,true)
+            nextFlip=System.nanoTime()+3_000_000_000L
+        }
+        flipSlot=-1
+        spread.target=if(open) 1f else 0f
+        last=0L
+        postInvalidateOnAnimation()
+    }
+    private fun drawBinder(c:Canvas,now:Long,fade:Float) {
+        val b=layoutGrid
+        val amount=spread.value.coerceIn(0f,1f)
+        val settled=spread.value==1f && spread.target==1f
+        val first=(((scroll-b.inset)/b.row).toInt()-1).coerceAtLeast(0)*3
+        val end=min(grid.size,first+3*(ceil((height-b.top)/b.row).toInt()+3))
+        if(settled && gallery.selected<0 && fling.isFinished && !dragging && now>=nextFlip && end>first) {
+            val candidates=(first until end).filter { grid[it].count>0 &&
+                b.y(it,scroll) in (b.top+b.row*.5f)..(height-b.row*.5f) }
+            flipSlot=if(candidates.isEmpty()) -1 else candidates[random.nextInt(candidates.size)]
+            flipTime=now
+            nextFlip=now+3_300_000_000L+random.nextInt(3500)*1_000_000L
+        }
+        c.save()
+        c.clipRect(0f,b.top,width.toFloat(),height.toFloat())
+        val center=index()
+        val side=if(deck.value>=center) 1 else -1
+        // Draw non-stack cells first, then the original seven layers in depth order.
+        for(i in first until end) {
+            val item=grid[i]
+            if(i==gallery.selected) continue
+            val j=if(item.count>0) cards.indexOf(item) else -1
+            if(j>=0 && abs(j-center)<=3) continue
+            drawCell(c,now,i,j,fade)
+        }
+        for(rank in 6 downTo 0) {
+            val j=StackGeometry.layer(center,side,rank)
+            if(j !in cards.indices) continue
+            val i=grid.indexOf(cards[j])
+            if(i>=0 && i==gallery.selected) continue
+            if(settled && i !in first until end) continue
+            drawCell(c,now,i,j,fade)
+        }
+        c.restore()
+        curtain.alpha=(amount*255).toInt()
+        c.save()
+        c.translate(0f,b.top)
+        c.rotate(90f)
+        c.drawRect(0f,-width.toFloat(),26*dp,0f,curtain)
+        c.restore()
+        c.save()
+        c.translate(0f,height.toFloat())
+        c.rotate(-90f)
+        c.drawRect(0f,0f,26*dp,width.toFloat(),curtain)
+        c.restore()
+    }
+    private fun drawCell(c:Canvas,now:Long,i:Int,j:Int,fade:Float) {
+        val b=layoutGrid
+        val m=if(i<0) cards[j] else grid[i]
+        val p=b.progress(max(i,0),spread.value)
+        val u=p.coerceIn(0f,1f)
+        val x=if(i<0) width*.5f else b.x(i)
+        val y=if(i<0) -b.row else b.y(i,scroll)
+        if(m.count==0) {
+            emptySlot.alpha=(255*fade*u).toInt()
+            seam.alpha=emptySlot.alpha
+            val w=b.size*.5f*u
+            val h=w*1.36f
+            c.drawRoundRect(x-w,y-h,x+w,y+h,w*.2f,w*.2f,emptySlot)
+            c.drawRoundRect(x-w,y-h,x+w,y+h,w*.2f,w*.2f,seam)
+            return
+        }
+        val d=j-deck.value
+        val source=(3.45f-abs(d)).coerceIn(0f,1f)
+        val alpha=fade*(if(i<0) source*(1-u) else source+(1-source)*u)
+        if(alpha<=0f) return
+        val arc=sin(PI*p).toFloat()
+        val start=width*.5f+offset(d)
+        val px=start+(x-start)*p
+        val py=stackY(d)+(y-stackY(d))*p-arc*small*.26f
+        val size=small*shrink(d)*(1-p)+b.size*p
+        if(py+size<b.top || py-size>height) return
+        val angle=if(i==flipSlot) ((now-flipTime)*1e-9f/1.15f).coerceIn(0f,1f) else 0f
+        val yaw=stackYaw(j,d)*(1-p)+6.283185f*angle*angle*(3-2*angle)
+        cy=cos(yaw); sy=sin(yaw); cx=1f; sx=0f
+        c.save()
+        c.translate(px,py)
+        c.rotate(arc*12f*sin(i*2.1f+7f*p)+u*.85f*sin(sweep*12.56637f+i))
+        c.scale(size/500,size/500)
+        art.medal=m
+        if(angle>0f && cy<0f) {
+            plane(c,4.3f,1)
+            plane(c,15f,2)
+        } else preview(c,alpha)
+        c.restore()
+    }
+    private fun preview(c:Canvas,alpha:Float) {
+        val image=cache?.get(art.medal)
+        if(image!=null) {
+            cached=image
+            previewAlpha=alpha
+            plane(c,4.3f,3,true)
+            cached=null
+        } else {
+            if(alpha<1f) c.saveLayerAlpha(-340f,-430f,340f,430f,(alpha*255).toInt())
+            plane(c,4.3f,1,true)
+            plane(c,15f,2,true)
+            if(alpha<1f) c.restore()
+        }
+    }
+    private var cached:Bitmap?=null
+    private var previewAlpha=1f
+    private val gleam=Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        shader=LinearGradient(-90f,0f,90f,0f,intArrayOf(0x00ffffff,0xafffffff.toInt(),0x00ffffff),null,Shader.TileMode.CLAMP)
+    }
+    private val lightMatrix=Matrix()
     private val deck=DeckMotion()
     var partial=false
     private var all=listOf<Medal>()
@@ -241,11 +404,14 @@ internal class FoilCard(ctx:Context):View(ctx) {
         if(list==all) return
         val key=cards.getOrNull(index())?.let { it.family to it.title }
         all=list
+        grid=list.map { if(it.count==0) it.locked() else it }
+        resizeGrid()
         cards=galleryCards(list)
         deck.stop(limit(cards.indexOfFirst { (it.family to it.title)==key }.toFloat()))
         invalidate()
     }
     fun closeCard() {
+        if(gallery.selected<0 && inBinder) { switchBinder(false); return }
         if(gallery.selected<0 || gallery.closing) return
         performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
         gallery.close(motion.yaw.value,motion.yaw.speed)
@@ -260,7 +426,8 @@ internal class FoilCard(ctx:Context):View(ctx) {
         gallery.open(i)
         Achievements.focus(this,true)
         performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-        contentDescription=cards[i].title+". Tap to flip."
+        flipSlot=-1
+        contentDescription=(if(inBinder) grid[i] else cards[i]).title+". Tap to flip."
         postInvalidateOnAnimation()
     }
     private val art=Silver(ctx)
@@ -289,6 +456,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
         super.performClick()
         if(gallery.selected<0) {
             if(pressedCard==-2 || cards.isEmpty()) lockedGallery(context,all.filter { it.count==0 }.map { it.locked() })
+            else if(inBinder) { if(pressedCard in grid.indices) openCard(pressedCard) }
             else openCard(pressedCard.takeIf { it in cards.indices }?:index())
         }
         else if(!gallery.closing) motion.flip()
@@ -296,12 +464,17 @@ internal class FoilCard(ctx:Context):View(ctx) {
         return true
     }
     override fun onTouchEvent(e:MotionEvent):Boolean {
-        if(gallery.closing) return true
+        if(e.actionMasked==MotionEvent.ACTION_DOWN) held=false
+        if(held) return true
+        if(gallery.closing || (inBinder && spread.value!=1f)) return true
         if(gallery.selected<0) {
             when(e.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
+                    last=0L
+                    fling.forceFinished(true)
                     pressedCard=when {
                         abs(e.y-headerY)<26*dp && abs(e.x-width*.5f)<75*dp -> -2
+                        inBinder -> layoutGrid.hit(e.x,e.y,scroll)
                         cards.isEmpty() || abs(e.y-slotY)>small*.71f -> return false
                         e.x<width*.5f-small*.50f -> (index()-1).coerceAtLeast(0)
                         e.x>width*.5f+small*.50f -> (index()+1).coerceAtMost(cards.lastIndex)
@@ -311,12 +484,18 @@ internal class FoilCard(ctx:Context):View(ctx) {
                     startX=e.x
                     startY=e.y
                     deck.stop()
-                    anchor=deck.value
+                    anchor=if(inBinder) scroll else deck.value
+                    if(pressedCard>=0) postDelayed(longPress,ViewConfiguration.getLongPressTimeout().toLong())
                     tracker=VelocityTracker.obtain().also { it.addMovement(e) }
                 }
                 MotionEvent.ACTION_MOVE -> {
                     tracker?.addMovement(e)
-                    if(pressedCard>=0 && abs(e.x-startX)>ViewConfiguration.get(context).scaledTouchSlop) {
+                    if(hypot(e.x-startX,e.y-startY)>slop) removeCallbacks(longPress)
+                    if(inBinder && abs(e.y-startY)>slop) dragging=true
+                    if(inBinder && dragging) {
+                        scroll=(anchor+startY-e.y).coerceIn(0f,layoutGrid.limit)
+                        postInvalidateOnAnimation()
+                    } else if(!inBinder && pressedCard>=0 && (dragging || abs(e.x-startX)>slop)) {
                         dragging=true
                         val raw=anchor+(startX-e.x)/step
                         deck.drag(limit(raw)+.19f*tanh(raw-limit(raw)))
@@ -326,12 +505,17 @@ internal class FoilCard(ctx:Context):View(ctx) {
                 MotionEvent.ACTION_UP,MotionEvent.ACTION_CANCEL -> {
                     tracker?.addMovement(e)
                     tracker?.computeCurrentVelocity(1000)
+                    removeCallbacks(longPress)
+                    val vy=-(tracker?.yVelocity?:0f)
                     val v=(-(tracker?.xVelocity?:0f)/step)
                     tracker?.recycle()
                     tracker=null
                     if(e.actionMasked==MotionEvent.ACTION_UP && !dragging &&
                         hypot(e.x-startX,e.y-startY)<ViewConfiguration.get(context).scaledTouchSlop) performClick()
-                    else {
+                    else if(inBinder) {
+                        if(dragging && e.actionMasked==MotionEvent.ACTION_UP)
+                            fling.fling(0,scroll.roundToInt(),0,vy.toInt(),0,0,0,layoutGrid.limit.toInt())
+                    } else {
                         deck.release(if(e.actionMasked==MotionEvent.ACTION_UP) v else 0f,cards.lastIndex)
                     }
                     dragging=false
@@ -371,6 +555,9 @@ internal class FoilCard(ctx:Context):View(ctx) {
     override fun onDetachedFromWindow() {
         removeCallbacks(wake)
         paper.detach()
+        removeCallbacks(longPress)
+        cache?.close()
+        cache=null
         tracker?.recycle()
         tracker=null
         Achievements.focus(this,false)
@@ -430,32 +617,54 @@ internal class FoilCard(ctx:Context):View(ctx) {
         if(!matrix.setPolyToPoly(points,0,projected,0,4)) return
         c.save()
         c.concat(matrix)
-        when(part) {
-            0 -> art.edge(c,z)
-            1 -> art.face(c,stack || front,sy*side,sx,sweep)
+        when {
+            art.medal.count==0 -> if(part==1) drawLocked(c,caption,art.medal)
+            part==3 -> {
+                cache?.draw(c,cached!!,previewAlpha)
+                lightMatrix.setRotate(-23f)
+                lightMatrix.postTranslate(sy*310+100*sin(sweep*6.283f),0f)
+                gleam.shader.setLocalMatrix(lightMatrix)
+                gleam.alpha=(previewAlpha*(if(art.rainbow) 132 else 55)).toInt()
+                c.drawRoundRect(-250f,-340f,250f,340f,53f,53f,gleam)
+            }
+            part==0 -> art.edge(c,z)
+            part==1 -> art.face(c,stack || front,sy*side,sx,sweep)
             else -> art.emblem(c,stack || front,z,sy*side,sx)
         }
         c.restore()
     }
     override fun onDraw(c:Canvas) {
         val now=System.nanoTime()
-        val dt=((now-last)*1e-9f).coerceIn(0f,.04f)
-        last=now
+        val frame=drawingTime
+        val dt=if(last==0L) 1f/120 else ((frame-last)*.001f).coerceIn(0f,.04f)
+        last=frame
+        val hadBinder=inBinder
+        val spreading=spread.advance(dt*.64f,false)
+        if(hadBinder && !inBinder) {
+            Achievements.focus(this,false)
+            deck.release(0f,cards.lastIndex)
+        }
+        val scrolling=inBinder && fling.computeScrollOffset()
+        if(scrolling) scroll=fling.currY.toFloat().coerceIn(0f,layoutGrid.limit)
         val wasClosing=gallery.closing
         val before=index()
         val previousPosition=deck.value
         val previousFace=floor((motion.yaw.value+90f)/180f)
-        val moving=gallery.step(dt) or motion.tick(dt) or (gallery.selected<0 && deck.advance(dt,dragging,cards.lastIndex))
+        val moving=gallery.step(dt) or motion.tick(dt) or (!inBinder && gallery.selected<0 && deck.advance(dt,dragging,cards.lastIndex))
+        if(before!=index()) {
+            val direction=if(index()>before) 1 else -1
+            for(ahead in 4..6) cards.getOrNull(index()+direction*ahead)?.let { cache?.get(it) }
+        }
         if(before!=index()) repeat(abs(before-index())) {
             flipFeedback((deck.value-previousPosition)/dt.coerceAtLeast(.001f))
         }
         if(gallery.selected>=0 && !gallery.closing && previousFace!=floor((motion.yaw.value+90f)/180f))
             flipFeedback(motion.yaw.speed/180f)
         if(wasClosing && gallery.selected<0) {
-            deck.release(0f,cards.lastIndex)
+            if(!inBinder) deck.release(0f,cards.lastIndex)
             pending?.let { records(it) }
             pending=null
-            Achievements.focus(this,false)
+            if(!inBinder) Achievements.focus(this,false)
             contentDescription="Milestones. Swipe to browse. Tap the count for locked cards."
         }
         val selected=gallery.selected
@@ -463,7 +672,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
         val fade=(1f-t*1.35f).coerceIn(0f,1f)
         sweep=((now-epoch)%8_000_000_000L)/8_000_000_000f
         removeCallbacks(wake)
-        if(moving || dragging || selected>=0) postInvalidateOnAnimation()
+        if(moving || dragging || selected>=0 || scrolling || spreading || (inBinder && flipSlot>=0 && now-flipTime<1_200_000_000L)) postInvalidateOnAnimation()
         else postDelayed(wake,50)
         hinge.update(deck.value)
         val center=index()
@@ -486,6 +695,11 @@ internal class FoilCard(ctx:Context):View(ctx) {
             if(cards.isEmpty()) {
                 label("YOUR FIRST MILESTONE",slotY,23f,Color.WHITE)
                 label("TAP THE COUNT TO EXPLORE",slotY+28*dp,13f,Color.GRAY)
+                return
+            }
+            if(inBinder) {
+                drawBinder(c,now,fade)
+                if(selected>=0) drawFlight(c,selected,t)
                 return
             }
             // Only swap the two lead layers in the clearance around edge-on.
@@ -511,21 +725,18 @@ internal class FoilCard(ctx:Context):View(ctx) {
                 val yaw=stackYaw(i,d)
                 cy=cos(yaw); sy=sin(yaw); cx=1f; sx=0f
                 art.medal=cards[i]
-                if(alpha<1f) c.saveLayerAlpha(-340f,-430f,340f,430f,(alpha*255).toInt())
-                if(j<6) shadow(c)
+                if(j<6 && alpha>.1f) shadow(c)
                 if(abs(sy)>.15f) {
                     plane(c,-4f,0,true)
                     plane(c,0f,0,true)
                 }
                 if(abs(cy)>.012f) {
-                    plane(c,4.3f,1,true)
-                    plane(c,15f,2,true)
+                    preview(c,alpha)
                 } else {
                     // At exactly 90 degrees the perspective matrix is singular.
                     caption.color=0xffedeaf6.toInt()
                     c.drawRoundRect(-4f,-337f,4f,337f,4f,4f,caption)
                 }
-                if(alpha<1f) c.restore()
                 c.restore()
             }
         }
@@ -533,23 +744,24 @@ internal class FoilCard(ctx:Context):View(ctx) {
     }
     private fun drawFlight(c:Canvas,selected:Int,t:Float) {
         c.save()
-        art.medal=cards[selected]
+        art.medal=if(inBinder) grid[selected] else cards[selected]
         val d=selected-deck.value
-        val raw=stackYaw(selected,d)
+        val raw=if(inBinder) 0f else stackYaw(selected,d)
         val tilt=if(abs(raw)>PI.toFloat()/2) raw-sign(raw)*PI.toFloat() else raw
         val yaw=(motion.yaw.value+gallery.spin.value)*(PI/180).toFloat()+tilt*(1-t)
         val pitch=(motion.pitch.value-13*sin(PI*t).toFloat())*(PI/180).toFloat()
         cy=cos(yaw); sy=sin(yaw); cx=cos(pitch); sx=sin(pitch)
-        val size=small*shrink(d)*(1-t)+span*t
+        val size=(if(inBinder) layoutGrid.size else small*shrink(d))*(1-t)+span*t
         val scale=size/500*(1+.045f*motion.lift.value)
-        val x=width*.5f+offset(d)
+        val x=if(inBinder) layoutGrid.x(selected) else width*.5f+offset(d)
+        val y=if(inBinder) layoutGrid.y(selected,scroll) else stackY(d)
         c.translate(x+(width*.5f-x)*t+size*motion.x.value,
-            stackY(d)+(height*.5f-stackY(d))*t+size*motion.y.value-span*.14f*sin(PI*t).toFloat())
+            y+(height*.5f-y)*t+size*motion.y.value-span*.14f*sin(PI*t).toFloat())
         c.scale(scale,scale)
         shadow(c,140f*t.coerceIn(0f,1f)+25f*motion.lift.value)
         aura.alpha=(t.coerceIn(0f,1f)*(if(art.rainbow) 195+60*abs(sy) else 85f)).toInt()
         aura.colorFilter=if(art.rainbow || sy>.24f) rose else if(sy<-.24f) ice else null
-        c.drawCircle(120*sy,-120*sx,520f,aura)
+        if(art.medal.count>0) c.drawCircle(120*sy,-120*sx,520f,aura)
         for(z in -4..4) plane(c,z.toFloat(),0)
         plane(c,4.3f,1)
         for(z in 5..15 step 2) plane(c,z.toFloat(),2)

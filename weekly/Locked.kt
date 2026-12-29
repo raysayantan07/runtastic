@@ -35,29 +35,7 @@ internal fun lockedGallery(ctx:Context,items:List<Medal>) {
                 val scale=minOf(width/556f,height/746f)
                 c.translate(width*.5f,height*.5f)
                 c.scale(scale,scale)
-                p.color=0xff09090c.toInt()
-                c.drawRoundRect(-250f,-340f,250f,340f,53f,53f,p)
-                p.color=0xff45454d.toInt()
-                p.style=Paint.Style.STROKE
-                p.strokeWidth=3f
-                c.drawRoundRect(-250f,-340f,250f,340f,53f,53f,p)
-                p.strokeWidth=13f
-                c.drawArc(-39f,-168f,39f,-63f,180f,180f,false,p)
-                p.style=Paint.Style.FILL
-                c.drawRoundRect(-61f,-120f,61f,-22f,12f,12f,p)
-                p.textSize=37f
-                p.color=0xff777780.toInt()
-                p.textSize*=minOf(1f,434f/p.measureText(m.family))
-                c.drawText(m.family,0f,-240f,p)
-                p.textSize=65f
-                p.textSize*=minOf(1f,436f/p.measureText(m.title))
-                p.color=0xffaaaaaf.toInt()
-                c.drawText(m.title,0f,103f,p)
-                p.color=0xff202025.toInt()
-                c.drawRoundRect(-221f,201f,221f,301f,22f,22f,p)
-                p.color=0xff85858e.toInt()
-                p.textSize=38f
-                c.drawText(m.metal,0f,266f,p)
+                drawLocked(c,p,m)
             }
         },LinearLayout.LayoutParams(0,-1,1f))
         row.weightSum=2f
@@ -76,4 +54,30 @@ internal fun lockedGallery(ctx:Context,items:List<Medal>) {
     sheet.scaleX=.9f
     sheet.scaleY=.9f
     sheet.animate().scaleX(1f).scaleY(1f).setDuration(330).setInterpolator(android.view.animation.OvershootInterpolator())
+}
+
+internal fun drawLocked(c:Canvas,p:Paint,m:Medal) {
+    p.color=0xff09090c.toInt()
+    c.drawRoundRect(-250f,-340f,250f,340f,53f,53f,p)
+    p.color=0xff45454d.toInt()
+    p.style=Paint.Style.STROKE
+    p.strokeWidth=3f
+    c.drawRoundRect(-250f,-340f,250f,340f,53f,53f,p)
+    p.strokeWidth=13f
+    c.drawArc(-39f,-168f,39f,-63f,180f,180f,false,p)
+    p.style=Paint.Style.FILL
+    c.drawRoundRect(-61f,-120f,61f,-22f,12f,12f,p)
+    p.textSize=37f
+    p.color=0xff777780.toInt()
+    p.textSize*=minOf(1f,434f/p.measureText(m.family))
+    c.drawText(m.family,0f,-240f,p)
+    p.textSize=65f
+    p.textSize*=minOf(1f,436f/p.measureText(m.title))
+    p.color=0xffaaaaaf.toInt()
+    c.drawText(m.title,0f,103f,p)
+    p.color=0xff202025.toInt()
+    c.drawRoundRect(-221f,201f,221f,301f,22f,22f,p)
+    p.color=0xff85858e.toInt()
+    p.textSize=38f
+    c.drawText(m.metal,0f,266f,p)
 }

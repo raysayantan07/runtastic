@@ -15,11 +15,11 @@ fun main() {
     check(award("10 RACES").count==1 && award("15 RACES").count==0)
     check(award("2 MONTHS").count==1 && award("3 MONTHS").count==0)
     check(award("90% COMPLETE").count==3 && award("100% COMPLETE").count==1)
-    check(award("250 KM").count==2 && award("250 KM").note=="2025  ·  2026")
+    check(award("200 KM").count==2 && award("200 KM").note=="2025  ·  2026")
     check(medals(emptyList(),0,0,0,emptyList()).all { it.count==0 })
     check(medals(listOf(first,first),0,0,0,emptyList()).none { it.title=="10 KM" && it.count>0 })
-    check(list.size==81)
-    for(family in listOf("PB","RACES","GOALS","YEARLY DISTANCE","YEARLY WORKOUTS","SINGLE RUN","LIFETIME")) {
+    check(list.size==72)
+    for(family in listOf("PB","RACES","GOALS","YEARLY DISTANCE","CONSISTENCY","YEARLY WORKOUTS","SINGLE RUN","LIFETIME")) {
         val group=list.filter { it.family==family }
         check(group.size==if(family=="PB") 20 else 5)
         group.forEachIndexed { i,m -> check(m.level==i%5) }
