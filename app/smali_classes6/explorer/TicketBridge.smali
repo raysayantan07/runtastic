@@ -648,6 +648,10 @@
     const/high16 v2,0x42500000
     invoke-static {v1,v2}, Landroidx/compose/foundation/layout/SizeKt;->height-3ABfNKs(Landroidx/compose/ui/Modifier;F)Landroidx/compose/ui/Modifier;
     move-result-object v1
+    const/4 v2,1
+    invoke-static {v1,v2}, Lexplorer/SectionTransition;->layer(Ljava/lang/Object;Z)Ljava/lang/Object;
+    move-result-object v1
+    check-cast v1,Landroidx/compose/ui/Modifier;
     const/4 v2,0
     move-object v3,p4
     const/4 v4,0

@@ -17,7 +17,10 @@ private class Sections(ctx:Context):LinearLayout(ctx) {
     private var selected=achievementSection(-1)
     private var pos=selected.toFloat()
     private var down=0f
+    private var slide:android.animation.ValueAnimator?=null
     init {
+        clipToPadding=false
+        setPadding((54*dp).toInt(),0,(54*dp).toInt(),0)
         gravity=Gravity.CENTER
         setWillNotDraw(false)
         for((index,name) in listOf("RACES","MILESTONES").withIndex()) {
@@ -25,6 +28,9 @@ private class Sections(ctx:Context):LinearLayout(ctx) {
                 text=name
                 typeface=resources.getFont(0x7f050000)
                 gravity=Gravity.CENTER
+                textSize=20f
+                letterSpacing=-.025f
+                setSingleLine()
                 setOnClickListener { select(index) }
             }, LayoutParams((108*dp).toInt(),LayoutParams.MATCH_PARENT))
         }
@@ -33,7 +39,10 @@ private class Sections(ctx:Context):LinearLayout(ctx) {
     private fun styleTabs() {
         for(i in 0..1) (getChildAt(i) as TextView).apply {
             isSelected=i==selected
-            textSize=if(isSelected) 15f else 12f
+            val strength=1f-abs(pos-i).coerceAtMost(1f)
+            scaleX=.76f+.24f*strength
+            scaleY=scaleX
+            translationX=(.5f-pos)*108*dp
             setTextColor(if(isSelected) 0xffffac10.toInt() else 0xff858585.toInt())
         }
     }
@@ -41,10 +50,11 @@ private class Sections(ctx:Context):LinearLayout(ctx) {
         if(index==selected) return
         selected=index
         styleTabs()
-        android.animation.ValueAnimator.ofFloat(pos,index.toFloat()).apply {
+        slide?.cancel()
+        slide=android.animation.ValueAnimator.ofFloat(pos,index.toFloat()).apply {
             duration=320
             interpolator=android.view.animation.OvershootInterpolator(1.3f)
-            addUpdateListener { pos=it.animatedValue as Float; invalidate() }
+            addUpdateListener { pos=it.animatedValue as Float; styleTabs(); invalidate() }
             start()
         }
         achievementSection(index)
@@ -65,8 +75,8 @@ private class Sections(ctx:Context):LinearLayout(ctx) {
         return super.dispatchTouchEvent(e)
     }
     override fun onDraw(c:Canvas) {
-        val mid=width*.5f+(pos-.5f)*getChildAt(0).width
-        val top=height*.5f+13*dp
+        val mid=width*.5f
+        val top=height*.5f+16*dp
         c.drawRoundRect(mid-9*dp,top,mid+9*dp,top+2.6f*dp,2*dp,2*dp,line)
     }
 }
@@ -75,6 +85,9 @@ private class FoilCard(ctx:Context):View(ctx) {
     private val motion=FoilMotion()
     private val art=Silver(ctx)
     private var last=0L
+    private val epoch=System.nanoTime()
+    private var sweep=0f
+    private val wake=Runnable { postInvalidateOnAnimation() }
     private var startX=0f
     private var startY=0f
     private var tracker:VelocityTracker?=null
@@ -129,6 +142,7 @@ private class FoilCard(ctx:Context):View(ctx) {
         return true
     }
     override fun onDetachedFromWindow() {
+        removeCallbacks(wake)
         tracker?.recycle()
         tracker=null
         super.onDetachedFromWindow()
@@ -154,14 +168,18 @@ private class FoilCard(ctx:Context):View(ctx) {
         c.concat(matrix)
         when(part) {
             0 -> art.edge(c,z)
-            1 -> art.face(c,front,sy*side,sx)
+            1 -> art.face(c,front,sy*side,sx,sweep)
             else -> art.emblem(c,front,z,sy*side,sx)
         }
         c.restore()
     }
     override fun onDraw(c:Canvas) {
         val now=System.nanoTime()
-        if(motion.tick((now-last)*1e-9f)) postInvalidateOnAnimation()
+        val phase=(now-epoch)%6_000_000_000L
+        sweep=(phase/2_200_000_000f).coerceIn(0f,1f)
+        removeCallbacks(wake)
+        if(motion.tick((now-last)*1e-9f) || sweep<1f) postInvalidateOnAnimation()
+        else postDelayed(wake,(6_000_000_000L-phase)/1_000_000L+1)
         last=now
         val yaw=motion.yaw.value*(PI/180).toFloat()
         val pitch=motion.pitch.value*(PI/180).toFloat()

@@ -26,6 +26,25 @@ internal class Silver(context:Context) {
         val pixels=IntArray(128*128) { Color.argb(random.nextInt(24),55,48,88) }
         BitmapShader(Bitmap.createBitmap(pixels,128,128,Bitmap.Config.ARGB_8888),Shader.TileMode.REPEAT,Shader.TileMode.REPEAT)
     }
+    // Precompute a feathered strip of tiny silver flakes. Only its transform
+    // and brightness change during the sweep, with transparent clamped edges.
+    private val flakes=run {
+        val random=java.util.Random(145)
+        val pixels=IntArray(256*256) { index ->
+            val t=(index%256)/255f
+            val envelope=sin(PI*t).pow(3).toFloat()
+            val glint=random.nextFloat()
+            val color=when {
+                glint>.965f -> 0xfaffffff.toInt()
+                glint>.70f -> 0xa0d5faff.toInt()
+                glint<.20f -> 0x644c4287
+                else -> 0x44fff5ff
+            }
+            Color.argb((Color.alpha(color)*envelope).toInt(),Color.red(color),Color.green(color),Color.blue(color))
+        }
+        BitmapShader(Bitmap.createBitmap(pixels,256,256,Bitmap.Config.ARGB_8888),
+            Shader.TileMode.CLAMP,Shader.TileMode.REPEAT)
+    }
     private val star=Path().apply {
         moveTo(-6f,-190f)
         quadTo(0f,-209f,6f,-190f)
@@ -64,7 +83,7 @@ internal class Silver(context:Context) {
     fun edge(c:Canvas,z:Float) {
         c.drawRoundRect(panel,53f,53f,paint(if(z in -1f..1f) 0xff858aac.toInt() else Color.WHITE,if(z in -1f..1f) null else bevel))
     }
-    fun face(c:Canvas,front:Boolean,x:Float,y:Float) {
+    fun face(c:Canvas,front:Boolean,x:Float,y:Float,sweep:Float) {
         shift.setRotate(x*27+y*18)
         shift.postTranslate(260*x,360*y)
         foil.setLocalMatrix(shift)
@@ -74,6 +93,15 @@ internal class Silver(context:Context) {
         c.drawRoundRect(panel,53f,53f,paint(Color.WHITE,foil))
         c.drawRoundRect(panel,53f,53f,paint(Color.WHITE,beam))
         c.drawRoundRect(panel,53f,53f,paint(Color.WHITE,grain))
+        if(sweep>0f && sweep<1f) {
+            shift.setTranslate(-128f,-sweep*180f)
+            shift.postRotate(21f)
+            shift.postTranslate(-500f+sweep*1000f,0f)
+            flakes.setLocalMatrix(shift)
+            val shimmer=paint(Color.WHITE,flakes)
+            shimmer.alpha=(255f*minOf(1f,sweep*4f,(1-sweep)*3.4f)).toInt()
+            c.drawRoundRect(panel,53f,53f,shimmer)
+        }
         c.drawRoundRect(panel,53f,53f,paint(Color.WHITE,bevel,3f))
         c.drawRoundRect(-247f,-337f,247f,337f,50f,50f,paint(0x9affffff.toInt(),null,1.5f))
         if(front) {

@@ -7689,6 +7689,7 @@
 
     iget v1, v0, Lexplorer/YearKt$YearScreen$13$1;->$active:I
 
+    invoke-static {v1}, Lexplorer/SectionTransition;->navigate(I)V
     const/4 v14, 0x3
 
     if-ne v1, v14, :cond_4c
@@ -21896,7 +21897,7 @@
     :regular_label
     packed-switch v2, :pswitch_data_0
 
-    const-string v16, "MY ACHIEVEMENTS"
+    const-string v16, "MY\nACHIEVEMENTS"
 
     goto :goto_de
 
@@ -21932,14 +21933,6 @@
     move-object/from16 v15, v16
 
     move/from16 v16, v27
-    const/16 v19,2
-    sub-int v19,v2,v19
-    if-nez v19,:title_ready
-    const v19,0x3f19999a
-    mul-float v16,v16,v19
-    :title_ready
-    const/16 v19,0
-
     move-object/from16 v21, v128
 
     invoke-static/range {v15 .. v23}, Lexplorer/YearKt;->access$Label-T042LqI(Ljava/lang/String;FJLandroidx/compose/ui/Modifier;ZLandroidx/compose/runtime/Composer;II)V

@@ -128731,6 +128731,11 @@
 
     move-result-object v1
 
+    const/4 v2,0
+    invoke-static {v1,v2}, Lexplorer/SectionTransition;->layer(Ljava/lang/Object;Z)Ljava/lang/Object;
+    move-result-object v1
+    check-cast v1,Landroidx/compose/ui/Modifier;
+
     sget-object v2, Landroidx/compose/ui/Alignment;->Companion:Landroidx/compose/ui/Alignment$Companion;
 
     invoke-virtual {v2}, Landroidx/compose/ui/Alignment$Companion;->getCenter()Landroidx/compose/ui/Alignment;

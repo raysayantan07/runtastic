@@ -1,5 +1,11 @@
 # Runtastic release history
 
+## 0.146
+- Matched Races and Milestones label sizing and selection emphasis to Weekly and Yearly.
+- The section rows share one spring so they pop out and back in without overlapping during page changes.
+- My Achievements uses two lines at the main footer title size.
+- A fine sweep of silver grain travels across the milestone card and fades at the edge.
+
 ## 0.145
 - My Achievements now holds Races and Milestones. Tap or swipe the section labels to switch.
 - The first milestone is a two-sided Sub 30 5K silver foil card. Drag to tilt, swipe past halfway or tap to flip. The reverse shows the target pace.
