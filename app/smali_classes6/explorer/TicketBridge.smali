@@ -633,6 +633,9 @@
     sget-object v1,Landroidx/compose/ui/Modifier;->Companion:Landroidx/compose/ui/Modifier$Companion;
     invoke-static {v1}, Lexplorer/TicketBridge;->aboveSections(Landroidx/compose/ui/Modifier;)Landroidx/compose/ui/Modifier;
     move-result-object v1
+    invoke-static {v1,p3}, Lexplorer/SectionTransition;->gallery(Ljava/lang/Object;Lkotlin/jvm/functions/Function0;)Ljava/lang/Object;
+    move-result-object v1
+    check-cast v1,Landroidx/compose/ui/Modifier;
     invoke-virtual {p0}, Lexplorer/RaceBook;->getEntries()Landroidx/compose/runtime/snapshots/SnapshotStateList;
     move-result-object v2
     iget-object v3,p5,Lexplorer/YearKt$YearScreen$13$1;->$loaded:Landroidx/compose/runtime/snapshots/SnapshotStateMap;
@@ -709,4 +712,17 @@
     invoke-static/range {p0 .. p4}, Lexplorer/YearKt;->access$planProgress(Lexplorer/Program;Ljava/time/LocalDate;Ljava/util/Map;Ljava/util/Map;Ljava/util/List;)Lkotlin/Pair;
     move-result-object v0
     return-object v0
+.end method
+
+.method public static layerWidth(Ljava/lang/Object;)F
+    .locals 2
+    check-cast p0,Landroidx/compose/ui/graphics/GraphicsLayerScope;
+    invoke-interface {p0}, Landroidx/compose/ui/graphics/GraphicsLayerScope;->getSize-NH-jbRc()J
+    move-result-wide v0
+    const/16 p0,0x20
+    ushr-long/2addr v0,p0
+    long-to-int v0,v0
+    invoke-static {v0}, Ljava/lang/Float;->intBitsToFloat(I)F
+    move-result v0
+    return v0
 .end method

@@ -1,5 +1,9 @@
 # Runtastic release history
 
+## 0.158
+- Earned bronze, silver and gold secret cards now have luminous curved ribbons, metal-specific highlights and a tilt-responsive sheen on both faces.
+- The Milestones carousel and binder slide off the right edge when returning to Training.
+
 ## 0.157
 - Long-press the milestone carousel to open a scrolling binder with bouncing cards, idle flips and fading edges. Tap an empty slot to preview the locked card. Long-press a slot to return.
 - Cached artwork and directional preloading reduce rendering work during swipes.

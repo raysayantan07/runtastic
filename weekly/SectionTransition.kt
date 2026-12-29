@@ -29,6 +29,11 @@ object SectionTransition : Choreographer.FrameCallback {
         if(running) Choreographer.getInstance().postFrameCallback(this)
     }
 
+    // Read the shared departure in the graphics layer, without recomposing awards.
+    @JvmStatic fun gallery(mod:Any,departure:()->Float):Any = dayLayer(mod) { layer ->
+        translateLayer(layer,layerWidth(layer)*departure(),0f)
+    }
+
     @JvmStatic fun layer(mod:Any,achievements:Boolean):Any = dayLayer(mod) { layer ->
         val t=motion.amount(readAngle(progress),achievements)
         val side=if(achievements) 1 else -1

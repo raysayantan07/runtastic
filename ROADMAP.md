@@ -1,6 +1,7 @@
 # Priorities
 
 ## Confirmed
+- Verify secret card contrast and the rightward Milestones exit from both carousel and binder on the phone.
 - Check frame pacing during rapid swipes, binder fades, long-press transitions and return to scrolled slots on device.
 - Verify quieter page turns with sound on and off, haptic strength and chromatic text contrast under tilt on the phone.
 - Remove the two chromatic samples after design review. Check section haptics, the left-hand race entrance, card curvature and new award counts on device.

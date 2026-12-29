@@ -5,7 +5,9 @@ import android.graphics.*
 import kotlin.math.*
 
 internal class Silver(context:Context) {
-    private val ink=0xff242438.toInt()
+    private val secretMetal get()=medal.secret && medal.level in 0..2 && medal.count>0
+    private val ink get()=if(secretMetal) Color.WHITE else 0xff242438.toInt()
+    private val rays=Array(3) { level -> lazy { SecretFoil.shader(level) } }
     private val font=context.resources.getFont(0x7f050000)
     private val p=Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val panel=RectF(-250f,-340f,250f,340f)
@@ -110,10 +112,10 @@ internal class Silver(context:Context) {
         p.textSize=size
         p.letterSpacing=spacing
         p.textSize*=minOf(1f,423f/p.measureText(s))
-        if(rainbow && color==ink) {
+        if((rainbow || secretMetal) && color==ink) {
             p.style=Paint.Style.STROKE
             p.strokeWidth=if(size>80f) 3f else 1.8f
-            p.color=0x85ffffff.toInt()
+            p.color=if(secretMetal) 0xff151224.toInt() else 0x85ffffff.toInt()
             c.drawText(s,x,y,p)
             paint(color)
         }
@@ -220,7 +222,20 @@ internal class Silver(context:Context) {
         shift.setRotate(-16f+32*y)
         shift.postTranslate(-410*x+180*y,180*y)
         beam.setLocalMatrix(shift)
-        if(rainbow) {
+        if(secretMetal) {
+            val field=rays[medal.level].value
+            val drift=sin(sweep*2*PI).toFloat()
+            shift.setTranslate(-320f,-404f)
+            shift.postRotate(x*6f+drift*2f)
+            shift.postTranslate(28f*x,25f*y-22f)
+            field.setLocalMatrix(shift)
+            c.drawRoundRect(panel,53f,53f,paint(Color.WHITE,field))
+            shift.setRotate(-26f+18f*y)
+            shift.postTranslate(380f*x+210f*drift,240f*y)
+            glint.setLocalMatrix(shift)
+            c.drawRoundRect(panel,53f,53f,paint(0x72ffffff,glint))
+            c.drawRoundRect(panel,53f,53f,paint(Color.WHITE,glint,6f))
+        } else if(rainbow) {
             val phase=sweep*2*PI
             val flow=liquid[medal.level-3]
             val drift=sin(phase).toFloat()
@@ -249,7 +264,7 @@ internal class Silver(context:Context) {
         shift.postTranslate(x*310f,y*330f)
         metal.setLocalMatrix(shift)
         c.drawRoundRect(panel,53f,53f,paint(Color.WHITE,metal).apply {
-            alpha=if(rainbow) 38 else 222
+            alpha=if(secretMetal) 42 else if(rainbow) 38 else 222
         })
         c.drawRoundRect(panel,53f,53f,paint(Color.WHITE,grain))
         finish(c,x,y,sweep)

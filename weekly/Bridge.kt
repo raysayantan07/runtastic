@@ -34,3 +34,4 @@ external fun dayScale(layer:Any,x:Float,y:Float)
 external fun updateUri(context:android.content.Context,file:java.io.File):android.net.Uri
 external fun achievementSection(value:Int):Int
 external fun completion(plan:Program,today:LocalDate,marks:Map<String,*>,records:Map<*,*>,breaks:List<*>):Pair<Int,Int>
+external fun layerWidth(layer:Any):Float
