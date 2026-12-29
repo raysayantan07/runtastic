@@ -74,6 +74,7 @@ internal class Silver(context:Context) {
         c.restore()
     }
     // One continuous silhouette, including the two tapered cuts through the waist.
+    private val marks=CategoryMarks()
     private val star=Path().apply {
         moveTo(-162f,3f)
         lineTo(-233f,-98f)
@@ -305,7 +306,7 @@ internal class Silver(context:Context) {
         c.translate(0f,when { !front -> -237f; race -> -72f; else -> -32f })
         if(front) c.scale(.77f,.77f) else c.scale(.23f,.23f)
         c.translate((15-z)*1.3f,(15-z)*.77f)
-        val icon=if(race) disc else star
+        val icon=if(race) disc else marks.get(medal.family) ?: star
         val alloy=relief[metalIndex]
         shift.setRotate(x*30f-y*20f)
         shift.postTranslate(x*240f,y*210f)

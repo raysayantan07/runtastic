@@ -227,6 +227,24 @@ internal class FoilCard(ctx:Context):View(ctx) {
     private val themes=context.getSharedPreferences("card-theme",0)
     private var arcane=themes.getBoolean("arcane",true)
     private val poster by lazy { Arcane(context) }
+    // Reuse three soft fields. Their centres and intensities move on one
+    // continuous 36-second cycle driven by the existing card frame clock.
+    private val ambient=intArrayOf(0xff9670ec.toInt(),0xff42bec7.toInt(),0xffef858d.toInt()).map { tint ->
+        Paint().apply { shader=RadialGradient(0f,0f,1f,tint,tint and 0xffffff,Shader.TileMode.CLAMP) }
+    }
+    private fun drawAmbient(c:Canvas,now:Long,fade:Float) {
+        val phase=((now-epoch)%36_000_000_000L)/36_000_000_000.0*(2*PI)
+        for(i in ambient.indices) {
+            val angle=phase+i*2*PI/3
+            val field=ambient[i]
+            field.alpha=((37+13*cos(angle))*fade).roundToInt()
+            c.save()
+            c.translate(width*(.5f+.23f*cos(angle).toFloat()),slotY+small*(.23f+.39f*sin(angle).toFloat()))
+            c.scale(width*.67f,small*1.18f)
+            c.drawCircle(0f,0f,1f,field)
+            c.restore()
+        }
+    }
     private val stage=Paint().apply {
         shader=RadialGradient(0f,0f,1f,0xff414063.toInt(),0,Shader.TileMode.CLAMP)
     }
@@ -743,12 +761,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
                 return
             }
             if(!arcane) {
-                c.save()
-                c.translate(width*.5f,slotY)
-                c.scale(width*.82f,small*1.26f)
-                stage.alpha=(156*fade).toInt()
-                c.drawCircle(0f,0f,1f,stage)
-                c.restore()
+                drawAmbient(c,now,fade)
             } else {
                 c.save()
                 c.translate(width*.5f,slotY)

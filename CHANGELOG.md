@@ -1,5 +1,10 @@
 # Runtastic release history
 
+## 0.165
+- New raised Legacy emblems for Single Run, Yearly Distance, Lifetime, Yearly Workouts and Runtastic.
+- The Runtastic mark is also the new ivory-on-black Android launcher icon.
+- A soft moving gradient slowly shifts color behind the Legacy carousel.
+
 ## 0.164
 - Larger workout details on the backs of Legacy cards. Standard serials now read 1/72 through 57/72, with S1 through S15 for secrets.
 - Back immediately flattens the returning Legacy card while the spin continues. The carousel has a subtle background glow.

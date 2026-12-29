@@ -1,6 +1,7 @@
 # Priorities
 
 ## Confirmed
+- Review adaptive launcher masks, five new metal emblems and the 36-second ambient glow on device.
 - Check the immediate Legacy return from both faces, carousel glow and long workout lines on device.
 - Check raised split-star clearance and long category names on tilted Legacy cards.
 - Check Legacy silver diagonal highlights, gold surface relief and bronze lettering contrast at different tilt angles on device.
