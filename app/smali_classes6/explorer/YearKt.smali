@@ -145143,6 +145143,8 @@
 
     invoke-static {v0, v12}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullExpressionValue(Ljava/lang/Object;Ljava/lang/String;)V
 
+    invoke-static {v7}, Lexplorer/Achievements;->history(Ljava/util/List;)Ljava/util/List;
+    move-result-object v7
     invoke-static {v7, v0}, Lexplorer/YearKt;->consistency(Ljava/util/List;Ljava/time/LocalDate;)Lexplorer/Consistency;
 
     move-result-object v0
@@ -180785,6 +180787,8 @@
     .locals 7
     iget-object v0, p0, Lexplorer/YearKt$YearScreen$13$1;->calendarJournal:Landroidx/compose/runtime/State;
     invoke-static {v0}, Lexplorer/YearKt;->YearScreen$lambda$81(Landroidx/compose/runtime/State;)Ljava/util/List;
+    move-result-object v0
+    invoke-static {v0}, Lexplorer/Achievements;->history(Ljava/util/List;)Ljava/util/List;
     move-result-object v0
     invoke-interface {v0}, Ljava/util/List;->iterator()Ljava/util/Iterator;
     move-result-object v0

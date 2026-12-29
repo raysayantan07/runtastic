@@ -1,5 +1,10 @@
 # Runtastic release history
 
+## 0.169
+- Settings now has a Runtastic header, compact orange actions and separate panels for backups, milestones and software updates.
+- Save one ZIP for plans, races and photos, distance edits, unlocked milestones and streaks. Choose categories before restoring. Older single-category imports remain available.
+- Keep ZIPs private. They are unencrypted and cannot be matched to a Samsung account.
+
 ## 0.168
 - Race cards exit left while Milestones enters from the right. The reverse swipe brings Races back from the left.
 - Leaving Milestones for Training now sends cards off individually and shrinks the count in place.

@@ -743,3 +743,38 @@
     invoke-static {p0}, Lexplorer/YearKt;->access$selectionTick(Landroid/view/View;)V
     return-void
 .end method
+
+.method public static backupState(Ljava/lang/Object;Landroid/content/Context;)Ljava/util/Map;
+    .locals 10
+    check-cast p0, Lexplorer/YearKt$YearScreen$13$1;
+    iget-object v8, p0, Lexplorer/YearKt$YearScreen$13$1;->$races:Lexplorer/RaceBook;
+    invoke-virtual {v8}, Lexplorer/RaceBook;->getEntries()Landroidx/compose/runtime/snapshots/SnapshotStateList;
+    move-result-object v2
+    iget-object v3,p0,Lexplorer/YearKt$YearScreen$13$1;->$loaded:Landroidx/compose/runtime/snapshots/SnapshotStateMap;
+    invoke-virtual {v3}, Landroidx/compose/runtime/snapshots/SnapshotStateMap;->toMap()Ljava/util/Map;
+    move-result-object v3
+    iget-object v4,p0,Lexplorer/YearKt$YearScreen$13$1;->$book:Lexplorer/GoalBook;
+    invoke-virtual {v4}, Lexplorer/GoalBook;->getItems()Ljava/util/List;
+    move-result-object v4
+    iget-object v5,p0,Lexplorer/YearKt$YearScreen$13$1;->$stats:Lexplorer/Consistency;
+    invoke-virtual {v5}, Lexplorer/Consistency;->getBest()I
+    move-result v5
+    iget-object v6,p0,Lexplorer/YearKt$YearScreen$13$1;->$plans:Landroidx/compose/runtime/snapshots/SnapshotStateList;
+    invoke-virtual {v6}, Landroidx/compose/runtime/snapshots/SnapshotStateList;->toList()Ljava/util/List;
+    move-result-object v6
+    iget-object v7,p0,Lexplorer/YearKt$YearScreen$13$1;->$recordings:Landroidx/compose/runtime/snapshots/SnapshotStateMap;
+    invoke-virtual {v7}, Landroidx/compose/runtime/snapshots/SnapshotStateMap;->toMap()Ljava/util/Map;
+    move-result-object v7
+    iget-object v8,p0,Lexplorer/YearKt$YearScreen$13$1;->$breaks$delegate:Landroidx/compose/runtime/MutableState;
+    invoke-interface {v8}, Landroidx/compose/runtime/State;->getValue()Ljava/lang/Object;
+    move-result-object v8
+    check-cast v8,Ljava/util/List;
+    iget-object v9, p0, Lexplorer/YearKt$YearScreen$13$1;->calendarJournal:Landroidx/compose/runtime/State;
+    invoke-interface {v9}, Landroidx/compose/runtime/State;->getValue()Ljava/lang/Object;
+    move-result-object v9
+    check-cast v9, Ljava/util/List;
+    move-object v10,p1
+    invoke-static/range {v2 .. v10}, Lexplorer/Achievements;->snapshot(Ljava/util/List;Ljava/util/Map;Ljava/util/List;ILjava/util/List;Ljava/util/Map;Ljava/util/List;Ljava/util/List;Landroid/content/Context;)Ljava/util/Map;
+    move-result-object v0
+    return-object v0
+.end method

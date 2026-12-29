@@ -1,6 +1,8 @@
 # Priorities
 
 ## Confirmed
+- Verify Settings layout, photo restore, race links and progress after Samsung sync on a physical device.
+- Explore account binding only if Samsung provides a reliable authorized identity.
 - Verify the overlapping leftward Races exit and individual Milestones exit to Training on device.
 - Check both Achievements section directions and rapid reversals on device, including year selector, staggered cards and glow boundaries.
 - Verify race glow behind both footer rows, haptics on taps and swipes, and expanded Legacy lighting on device.

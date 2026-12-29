@@ -7,7 +7,9 @@ Read PROJECT_CONTEXT.md and the most recent CHANGELOG.md entries. Check git stat
 - app/apktool.yml defines version and SDK. The manifest, resources and assets live in app. Preserve package dev.running.explorer.beta, SDK permissions, resource IDs and Samsung signing identity.
 - The app is reconstructed. app/smali_classes2 contains workout models. Classes 4 contain MainActivity, Samsung access, dashboard and plan editing. Classes 6 contain YearKt and the TicketBridge adapter. Original binary DEX 1, 3 and 5 are necessary dependencies. reference is read-only JADX guidance and can be stale.
 - weekly/*.kt builds DEX 7 using weekly/compile.sh. Exclude compile-only model classes and TicketBridge stubs. Validate exact JVM method descriptors and register types. Keep app/classes7.dex regenerated when Kotlin changes until the binary is retired. See docs/RECOVERY.md for historical implementation notes.
-- Keep black backgrounds, condensed display typography, gold controls, high-contrast activity colours, tactile gestures, shared spring motion and accessible targets. Preserve the existing return animation. Avoid unrelated redesigns.
+- Keep black backgrounds, condensed display typography, gold controls outside Settings, orange Settings actions, high-contrast activity colours, tactile gestures, shared spring motion and accessible targets. Preserve the existing return animation. Avoid unrelated redesigns.
+
+- Keep schema 2 ZIP selection and older category imports compatible. Validate all 31 restore combinations with synthetic data. Streak evidence feeds consistency only. Never synthesize Samsung records.
 
 ## Safe changes and releases
 

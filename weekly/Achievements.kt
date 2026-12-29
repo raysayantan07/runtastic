@@ -14,6 +14,8 @@ class RunAim(val sample:Boolean) {
     external fun progress(history:List<Any>):Double
 }
 
+class WeekSession(val type:Int,minutes:Int,note:String,km:Double,exercises:List<Any>,custom:Boolean,intervals:List<Any>,groups:List<Any>)
+class LogDay(val date:java.time.LocalDate,val work:WeekSession,val result:String,actual:Double)
 object Achievements {
     @JvmStatic fun raceYear(show:Boolean):Boolean {
         return ShelfFlight.year(show)
@@ -34,6 +36,13 @@ object Achievements {
     @JvmStatic fun update(races:List<*>,days:HeatMap,goals:List<RunAim>,best:Int,plans:List<Program>,
                           records:Map<java.time.YearMonth,Map<java.time.LocalDate,List<SessionRef>>>,breaks:List<BreakDays>):(View)->Unit = { view ->
         val card=view as FoilCard
+        val (list,partial)=evaluate(view.context,races,days,goals,best,plans,records,breaks)
+        card.partial=partial
+        if(list!=null) card.records(list)
+        card.invalidate()
+    }
+    private fun evaluate(context:Context,races:List<*>,days:HeatMap,goals:List<RunAim>,best:Int,plans:List<Program>,
+                          records:Map<java.time.YearMonth,Map<java.time.LocalDate,List<SessionRef>>>,breaks:List<BreakDays>):Pair<List<Medal>?,Boolean> {
         var partial=false
         fun report(e:Throwable) {
             partial=true
@@ -57,7 +66,7 @@ object Achievements {
             val done=goals.count { goal ->
                 readAwardRecord(::report) { !goal.sample && goal.progress(goal.measure(efforts))>=1.0 }==true
             }
-            val marks=readAwardRecord(::report) { view.context.getSharedPreferences("weekly-completion",0).all }
+            val marks=readAwardRecord(::report) { context.getSharedPreferences("weekly-completion",0).all }
             val completed=plans.mapNotNull { plan ->
                 readAwardRecord(::report) {
                     if(marks==null || plan.start.plusDays(plan.length.toLong())>today) null
@@ -76,11 +85,47 @@ object Achievements {
                     ?:race.start?.atZone(java.time.ZoneId.systemDefault())?.toLocalDate() ?:return@mapNotNull null
                 RaceDay(date,raceClass(race.category,DistanceEdit.raceKm(race.start,race.km))?:"OTHER")
             }
-            medals(runs,done,races.size,best,completed,TrainingHistory(sessions,runDays,events,breaks))
+            ProgressArchive.combine(medals(runs,done,races.size,best,completed,TrainingHistory(sessions,runDays,events,breaks)),
+                context.getSharedPreferences("earned-cards",0).all)
         }
-        card.partial=partial
-        if(list!=null) card.records(list)
-        card.invalidate()
+        return list to partial
+    }
+    private var host=java.lang.ref.WeakReference<Any>(null)
+    @JvmStatic fun rememberScreen(screen:Any) {
+        if(host.get()!==screen) host=java.lang.ref.WeakReference(screen)
+    }
+    fun progress(context:Context)=backupState(requireNotNull(host.get()),context)
+
+    @JvmStatic fun snapshot(races:List<*>,days:HeatMap,goals:List<RunAim>,best:Int,plans:List<Program>,
+                          records:Map<java.time.YearMonth,Map<java.time.LocalDate,List<SessionRef>>>,breaks:List<BreakDays>,journal:List<LogDay>,context:Context):Stores {
+        val (cards,partial)=evaluate(context,races,days,goals,best,plans,records,breaks)
+        check(!partial)
+        val today=java.time.LocalDate.now()
+        val history=history(journal).filter { !it.date.isAfter(today) }.associate {
+            it.date.toString() to (if(it.work.type==0) "0:" else "1:")+it.result
+        }
+        return mapOf("earned-cards" to ProgressArchive.encode(requireNotNull(cards)),"streak-days" to history)
+    }
+
+    // Use restored evidence only for streak calculations, never create Samsung workouts.
+    internal var streaks:android.content.SharedPreferences?=null
+    @JvmStatic fun history(live:List<LogDay>):List<LogDay> {
+        val stored=streaks?.all ?: return live
+        if(stored.isEmpty()) return live
+        val days=live.associateBy { it.date }.toMutableMap()
+        for((key,value) in stored) {
+            val date=java.time.LocalDate.parse(key)
+            val result=(value as String).substring(2)
+            val current=days[date]
+            if(current?.result in listOf("Done","Bonus")) continue
+            if(current!=null && result !in listOf("Done","Bonus","Protected") && current.work.type!=0) continue
+            if(result=="Pending" && date<java.time.LocalDate.now()) {
+                if(current!=null) continue
+            }
+            val work=WeekSession(if(value[0]=='1') 1 else 0,0,"",0.0,emptyList(),false,emptyList(),emptyList())
+            days[date]=LogDay(date,work,if(result=="Pending" && date<java.time.LocalDate.now()) "Missed" else result,0.0)
+        }
+        return days.values.sortedBy { it.date }
     }
     @JvmStatic fun card():(Context)->View = { FoilCard(it) }
     @JvmStatic fun sections():(Context)->View = { Sections(it) }

@@ -41,6 +41,7 @@ object DistanceEdit {
         return start?.let { index[it] }?.div(1000.0) ?: km
     }
     @JvmStatic fun init(context:Context) {
+        Achievements.streaks=context.applicationContext.getSharedPreferences("streak-days",0)
         prefs=context.applicationContext.getSharedPreferences("run-distances",Context.MODE_PRIVATE)
         index=Corrections.index(requireNotNull(prefs).all)
     }

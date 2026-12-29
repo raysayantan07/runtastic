@@ -15,10 +15,11 @@ import org.json.*
 
 class Settings : Activity() {
     companion object {
+        private const val FULL = 500
         private const val PLAN = 501
         private const val RACES = 502
         private const val DISTANCES = 503
-        private const val GOLD = 0xffffd526.toInt()
+        private const val ORANGE = 0xffff751f.toInt()
         @JvmStatic fun gear(): (android.content.Context)->View = { ctx ->
             object:View(ctx) {
                 init { contentDescription="Settings" }
@@ -79,6 +80,16 @@ class Settings : Activity() {
         addView(v,LinearLayout.LayoutParams(if(wide) -1 else -2,-2).apply { topMargin = dp(gap) })
     }
     private fun column() = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+    private fun panel()=column().apply {
+        background=shape(0xff19191d.toInt(),24).apply { setStroke(dp(1),0xff2c2c31.toInt()) }
+        setPadding(dp(18),dp(18),dp(18),dp(18))
+    }
+    private fun chip(text:String,primary:Boolean=false)=label(text,16,if(primary) Color.BLACK else ORANGE,true).apply {
+        minHeight=dp(48)
+        setPadding(dp(18),dp(6),dp(18),dp(6))
+        gravity=Gravity.CENTER
+        background=shape(if(primary) ORANGE else 0xff39251c.toInt(),32)
+    }
     override fun onCreate(state:Bundle?) {
         super.onCreate(state)
         window.statusBarColor = Color.BLACK
@@ -94,17 +105,28 @@ class Settings : Activity() {
             }
             addView(page)
         }
-        page.add(label("‹   BACK",16,GOLD,true).apply {
-            gravity = Gravity.CENTER_VERTICAL
-            minHeight = dp(48)
-            minWidth = dp(88)
-            setOnClickListener { if(!writing) finish() }
-        },wide=false)
+        val brand=LinearLayout(this).apply {
+            gravity=Gravity.CENTER_VERTICAL
+            addView(ImageView(this@Settings).apply {
+                setImageDrawable(applicationInfo.loadIcon(packageManager))
+            },dp(42),dp(42))
+            addView(label("RUNTASTIC",21,ORANGE,true).apply {
+                setPadding(dp(10),0,0,0)
+                letterSpacing=.07f
+            },LinearLayout.LayoutParams(0,-2,1f))
+            addView(label("×",26).apply {
+                contentDescription="Close settings"
+                background=shape(0xff222226.toInt(),24)
+                gravity=Gravity.CENTER
+                setOnClickListener { if(!writing) finish() }
+            },dp(48),dp(48))
+        }
+        page.add(brand,6)
         val title=LinearLayout(this).apply {
             gravity=Gravity.CENTER_VERTICAL
             addView(label("SETTINGS",46,Color.WHITE,true),LinearLayout.LayoutParams(0,-2,1f))
         }
-        val badge=label("●  UPDATE",14,GOLD,true).apply {
+        val badge=label("●  UPDATE",14,ORANGE,true).apply {
             visibility=View.GONE
             gravity=Gravity.CENTER
             minHeight=dp(48)
@@ -113,17 +135,45 @@ class Settings : Activity() {
         }
         title.addView(badge)
         page.add(title,12)
-        page.add(label("MILESTONE CARD THEME",16,GOLD,true),24)
+        val data=panel()
+        data.add(label("BACKUPS",25,Color.WHITE,true))
+        data.add(label("One ZIP for workout plans, races and photos, distance edits, milestones and streaks.",15,0xffccccce.toInt()),8)
+        val actions=LinearLayout(this)
+        for((index,text) in listOf("SAVE ZIP","RESTORE").withIndex()) {
+            val button=chip(text,index==0)
+            button.setOnClickListener { choose(if(index==0) FULL else FULL+100) }
+            buttons.add(button)
+            actions.addView(button,LinearLayout.LayoutParams(-2,-2).apply { leftMargin=dp(index*10) })
+        }
+        data.add(actions,16)
+        val legacy=label("Import an older backup  ›",14,ORANGE).apply {
+            minHeight=dp(48)
+            gravity=Gravity.CENTER_VERTICAL
+            setOnClickListener {
+                android.app.AlertDialog.Builder(this@Settings,android.R.style.Theme_Material_Dialog_Alert)
+                    .setTitle("Older backup type")
+                    .setItems(arrayOf("Workout plans","Races","Distance edits")) { _,i -> choose(PLAN+100+i) }.show()
+            }
+        }
+        buttons.add(legacy)
+        data.add(legacy,2,false)
+        status=label("ZIPs are unencrypted. Keep them private and restore only your own files. Samsung account identity cannot be verified.",13,0xffb6b6ba.toInt()).apply {
+            accessibilityLiveRegion=View.ACCESSIBILITY_LIVE_REGION_POLITE
+        }
+        data.add(status)
+        page.add(data,16)
+        val appearance=panel()
+        appearance.add(label("MILESTONE CARDS",23,Color.WHITE,true))
         val themes=getSharedPreferences("card-theme",MODE_PRIVATE)
         val row=LinearLayout(this).apply {
-            background=shape(0xff1c1c22.toInt(),30)
+            background=shape(0xff0b0b0d.toInt(),30)
             setPadding(dp(4),dp(4),dp(4),dp(4))
         }
         val choices=listOf(label("ARCANE",19,Color.WHITE,true),label("LEGACY",19,Color.WHITE,true))
         fun select(arcane:Boolean) {
             choices.forEachIndexed { i,v ->
                 v.isSelected=(i==0)==arcane
-                v.background=shape(if(v.isSelected) GOLD else Color.TRANSPARENT,28)
+                v.background=shape(if(v.isSelected) ORANGE else Color.TRANSPARENT,28)
                 v.setTextColor(if(v.isSelected) Color.BLACK else Color.WHITE)
             }
         }
@@ -134,45 +184,11 @@ class Settings : Activity() {
                 select(i==0)
                 it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
             }
-            row.addView(v,LinearLayout.LayoutParams(0,dp(48),1f))
+            row.addView(v,LinearLayout.LayoutParams(dp(100),dp(48)))
         }
         select(themes.getBoolean("arcane",true))
-        page.add(row,10)
-        page.add(label("DATA BACKUPS",16,GOLD,true),24)
-        fun card(code:Int,title:String,body:String) {
-            val panel = column().apply {
-                background = shape(0xff1b1b1d.toInt(),22)
-                setPadding(dp(19),dp(18),dp(19),dp(18))
-            }
-            panel.add(label(title,25,Color.WHITE,true))
-            panel.add(label(body,15,0xffccccce.toInt()),8)
-            val save = label("BACK UP",17,Color.BLACK,true).apply {
-                gravity = Gravity.CENTER
-                minHeight = dp(48)
-                background = shape(GOLD,40)
-                contentDescription = "Back up "+title.lowercase()
-                setOnClickListener { choose(code) }
-            }
-            buttons.add(save)
-            panel.add(save,16)
-            val applyBackup=label("APPLY BACKUP",17,GOLD,true).apply {
-                gravity=Gravity.CENTER
-                minHeight=dp(48)
-                background=shape(Color.TRANSPARENT,40).apply { setStroke(dp(1),GOLD) }
-                contentDescription="Apply backup for "+title.lowercase()
-                setOnClickListener { choose(code+100) }
-            }
-            buttons.add(applyBackup)
-            panel.add(applyBackup,10)
-            page.add(panel,14)
-        }
-        card(PLAN,"WORKOUT PLANS","Saved plans, schedule changes, breaks and completion marks.")
-        card(RACES,"MY RACES","Race details, finish times, bibs and saved race photos.")
-        card(DISTANCES,"DISTANCE EDITS","Corrected distances and workout start times. Restore after clearing app data or changing phones.")
-        status = label("Choose where to save each ZIP. Backups are unencrypted, so keep them somewhere private.",14,0xffb6b6ba.toInt()).apply {
-            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
-        }
-        page.add(status,18)
+        appearance.add(row,14,false)
+        page.add(appearance,16)
         software(page,badge,scroll)
         setContentView(scroll)
         if(state==null) {
@@ -191,33 +207,25 @@ class Settings : Activity() {
     private fun software(page:LinearLayout,badge:TextView,scroll:ScrollView) {
         val prefs=Updates.prefs(this)
         val installed=Updates.installed(this)
-        val panel=column().apply {
-            background=shape(0xff1b1b1d.toInt(),22)
-            setPadding(dp(19),dp(18),dp(19),dp(18))
-        }
-        fun action(title:String,primary:Boolean=false)=label(title,17,if(primary) Color.BLACK else GOLD,true).apply {
-            minHeight=dp(48)
-            gravity=Gravity.CENTER
-            background=if(primary) shape(GOLD,40) else shape(Color.TRANSPARENT,40).apply { setStroke(dp(1),GOLD) }
-        }
+        val panel=panel()
         val heading=label("SOFTWARE UPDATE",25,Color.WHITE,true)
         val summary=label("",15,0xffccccce.toInt())
-        val availability=label("",17,GOLD,true)
-        val check=action("CHECK FOR UPDATES")
+        val availability=label("",17,ORANGE,true)
+        val check=chip("CHECK FOR UPDATES")
         val toggle=Switch(this).apply {
             text="Automatic checks"
             textSize=16f
             minHeight=dp(48)
             setTextColor(Color.WHITE)
             isChecked=prefs.getBoolean("auto",true)
-            thumbTintList=android.content.res.ColorStateList(arrayOf(intArrayOf(android.R.attr.state_checked),intArrayOf()),intArrayOf(GOLD,Color.GRAY))
+            thumbTintList=android.content.res.ColorStateList(arrayOf(intArrayOf(android.R.attr.state_checked),intArrayOf()),intArrayOf(ORANGE,Color.GRAY))
             setOnCheckedChangeListener { _,enabled -> prefs.edit().putBoolean("auto",enabled).apply() }
         }
         val notes=label("",15,0xffdfdfe1.toInt()).apply { visibility=View.GONE }
-        val expand=action("VIEW RELEASE NOTES")
-        val install=action("DOWNLOAD AND INSTALL",true)
+        val expand=chip("VIEW RELEASE NOTES")
+        val install=chip("DOWNLOAD AND INSTALL",true)
         val bar=ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal).apply {
-            progressTintList=android.content.res.ColorStateList.valueOf(GOLD)
+            progressTintList=android.content.res.ColorStateList.valueOf(ORANGE)
             visibility=View.GONE
         }
         message=label("",14,Color.WHITE).apply { accessibilityLiveRegion=View.ACCESSIBILITY_LIVE_REGION_POLITE }
@@ -225,13 +233,13 @@ class Settings : Activity() {
         panel.add(availability,10)
         panel.add(summary,8)
         panel.add(toggle,8)
-        panel.add(check,8)
-        panel.add(expand,10)
+        panel.add(check,8,false)
+        panel.add(expand,10,false)
         panel.add(notes,12)
-        panel.add(install,10)
+        panel.add(install,10,false)
         panel.add(bar,12)
         panel.add(message,6)
-        page.add(panel,22)
+        page.add(panel,16)
         badge.setOnClickListener { scroll.smoothScrollTo(0,panel.top) }
         expand.setOnClickListener {
             val open=notes.visibility!=View.VISIBLE
@@ -255,7 +263,7 @@ class Settings : Activity() {
                 badge.visibility=View.VISIBLE
                 badge.animate().alpha(1f).setDuration(180).start()
             } else if(!newer) badge.visibility=View.GONE
-            heading.setTextColor(if(newer) GOLD else Color.WHITE)
+            heading.setTextColor(if(newer) ORANGE else Color.WHITE)
             availability.text=when {
                 busy -> "CHECKING…"
                 newer -> "UPDATE AVAILABLE"
@@ -360,7 +368,7 @@ class Settings : Activity() {
     }
     private fun choose(code:Int) {
         if(writing) return
-        val name = when(code) { PLAN -> "workout-plans"; DISTANCES -> "distance-edits"; else -> "my-races" }
+        val name = "backup"
         val pick = Intent(if(code>DISTANCES) Intent.ACTION_OPEN_DOCUMENT else Intent.ACTION_CREATE_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
             type = "application/zip"
@@ -395,9 +403,35 @@ class Settings : Activity() {
             }
             return
         }
-        if(code !in listOf(PLAN,RACES,DISTANCES,PLAN+100,RACES+100,DISTANCES+100)) return
+        if(code !in listOf(FULL,FULL+100,PLAN+100,RACES+100,DISTANCES+100)) return
         val dest = data?.data
         if(result!=RESULT_OK || dest==null) { status.text="Backup canceled."; return }
+        if(code==FULL+100) {
+            val parts=Part.values()
+            val choices=BooleanArray(parts.size) { true }
+            val dialog=android.app.AlertDialog.Builder(this,android.R.style.Theme_Material_Dialog_Alert)
+                .setTitle("Choose what to restore")
+                .setMultiChoiceItems(parts.map { it.label }.toTypedArray(),choices) { d,i,checked ->
+                    choices[i]=checked
+                    (d as android.app.AlertDialog).getButton(-1).isEnabled=choices.any { it }
+                }
+                .setNegativeButton("Cancel",null)
+                .setPositiveButton("Continue") { _,_ ->
+                    val selected=parts.filterIndexed { i,_ -> choices[i] }.toSet()
+                    if(selected.isEmpty()) return@setPositiveButton
+                    val confirm=android.app.AlertDialog.Builder(this,android.R.style.Theme_Material_Dialog_Alert)
+                        .setTitle("Restore selected data?")
+                        .setMessage(selected.joinToString("\n") { "•  "+it.label }+
+                            "\n\nSelected data will be replaced. Live history can still earn cards and streaks. Samsung account identity cannot be verified. Only use your own trusted ZIP.")
+                        .setNegativeButton("Cancel",null)
+                        .setPositiveButton("Restore") { _,_ -> runJob(dest,code,selected) }.show()
+                    confirm.getButton(-1).setTextColor(ORANGE)
+                    confirm.getButton(-2).setTextColor(Color.WHITE)
+                }.show()
+            dialog.getButton(-1).setTextColor(ORANGE)
+            dialog.getButton(-2).setTextColor(Color.WHITE)
+            return
+        }
         if(code>DISTANCES) {
             if(code==DISTANCES+100) {
                 android.app.AlertDialog.Builder(this)
@@ -416,7 +450,8 @@ class Settings : Activity() {
         } else runJob(dest,code)
     }
     override fun onBackPressed() { if(!writing) super.onBackPressed() }
-    private fun runJob(dest:Uri,code:Int) {
+    private class HistoryUnavailable:Exception()
+    private fun runJob(dest:Uri,code:Int,selected:Set<Part> = emptySet()) {
         val restoring=code>DISTANCES
         writing=true
         buttons.forEach { it.isEnabled=false; it.alpha=.5f }
@@ -424,33 +459,39 @@ class Settings : Activity() {
         Thread {
             var refresh=false
             val message = try {
-                if(code==DISTANCES || code==DISTANCES+100) {
-                    val store=getSharedPreferences("run-distances",MODE_PRIVATE)
-                    if(restoring) {
-                        val added=requireNotNull(contentResolver.openInputStream(dest)).use {
-                            DistanceArchive.merge(it,store.all)
-                        }
-                        if(added.isNotEmpty()) {
-                            saveStores(mapOf("run-distances" to (store.all+added)))
-                            refresh=true
-                        }
-                        "Restored ${added.size} distance edits. Existing edits kept."
-                    } else {
-                        requireNotNull(contentResolver.openOutputStream(dest,"wt")).use {
-                            DistanceArchive.write(it,store.all)
-                        }
-                        "Distance edits backup saved."
+                if(code==FULL) {
+                    val progress=runCatching { Achievements.progress(this) }.getOrNull()
+                        ?: throw HistoryUnavailable()
+                    ProgressArchive.validate(progress)
+                    Backup.full(filesDir,{ progress[it] ?: getSharedPreferences(it,MODE_PRIVATE).all }) {
+                        requireNotNull(contentResolver.openOutputStream(dest,"wt"))
                     }
-                } else if(restoring) {
+                    "Saved all five categories in one ZIP. Keep the unencrypted file safe."
+                } else if(code==FULL+100) {
+                    requireNotNull(contentResolver.openInputStream(dest)).use {
+                        Restore.full(it,selected,filesDir,::saveStores)
+                    }
+                    refresh=true
+                    "Restored ${selected.size} of 5 categories."
+                } else if(code==DISTANCES+100) {
+                    val store=getSharedPreferences("run-distances",MODE_PRIVATE)
+                    val added=requireNotNull(contentResolver.openInputStream(dest)).use {
+                        DistanceArchive.merge(it,store.all)
+                    }
+                    if(added.isNotEmpty()) {
+                        saveStores(mapOf("run-distances" to (store.all+added)))
+                        refresh=true
+                    }
+                    "Restored ${added.size} distance edits. Existing edits kept."
+                } else {
                     requireNotNull(contentResolver.openInputStream(dest)).use {
                         Restore.apply(it,code==PLAN+100,filesDir,::saveStores)
                     }
                     refresh=true
                     "Backup applied."
-                } else {
-                export(dest,code)
-                if(code==PLAN) "Workout plan backup saved." else "My Races backup saved."
                 }
+            } catch (_:HistoryUnavailable) {
+                "Backup failed. Reopen Training, let history load and try again. Discard the empty file."
             } catch (_:Exception) {
                 if(restoring) "Couldn’t apply backup. Check the ZIP category, file contents and free space." else
                 "Backup failed. Discard any incomplete ZIP and try another location."
@@ -487,11 +528,6 @@ class Settings : Activity() {
         catch(e:Exception) {
             before.forEach { (name,values) -> runCatching { write(name,values) } }
             throw e
-        }
-    }
-    private fun export(dest:Uri,code:Int) {
-        Backup.write(code==PLAN,filesDir,{ getSharedPreferences(it,MODE_PRIVATE).all }) {
-            contentResolver.openOutputStream(dest,"wt") ?: throw IOException()
         }
     }
 }

@@ -1960,6 +1960,7 @@
 
     move-object/from16 v0, p0
 
+    invoke-static {v0}, Lexplorer/Achievements;->rememberScreen(Ljava/lang/Object;)V
     move-object/from16 v1, p1
 
     move-object/from16 v14, p2

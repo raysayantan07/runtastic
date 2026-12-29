@@ -10,7 +10,7 @@ object Restore {
     private val allowed = setOf("explorer.Finish","java.time.Ser","java.time.Instant","[D",
         "java.util.ArrayList","java.util.Arrays\$ArrayList","java.util.Collections\$SingletonList",
         "java.util.Collections\$EmptyList","kotlin.collections.EmptyList","[Ljava.lang.String;","[Ljava.lang.Object;")
-    private fun validate(file:File) {
+    internal fun validate(file:File) {
         val race = object:ObjectInputStream(file.inputStream().buffered()){
             override fun resolveClass(desc:ObjectStreamClass):Class<*> {
                 require(desc.name in allowed)
@@ -28,8 +28,7 @@ object Restore {
             if(name.isNotBlank()) require(File(name).name==name && name!="." && name!=".." && File(file.parentFile,name).isFile)
         }
     }
-    private fun prefs(obj:JSONObject):Stores {
-        val stores = listOf("week-plan","calendar-overrides","weekly-completion")
+    private fun prefs(obj:JSONObject,stores:List<String> = Part.PLANS.stores.toList()):Stores {
         require(obj.length()==stores.size)
         return stores.associateWith { store ->
             val entries = obj.getJSONObject(store)
@@ -48,12 +47,19 @@ object Restore {
             }
         }
     }
-    @Synchronized fun apply(input:InputStream, plans:Boolean, root:File, save:(Stores)->Unit) {
+    fun apply(input:InputStream, plans:Boolean, root:File, save:(Stores)->Unit)=
+        restore(input,plans,emptySet(),root,save)
+
+    fun full(input:InputStream,selected:Set<Part>,root:File,save:(Stores)->Unit) {
+        require(selected.isNotEmpty())
+        restore(input,null,selected,root,save)
+    }
+    @Synchronized private fun restore(input:InputStream, plans:Boolean?,selected:Set<Part>,root:File,save:(Stores)->Unit) {
         val stage = File(root,"import-"+java.util.UUID.randomUUID())
         check(stage.mkdir())
         try {
             val archive = File(stage,"backup.zip")
-            val limit = if(plans) 16777216L else 2147483648L
+            val limit = if(plans==true) 16777216L else 2147483648L
             fun copy(src:InputStream,out:OutputStream,max:Long):Long {
                 var size=0L
                 val crc=CRC32()
@@ -71,7 +77,8 @@ object Restore {
             archive.outputStream().use { copy(input,it,limit) }
             ZipFile(archive).use { z ->
                 val entries=z.entries().asSequence().toList()
-                require(entries.size<=10001 && entries.sumOf { it.size }<=limit)
+                require(entries.size<=10001 && entries.all { it.size in 0..limit } && entries.sumOf { it.size }<=limit)
+                require(entries.map { it.name }.distinct().size==entries.size)
                 fun extract(name:String,out:OutputStream,max:Long) {
                     val entry=requireNotNull(z.getEntry(name))
                     z.getInputStream(entry).use { require(copy(it,out,max)==entry.crc) }
@@ -82,14 +89,24 @@ object Restore {
                     return JSONObject(bytes.toString("UTF-8"))
                 }
                 val m=json("manifest.json")
-                require(m.getString("format")=="Runtastic" && m.getInt("schema")==1)
-                require(m.getString("category")==if(plans) "workout-plans" else "my-races")
+                val full=plans==null
+                require(m.getString("format")=="Runtastic" && m.getInt("schema")==if(full) 2 else 1)
+                require(m.getString("category")==if(full) "complete" else if(plans==true) "workout-plans" else "my-races")
                 val files=m.getJSONArray("files")
-                if(plans) {
+                val next=if(full) {
+                    val all=prefs(json("data.json"),Part.values().flatMap { it.stores.toList() })
+                    val keys=selected.flatMap { it.stores.toList() }.toSet()
+                    all.filterKeys { it in keys }.also { ProgressArchive.validate(it) }
+                } else emptyMap()
+                if(plans==true) {
                     require(files.length()==0 && entries.size==2)
                     save(prefs(json("workout-plans.json")))
                 } else {
-                    require(files.length()+1==entries.size)
+                    require(files.length()+(if(full) 2 else 1)==entries.size)
+                    if(full && Part.RACES !in selected) {
+                        save(next)
+                        return
+                    }
                     val album=File(stage,"race-album")
                     check(album.mkdir())
                     for(i in 0 until files.length()) {
@@ -106,6 +123,13 @@ object Restore {
                     if(!album.renameTo(live)) {
                         if(old.exists()) check(old.renameTo(live))
                         throw IOException()
+                    }
+                    try {
+                        if(next.isNotEmpty()) save(next)
+                    } catch(e:Exception) {
+                        check(live.renameTo(album))
+                        if(old.exists()) check(old.renameTo(live))
+                        throw e
                     }
                     old.deleteRecursively()
                 }

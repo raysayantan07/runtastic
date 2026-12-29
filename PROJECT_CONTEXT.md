@@ -1,9 +1,9 @@
 # Runtastic · Android running companion
 
-Version 0.168 (code 168), updater introduced in 0.142, migration baseline 0.141, formerly Running Explorer. The goal is an expressive, quick way to plan training, review workouts and remember races without manually copying Samsung Health data.
+Version 0.169 (code 169), updater introduced in 0.142, migration baseline 0.141, formerly Running Explorer. The goal is an expressive, quick way to plan training, review workouts and remember races without manually copying Samsung Health data.
 
 My Achievements shares the footer departure with Races. ShelfFlight overlaps the two sections and reuses the individual milestone springs for footer navigation.
-Distance edits live in run-distances separately from Samsung cache. Match by exact start instant across record ID changes, preserve raw imports for reset and use DistanceEdit for all summary consumers. Settings exports a separate private ZIP of timestamps and metres. Restore merges missing entries.
+Distance edits live in run-distances separately from Samsung cache. Match by exact start instant across record ID changes, preserve raw imports for reset and use DistanceEdit for all summary consumers. The unified ZIP exports corrections by timestamp and metres. Old distance-only imports still merge missing entries.
 
 The black interface uses condensed Anton headings, bright contrasting poster colours, paper labels and momentum-based transitions. The bottom carousel connects Goals, Training and My Achievements. Gear icons at both ends open Settings. Goals tracks targets and forecasts. A future My Hub is exploratory.
 
@@ -13,4 +13,4 @@ Milestones caches preview artwork off the UI thread and preloads in the swipe di
 
 Progress is visible through completions, streaks, goals and race finishes. The recovered project includes a runner and island renderer. A separate XP economy, level rules, journey stages and achievement persistence have not been verified. Preserve any existing data and do not invent these mechanics.
 
-The recovered native app combines Jetpack Compose, Android Views, Kotlin extensions, smali and precompiled libraries. Samsung Health reads are lifecycle and demand driven with cached history. Changing carousel tabs alone does not force a refresh. Historical access depends on permissions. Backups are category-specific and unencrypted. Priorities are reproducible releases, safe Android updates, physical-device validation and smooth first-tap motion.
+The recovered native app combines Jetpack Compose, Android Views, Kotlin extensions, smali and precompiled libraries. Samsung Health reads are lifecycle and demand driven with cached history. Changing carousel tabs alone does not force a refresh. Historical access depends on permissions. Settings uses orange actions and one unencrypted ZIP for plans, races, edits, earned milestones and daily streak history. Selective restore replaces chosen stores. Live data can still earn progress. Samsung account identity is unavailable. Priorities are reproducible releases, safe Android updates, physical-device validation and smooth first-tap motion.

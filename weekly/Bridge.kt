@@ -36,3 +36,5 @@ external fun achievementSection(value:Int):Int
 external fun completion(plan:Program,today:LocalDate,marks:Map<String,*>,records:Map<*,*>,breaks:List<*>):Pair<Int,Int>
 external fun layerWidth(layer:Any):Float
 external fun sectionTick(view:android.view.View)
+
+external fun backupState(screen:Any,context:android.content.Context):Stores
