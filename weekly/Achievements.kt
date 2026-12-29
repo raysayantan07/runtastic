@@ -15,7 +15,11 @@ class RunAim(val sample:Boolean) {
 }
 
 object Achievements {
-    @JvmStatic fun raceSlide()=ShelfFlight.offset()
+    @JvmStatic fun raceYear(show:Boolean):Boolean {
+        ShelfFlight.ready(0)
+        return ShelfFlight.year(show)
+    }
+    @JvmStatic fun raceDeparture(footer:()->Float):()->Float = { max(footer(),ShelfFlight.offset()) }
     private val state=angle()
     private var owner=java.lang.ref.WeakReference<FoilCard>(null)
     private val onBack:()->Unit={ owner.get()?.closeCard(); Unit }
@@ -233,20 +237,26 @@ internal class FoilCard(ctx:Context):View(ctx) {
         Paint().apply { shader=RadialGradient(0f,0f,1f,tint,tint and 0xffffff,Shader.TileMode.CLAMP) }
     }
     private fun drawAmbient(c:Canvas,now:Long,fade:Float) {
+        val spread=ShelfFlight.flight.glow.value.coerceIn(0f,1f)
+        if(spread<=0f) return
+        c.save()
+        c.scale(spread,spread,width*.5f,slotY)
         val phase=((now-epoch)%36_000_000_000L)/36_000_000_000.0*(2*PI)
         for(i in ambient.indices) {
             val angle=phase+i*2*PI/3
             val field=ambient[i]
-            field.alpha=((37+13*cos(angle))*fade).roundToInt()
+            field.alpha=((37+13*cos(angle))*fade*1.2*spread).roundToInt()
             c.save()
-            c.translate(width*(.5f+.23f*cos(angle).toFloat()),slotY+small*(.23f+.39f*sin(angle).toFloat()))
-            c.scale(width*.67f,small*1.18f)
+            val y=slotY+small*(.23f+.39f*sin(angle).toFloat())
+            c.translate(width*(.5f+.23f*cos(angle).toFloat()),y)
+            c.scale(width*.67f,minOf(small*1.18f,height-y,y))
             c.drawCircle(0f,0f,1f,field)
             c.restore()
         }
+        c.restore()
     }
     private val stage=Paint().apply {
-        shader=RadialGradient(0f,0f,1f,0xff414063.toInt(),0,Shader.TileMode.CLAMP)
+        shader=RadialGradient(0f,0f,1f,0xff4e4d77.toInt(),0,Shader.TileMode.CLAMP)
     }
     override fun onWindowFocusChanged(hasWindowFocus:Boolean) {
         super.onWindowFocusChanged(hasWindowFocus)
@@ -692,6 +702,8 @@ internal class FoilCard(ctx:Context):View(ctx) {
         c.restore()
     }
     override fun onDraw(c:Canvas) {
+        ShelfFlight.ready(1)
+        val entry=ShelfFlight.flight
         val now=System.nanoTime()
         val frame=drawingTime
         val dt=if(last==0L) 1f/120 else ((frame-last)*.001f).coerceIn(0f,.04f)
@@ -751,11 +763,15 @@ internal class FoilCard(ctx:Context):View(ctx) {
                 caption.alpha=(255*fade).toInt()
                 c.drawText(str,width*.5f,y,caption)
             }
+            val pop=entry.pill.value.coerceAtLeast(0f)
+            c.save()
+            c.scale(pop,pop,width*.5f,headerY)
             caption.color=0xff232328.toInt()
             caption.alpha=(fade*255).toInt()
             c.drawRoundRect(width*.5f-50*dp,headerY-20*dp,width*.5f+50*dp,headerY+20*dp,24*dp,24*dp,caption)
             label("${all.count { it.count>0 }} / ${all.size}",headerY+6*dp,17f,0xffffac10.toInt())
             if(partial) label("PARTIAL HISTORY",headerY+38*dp,12f,Color.GRAY)
+            c.restore()
             if(all.isEmpty()) {
                 label("HISTORY UNAVAILABLE",slotY,20f,Color.WHITE)
                 return
@@ -773,8 +789,9 @@ internal class FoilCard(ctx:Context):View(ctx) {
             if(arcane) {
                 c.save()
                 c.translate(width*.5f,slotY)
-                c.scale(width*.87f,small*1.43f)
-                stage.alpha=(255*fade).toInt()
+                val growth=entry.glow.value.coerceIn(0f,1f)
+                c.scale(width*.87f*growth,minOf(small*1.43f,slotY,height-slotY)*growth)
+                stage.alpha=(255*fade*growth).toInt()
                 c.drawCircle(0f,0f,1f,stage)
                 c.restore()
             }
@@ -791,15 +808,22 @@ internal class FoilCard(ctx:Context):View(ctx) {
                     continue
                 }
                 val d=i-deck.value
+                val path=entry.cards[j].value
+                if(path<=0f) continue
                 val depth=abs(d)
                 val alpha=fade*(if(arcane) ArcaneDeck.opacity(d) else (3.45f-depth).coerceIn(0f,1f))
                 if(alpha<=0f) continue
                 c.save()
+                val travel=1f-path
+                val arc=if(path==1f) 0f else sin(PI*path).toFloat()
+                val lane=sign(d)
+                c.translate(width*1.38f*travel,small*(.12f*travel+(.13f*lane-.13f-.02f*j)*arc))
                 c.translate(width*.5f+offset(d)+sign(i.toFloat()-selected)*small*.55f*t,stackY(d)+small*.11f*t)
+                c.rotate((-11f+lane*6f)*arc)
                 art.medal=cards[i]
                 val scale=small/500*shrink(d)
                 c.scale(scale,scale*(if(arcane && art.medal.count!=0) 1.11f else 1f))
-                val yaw=stackYaw(i,d)
+                val yaw=stackYaw(i,d)+.36f*arc
                 cy=cos(yaw); sy=sin(yaw); cx=1f; sx=0f
                 if(j<6 && alpha>.1f) shadow(c)
                 if(abs(sy)>.15f) {

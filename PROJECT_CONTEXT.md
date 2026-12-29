@@ -1,7 +1,8 @@
 # Runtastic · Android running companion
 
-Version 0.166 (code 166), updater introduced in 0.142, migration baseline 0.141, formerly Running Explorer. The goal is an expressive, quick way to plan training, review workouts and remember races without manually copying Samsung Health data.
+Version 0.167 (code 167), updater introduced in 0.142, migration baseline 0.141, formerly Running Explorer. The goal is an expressive, quick way to plan training, review workouts and remember races without manually copying Samsung Health data.
 
+My Achievements shares the footer departure with Races. ShelfFlight waits for the incoming view, then drives individual milestone springs and a delayed central glow.
 Distance edits live in run-distances separately from Samsung cache. Match by exact start instant across record ID changes, preserve raw imports for reset and use DistanceEdit for all summary consumers. Settings exports a separate private ZIP of timestamps and metres. Restore merges missing entries.
 
 The black interface uses condensed Anton headings, bright contrasting poster colours, paper labels and momentum-based transitions. The bottom carousel connects Goals, Training and My Achievements. Gear icons at both ends open Settings. Goals tracks targets and forecasts. A future My Hub is exploratory.

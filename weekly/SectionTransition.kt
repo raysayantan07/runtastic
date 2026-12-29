@@ -44,74 +44,51 @@ object SectionTransition : Choreographer.FrameCallback {
     }
 }
 
-// One continuous spring carries momentum across the off-screen handoff.
 internal object ShelfFlight:Choreographer.FrameCallback {
-    private val flight=ShelfMotion(achievementSection(-1))
+    val flight=ShelfMotion(achievementSection(-1))
     private val race=angle()
+    private val leaving=angle()
     private var last=0L
     private var running=false
-    private var gallery=java.lang.ref.WeakReference<View>(null)
-    fun bind(view:View) {
-        gallery=java.lang.ref.WeakReference(view)
-        place(view)
-    }
-    private fun place(view:View) {
-        val x=flight.milestoneOffset
-        view.translationX=x*(if(view.width>0) view.width else view.resources.displayMetrics.widthPixels)
-        view.alpha=(1f-x*x).coerceIn(0f,1f)
-    }
-    // Wait for the actual race graphics layer before starting its entrance.
-    // The AndroidView/Compose handoff can take longer than the exit spring.
     private var waiting=false
-    private val arrival=FoilMotion.Spring()
-    private var arrivalTime=0L
-    private val enter=object:Choreographer.FrameCallback {
-        override fun doFrame(time:Long) {
-            val dt=if(arrivalTime==0L) 0f else ((time-arrivalTime)*1e-9f).coerceIn(0f,.04f)
-            arrivalTime=time
-            val moving=arrival.advance(dt*.67f,false)
-            writeAngle(race,arrival.value)
-            if(moving) Choreographer.getInstance().postFrameCallback(this)
+    private var gallery=java.lang.ref.WeakReference<View>(null)
+    fun bind(view:View) { gallery=java.lang.ref.WeakReference(view) }
+    fun ready(page:Int) {
+        if(waiting && flight.page==page) {
+            waiting=false
+            schedule()
         }
     }
     fun offset():Float {
-        if(waiting) {
-            waiting=false
-            arrivalTime=0L
-            Choreographer.getInstance().postFrameCallback(enter)
-        }
+        ready(0)
         return readAngle(race)
     }
+    fun year(show:Boolean)=show && readAngle(leaving)==0f
+    private fun schedule() {
+        if(running) return
+        running=true
+        last=0L
+        Choreographer.getInstance().postFrameCallback(this)
+    }
     fun go(page:Int) {
-        if(page==1 && flight.page==0) {
-            waiting=false
-            Choreographer.getInstance().removeFrameCallback(enter)
-            arrival.value=0f
-            flight.spring.value=-readAngle(race)*.5f
-        }
-        flight.spring.target=page.toFloat()
-        if(!running) {
-            running=true
-            last=0L
-            Choreographer.getInstance().postFrameCallback(this)
-        }
+        if(page==flight.target) return
+        flight.go(page)
+        writeAngle(leaving,page.toFloat())
+        if(!waiting) schedule()
     }
     override fun doFrame(time:Long) {
         val dt=if(last==0L) 0f else ((time-last)*1e-9f).coerceIn(0f,.04f)
         last=time
-        running=flight.spring.advance(dt*.48f,false)
-        if(flight.spring.target==1f) writeAngle(race,flight.raceOffset)
-        else if(flight.page==0 && achievementSection(-1)==1) {
-            arrival.value=-1f
-            arrival.speed=0f
-            arrival.target=0f
-            writeAngle(race,-1f)
+        val old=flight.page
+        running=flight.step(dt)
+        writeAngle(race,flight.departure)
+        if(old!=flight.page) {
+            running=false
             waiting=true
-        } else if(flight.page==0 && !waiting && arrival.value==0f) {
-            writeAngle(race,flight.raceOffset)
+            achievementSection(flight.page)
+        } else {
+            if(old==1) gallery.get()?.invalidate()
+            if(running) Choreographer.getInstance().postFrameCallback(this)
         }
-        gallery.get()?.let { place(it) }
-        if(achievementSection(-1)!=flight.page) achievementSection(flight.page)
-        if(running) Choreographer.getInstance().postFrameCallback(this)
     }
 }

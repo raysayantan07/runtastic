@@ -1,5 +1,9 @@
 # Runtastic release history
 
+## 0.167
+- Races and its year selector now use the footer transition when switching sections in either direction.
+- Milestone cards follow staggered spring paths as the count pops in place. The glow spreads from the centre after settling, with 20% more intensity.
+
 ## 0.166
 - The milestone count pill keeps its tap action without the arrow. Legacy cards now show their metal tier beside the serial.
 - The subtle moving glow remains behind expanded bronze, silver and gold Legacy cards. Chromatic lighting stays distinct.

@@ -157,13 +157,92 @@ class DeckMotion {
     }
 }
 
+// The mounted page owns the frame until its last visible element has exited.
+// Keep each spring alive through a reversal, including during the handoff.
 class ShelfMotion(initial:Int) {
-    val spring=FoilMotion.Spring(initial.toFloat())
-    val page get()=if(spring.value>=.5f) 1 else 0
-    val raceOffset get()=(-2*spring.value).coerceIn(-1f,.12f)
-    val milestoneOffset get()=(2*(1-spring.value)).coerceIn(-.12f,1f)
+    var page=initial
+        private set
+    var target=initial
+        private set
+    private var away=if(initial==0) 0f else 1f
+    private var velocity=0f
+    val departure get()=(away/.86f).coerceIn(0f,1f)
+    val cards=Array(7) { FoilMotion.Spring(initial.toFloat()) }
+    val pill=FoilMotion.Spring(initial.toFloat())
+    val glow=FoilMotion.Spring(initial.toFloat())
+    private var elapsed=0f
+    private var hidden=false
+    var settled=true
+        private set
+    fun go(dest:Int) {
+        if(target==dest) return
+        target=dest
+        elapsed=0f
+        settled=false
+        hidden=false
+    }
+    // Closed-form damped spring with YearScreen's exact footer specs and cutoff.
+    private fun race(dt:Float):Boolean {
+        val out=target==1
+        val k=if(out) 12f else 125f
+        val damping=if(out) .9f else .86f
+        val decay=damping*sqrt(k)
+        val w=sqrt(k-decay*decay)
+        val f=exp(-decay*dt)
+        val c=cos(w*dt)
+        val s=sin(w*dt)/w
+        val delta=away-target
+        away=target+f*(delta*c+(velocity+decay*delta)*s)
+        velocity=f*(velocity*c-(decay*velocity+k*delta)*s)
+        if(out && departure==1f) {
+            if(hidden) {
+                away=1f
+                velocity=0f
+                page=1
+                elapsed=0f
+                hidden=false
+            }
+            hidden=true
+            return true
+        }
+        if(!out && abs(away)<.001f && abs(velocity)<.05f) {
+            away=0f
+            velocity=0f
+            settled=true
+            return false
+        }
+        return true
+    }
+    fun step(dt:Float):Boolean {
+        if(page==0) return race(dt)
+        elapsed+=dt
+        val enter=target==1
+        var moving=false
+        for(i in cards.indices) {
+            val card=cards[i]
+            val rank=if(enter) i else 6-i
+            if(elapsed>=rank*.028f || card.speed!=0f) card.target=target.toFloat()
+            val speed=if(enter) 1.10f-.043f*i else 1.38f-.032f*rank
+            card.advance(dt*speed,false)
+            if(abs(card.value-target)>.003f || abs(card.speed)>.065f) moving=true
+        }
+        if(!enter || elapsed>.105f || pill.speed!=0f) pill.target=target.toFloat()
+        pill.advance(dt*1.25f,false)
+        moving=moving || abs(pill.value-target)>.003f || abs(pill.speed)>.065f
+        settled=!moving && enter
+        glow.target=if(settled) 1f else 0f
+        val lighting=glow.advance(dt*(if(enter) .48f else 1.6f),false)
+        if(!moving && !enter && glow.value<.005f) {
+            page=0
+            hidden=false
+            for(card in cards) { card.value=0f; card.speed=0f }
+            pill.value=0f; pill.speed=0f
+            glow.value=0f; glow.speed=0f
+            return true
+        }
+        return moving || lighting
+    }
 }
-
 // Remember which card left the center for this interval. Reversing a drag
 // unwinds that same hinge instead of transferring the flip to the other card.
 class DeckHinge {

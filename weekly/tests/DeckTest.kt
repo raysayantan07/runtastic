@@ -26,15 +26,34 @@ fun main() {
         check(deck.value==stopped)
         val flight=ShelfMotion(0)
         for(dest in listOf(1,0)) {
-            flight.spring.target=dest.toFloat()
+            flight.go(dest)
             var changes=0
-            repeat(rate*2) {
+            var stagger=false
+            var bounce=false
+            var raceFrames=0
+            repeat(rate*4) {
                 val old=flight.page
-                flight.spring.advance(dt*.48f,false)
-                if(old!=flight.page) changes++
-                check(abs(flight.raceOffset)==1f || flight.milestoneOffset==1f)
+                val running=flight.step(dt)
+                if(old!=flight.page) {
+                    changes++
+                    check(flight.departure==1f && flight.cards.all { it.value==0f })
+                }
+                if(flight.page==0 && flight.departure>0f && flight.departure<1f) raceFrames++
+                if(flight.cards.first().value!=flight.cards.last().value) stagger=true
+                if(flight.pill.value>1f) bounce=true
+                if(dest==1 && !flight.settled) check(flight.glow.value==0f)
+                if(!running) check(flight.page==dest && flight.settled)
             }
-            check(changes==1 && flight.page==dest)
+            check(changes==1 && flight.page==dest && stagger && raceFrames>rate/5)
+            check(flight.glow.value==dest.toFloat() && (dest==0 || bounce))
+        }
+        for(start in 0..1) for(delay in listOf(.08f,.4f,.95f,1.2f,1.7f)) {
+            val turn=ShelfMotion(start)
+            turn.go(1-start)
+            repeat((delay*rate).toInt()) { turn.step(dt) }
+            turn.go(start)
+            repeat(rate*4) { turn.step(dt) }
+            check(turn.page==start && turn.settled && turn.glow.value==start.toFloat())
         }
     }
     println("Deck coast, braking, edge spring and mirrored section handoffs passed")

@@ -616,6 +616,10 @@
     if-nez v0,:foil
     const v0,0x7851311
     invoke-interface {p4,v0}, Landroidx/compose/runtime/Composer;->startReplaceGroup(I)V
+    invoke-static {p2}, Lexplorer/Achievements;->raceYear(Z)Z
+    move-result p2
+    invoke-static {p3}, Lexplorer/Achievements;->raceDeparture(Lkotlin/jvm/functions/Function0;)Lkotlin/jvm/functions/Function0;
+    move-result-object p3
     const/4 p5,0
     invoke-static/range {p0 .. p5}, Lexplorer/YearKt;->access$RaceShelf-uFdPcIQ(Lexplorer/RaceBook;FZLkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;I)V
     goto :tabs
