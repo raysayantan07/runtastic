@@ -7,7 +7,11 @@ import android.widget.*
 import kotlin.math.*
 
 // Compile-only projection of the original race record.
-class Finish(val km:Double,val seconds:Double,val start:java.time.Instant?)
+class Program(val start:java.time.LocalDate,val length:Int)
+class RunAim(val sample:Boolean) {
+    external fun measure(runs:List<Effort>):List<Any>
+    external fun progress(history:List<Any>):Double
+}
 
 object Achievements {
     private val state=angle()
@@ -20,12 +24,20 @@ object Achievements {
         owner=java.lang.ref.WeakReference(if(active) view else null)
         writeAngle(state,if(active) 1f else 0f)
     }
-    @JvmStatic fun update(days:HeatMap,races:List<Finish>):(View)->Unit = { view ->
-        val fast=races.any { subThirty(DistanceEdit.raceKm(it.start,it.km)*1000,it.seconds) } ||
-            days.values.any { month -> month.values.any { day ->
-                day.efforts.any { it is Effort && subThirty(DistanceEdit.raceKm(it.start,(it.meters?:0.0)/1000)*1000,it.seconds) }
-            } }
-        (view as FoilCard).records(fast,races.size)
+    @JvmStatic fun update(races:List<*>,days:HeatMap,goals:List<RunAim>,best:Int,plans:List<Program>,
+                          records:Map<*,*>,breaks:List<*>):(View)->Unit = { view ->
+        val today=java.time.LocalDate.now()
+        val efforts=mutableListOf<Effort>()
+        val runs=mutableListOf<ResultRun>()
+        for(month in days.values) for((date,day) in month) for(e in day.efforts) if(e is Effort) {
+            efforts+=e
+            runs+=ResultRun(date,e.start,DistanceEdit.raceKm(e.start,(e.meters?:0.0)/1000),e.seconds)
+        }
+        val done=goals.count { !it.sample && it.progress(it.measure(efforts))>=1.0 }
+        val marks=view.context.getSharedPreferences("weekly-completion",0).all
+        val completed=plans.filter { it.start.plusDays(it.length.toLong())<=today }
+            .map { completion(it,today,marks,records,breaks) }
+        (view as FoilCard).records(medals(runs,done,races.size,best,completed))
     }
     @JvmStatic fun card():(Context)->View = { FoilCard(it) }
     @JvmStatic fun sections():(Context)->View = { Sections(it) }
@@ -110,21 +122,27 @@ internal class FoilCard(ctx:Context):View(ctx) {
         typeface=resources.getFont(0x7f050000)
         textAlign=Paint.Align.CENTER
     }
-    private var fast=false
-    private var finishes=0
-    private val earnedCount get()=(if(fast) 1 else 0)+(if(finishes>=5) 1 else 0)
-    private fun earned(i:Int)=if(i==0) fast else finishes>=5
-    private val small get()=min(width*.425f,height*.34f)
-    private var preview=false
-    private val single get()=earnedCount==1 && !preview
-    private val filterY get()=slotY+small*.68f+86*dp
-    private fun slotX(i:Int)=if(single) width*.5f else width*.5f+small*(if(i==0) -.545f else .545f)
-    private val slotY get()=height*.48f
+    private val deck=FoilMotion.Spring()
+    private var all=listOf<Medal>()
+    private var cards=listOf<Medal>()
+    private var pending:List<Medal>?=null
+    private val small get()=min(width*.51f,height*.39f)
+    private val slotY get()=height*.50f
+    private val step get()=max(1f,small*.76f)
     private var pressedCard=-1
-    fun records(speed:Boolean,count:Int) {
-        if(speed==fast && finishes==count) return
-        fast=speed
-        finishes=count
+    private var anchor=0f
+    private var dragging=false
+    private fun limit(x:Float)=x.coerceIn(0f,cards.lastIndex.coerceAtLeast(0).toFloat())
+    private fun index()=limit(deck.value).roundToInt()
+    fun records(list:List<Medal>) {
+        if(gallery.selected>=0) { pending=list; return }
+        if(list==all) return
+        val key=cards.getOrNull(index())?.serial
+        all=list
+        cards=list.filter { it.count>0 }
+        deck.target=limit(cards.indexOfFirst { it.serial==key }.toFloat())
+        deck.value=deck.target
+        deck.speed=0f
         invalidate()
     }
     fun closeCard() {
@@ -141,7 +159,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
         gallery.open(i)
         Achievements.focus(this,true)
         performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-        contentDescription=if(i==0) "Sub 30 5K. Tap to flip." else "Finish 5 races. Tap to flip."
+        contentDescription=cards[i].title+". Tap to flip."
         postInvalidateOnAnimation()
     }
     private val art=Silver(ctx)
@@ -163,14 +181,17 @@ internal class FoilCard(ctx:Context):View(ctx) {
     }
     init {
         isClickable=true
-        contentDescription="Milestones. Sub 30 5K and Finish 5 races."
+        contentDescription="Milestones. Swipe to browse. Tap the count for locked cards."
         alpha=0f
         translationX=resources.displayMetrics.widthPixels*.25f
         animate().alpha(1f).translationX(0f).setDuration(340).setInterpolator(android.view.animation.DecelerateInterpolator()).start()
     }
     override fun performClick():Boolean {
         super.performClick()
-        if(gallery.selected<0) openCard(pressedCard.coerceAtLeast(0))
+        if(gallery.selected<0) {
+            if(pressedCard==-2 || cards.isEmpty()) lockedGallery(context,all.filter { it.count==0 })
+            else openCard(pressedCard.takeIf { it in cards.indices }?:index())
+        }
         else if(!gallery.closing) motion.flip()
         postInvalidateOnAnimation()
         return true
@@ -180,23 +201,42 @@ internal class FoilCard(ctx:Context):View(ctx) {
         if(gallery.selected<0) {
             when(e.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
-                    if(earnedCount==1 && abs(e.y-filterY)<22*dp && abs(e.x-width*.5f)<85*dp) {
-                        pressedCard=-2
-                        startX=e.x
-                        startY=e.y
-                        return true
+                    pressedCard=when {
+                        abs(e.y-height*.1f)<26*dp && abs(e.x-width*.5f)<75*dp -> -2
+                        cards.isEmpty() || abs(e.y-slotY)>small*.71f -> return false
+                        e.x<width*.5f-small*.50f -> (index()-1).coerceAtLeast(0)
+                        e.x>width*.5f+small*.50f -> (index()+1).coerceAtMost(cards.lastIndex)
+                        else -> index()
                     }
-                    pressedCard=if(single) (if(fast) 0 else 1) else if(e.x<width*.5f) 0 else 1
-                    if(abs(e.x-slotX(pressedCard))>small*.5f || abs(e.y-slotY)>small*.68f) return false
+                    parent.requestDisallowInterceptTouchEvent(true)
                     startX=e.x
                     startY=e.y
+                    anchor=deck.value
+                    tracker=VelocityTracker.obtain().also { it.addMovement(e) }
                 }
-                MotionEvent.ACTION_UP -> if(hypot(e.x-startX,e.y-startY)<ViewConfiguration.get(context).scaledTouchSlop) {
-                    if(pressedCard==-2) {
-                        preview=!preview
-                        performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                        invalidate()
-                    } else performClick()
+                MotionEvent.ACTION_MOVE -> {
+                    tracker?.addMovement(e)
+                    if(pressedCard>=0 && abs(e.x-startX)>ViewConfiguration.get(context).scaledTouchSlop) {
+                        dragging=true
+                        val raw=anchor+(startX-e.x)/step
+                        deck.target=limit(raw)+.19f*tanh(raw-limit(raw))
+                        postInvalidateOnAnimation()
+                    }
+                }
+                MotionEvent.ACTION_UP,MotionEvent.ACTION_CANCEL -> {
+                    tracker?.addMovement(e)
+                    tracker?.computeCurrentVelocity(1000)
+                    val v=(-(tracker?.xVelocity?:0f)/step).coerceIn(-9f,9f)
+                    tracker?.recycle()
+                    tracker=null
+                    if(e.actionMasked==MotionEvent.ACTION_UP && !dragging &&
+                        hypot(e.x-startX,e.y-startY)<ViewConfiguration.get(context).scaledTouchSlop) performClick()
+                    else {
+                        deck.speed=if(e.actionMasked==MotionEvent.ACTION_UP) v else 0f
+                        deck.target=limit(deck.target+deck.speed*.19f).roundToInt().toFloat()
+                    }
+                    dragging=false
+                    postInvalidateOnAnimation()
                 }
             }
             return true
@@ -235,6 +275,9 @@ internal class FoilCard(ctx:Context):View(ctx) {
         Achievements.focus(this,false)
         super.onDetachedFromWindow()
     }
+    private fun offset(d:Float)=small*(.54f*tanh(d*1.48f)+.115f*d)
+    private fun shrink(d:Float)=1f-.145f*abs(d).coerceAtMost(3f)
+    private fun turn(d:Float)=.61f*tanh(d*1.7f)
     private var cy=1f
     private var sy=0f
     private var cx=1f
@@ -266,10 +309,14 @@ internal class FoilCard(ctx:Context):View(ctx) {
         val dt=((now-last)*1e-9f).coerceIn(0f,.04f)
         last=now
         val wasClosing=gallery.closing
-        val moving=gallery.step(dt) or motion.tick(dt)
+        val before=index()
+        val moving=gallery.step(dt) or motion.tick(dt) or (gallery.selected<0 && deck.advance(dt,dragging))
+        if(before!=index()) performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
         if(wasClosing && gallery.selected<0) {
+            pending?.let { records(it) }
+            pending=null
             Achievements.focus(this,false)
-            contentDescription="Milestones. Sub 30 5K and Finish 5 races."
+            contentDescription="Milestones. Swipe to browse. Tap the count for locked cards."
         }
         val selected=gallery.selected
         val t=gallery.focus.value
@@ -278,52 +325,57 @@ internal class FoilCard(ctx:Context):View(ctx) {
         removeCallbacks(wake)
         if(moving || selected>=0) postInvalidateOnAnimation()
         else postDelayed(wake,50)
+        val center=index()
         if(fade>0f) {
-            caption.textSize=16*dp
-            caption.color=Color.WHITE
-            caption.alpha=(fade*255).toInt()
-            c.drawText("$earnedCount / 2   EARNED",width*.5f,slotY-small*.68f-36*dp,caption)
-            if(earnedCount==1) {
-                caption.textSize=12*dp
-                caption.color=0xffffac10.toInt()
-                caption.alpha=(fade*255).toInt()
-                c.drawText(if(preview) "EARNED ONLY" else "SHOW ALL CARDS",width*.5f,filterY+4*dp,caption)
+            fun label(str:String,y:Float,size:Float,color:Int) {
+                caption.textSize=size*dp
+                caption.color=color
+                caption.alpha=(255*fade).toInt()
+                c.drawText(str,width*.5f,y,caption)
             }
-            for(i in 0..1) {
-                if(single && !earned(i)) continue
-                val x=slotX(i)
-                if(i!=selected) {
-                    c.save()
-                    c.translate(x+(x-width*.5f)*t,slotY+small*.15f*t)
-                    c.scale(small/500,small/500)
-                    if(fade<1) c.saveLayerAlpha(-300f,-390f,300f,390f,(fade*255).toInt())
-                    art.rainbow=i==1
-                    art.face(c,true,0f,0f,sweep)
-                    c.save()
-                    art.emblem(c,true,15f,0f,0f)
-                    c.restore()
-                    if(fade<1) c.restore()
-                    c.restore()
-                }
-                caption.textSize=14*dp
-                caption.color=Color.WHITE
-                caption.alpha=(fade*255).toInt()
-                c.drawText(if(i==0) "SUB 30 5K" else "FINISH 5 RACES",x,slotY+small*.68f+26*dp,caption)
-                caption.textSize=11*dp
-                caption.color=if(earned(i)) 0xffffac10.toInt() else 0xff99999f.toInt()
-                caption.alpha=(fade*255).toInt()
-                c.drawText(if(earned(i)) "EARNED" else "PREVIEW",x,slotY+small*.68f+44*dp,caption)
+            caption.color=0xff232328.toInt()
+            caption.alpha=(fade*255).toInt()
+            c.drawRoundRect(width*.5f-50*dp,height*.1f-20*dp,width*.5f+50*dp,height*.1f+20*dp,24*dp,24*dp,caption)
+            label("${cards.size} / ${all.size}   ⌄",height*.1f+6*dp,17f,0xffffac10.toInt())
+            if(cards.isEmpty()) {
+                label("YOUR FIRST MILESTONE",slotY,23f,Color.WHITE)
+                label("TAP THE COUNT TO EXPLORE",slotY+28*dp,13f,Color.GRAY)
+                return
+            }
+            val m=cards[center]
+            label(m.title,slotY+small*.68f+32*dp,21f,Color.WHITE)
+            label(m.family+"   ·   "+m.metal,slotY+small*.68f+54*dp,12f,0xffffac10.toInt())
+            // Draw the most distant layer first, swapping depth at half a slot.
+            val side=if(deck.value>=center) 1 else -1
+            for(j in 6 downTo 0) {
+                val i=center+side*(if(j%2==0) -j/2 else (j+1)/2)
+                if(i !in cards.indices || i==selected) continue
+                val d=i-deck.value
+                val depth=abs(d)
+                val alpha=fade*(1-depth*.31f).coerceIn(0f,1f)
+                if(alpha<=0f) continue
+                c.save()
+                c.translate(width*.5f+offset(d)+sign(i-selected.toFloat())*small*.55f*t,slotY+small*.11f*t)
+                val scale=small/500*shrink(d)
+                c.scale(scale,scale)
+                cy=cos(turn(d)); sy=sin(turn(d)); cx=1f; sx=0f
+                art.medal=cards[i]
+                if(alpha<1f) c.saveLayerAlpha(-340f,-430f,340f,430f,(alpha*255).toInt())
+                plane(c,4.3f,1)
+                plane(c,15f,2)
+                if(alpha<1f) c.restore()
+                c.restore()
             }
         }
         if(selected<0) return
-        art.rainbow=selected==1
-        art.finishes=finishes
-        val yaw=(motion.yaw.value+gallery.spin.value)*(PI/180).toFloat()
+        art.medal=cards[selected]
+        val d=selected-deck.value
+        val yaw=(motion.yaw.value+gallery.spin.value)*(PI/180).toFloat()+turn(d)*(1-t)
         val pitch=(motion.pitch.value-13*sin(PI*t).toFloat())*(PI/180).toFloat()
         cy=cos(yaw); sy=sin(yaw); cx=cos(pitch); sx=sin(pitch)
-        val size=small+(span-small)*t
+        val size=small*shrink(d)*(1-t)+span*t
         val scale=size/500*(1+.045f*motion.lift.value)
-        val x=slotX(selected)
+        val x=width*.5f+offset(d)
         c.translate(x+(width*.5f-x)*t+size*motion.x.value,
             slotY+(height*.5f-slotY)*t+size*motion.y.value-span*.14f*sin(PI*t).toFloat())
         c.scale(scale,scale)

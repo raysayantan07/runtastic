@@ -20,7 +20,7 @@ if ! valid_jar "$json"; then
 fi
 valid_jar "$json" || { echo 'Unable to obtain verified org.json 20240303' >&2; exit 1; }
 cp="$lib/kotlin-stdlib-2.0.21.jar:$json"
-sources=(weekly/{Backup,Restore,BibColor,CoachModels,CoachReport,DistanceMath,Corrections,YearData,RaceWindow,FoilMotion,DayMotion}.kt)
+sources=(weekly/{Backup,Restore,BibColor,CoachModels,CoachReport,DistanceMath,Corrections,YearData,RaceWindow,FoilMotion,Awards,DayMotion}.kt)
 if [[ -f weekly/ReleaseInfo.kt ]]; then sources+=(weekly/ReleaseInfo.kt); fi
 java -cp "$lib/*" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -no-reflect -classpath "$cp" "${sources[@]}" weekly/tests/*.kt -d "$tmp"
 for file in weekly/tests/*Test.kt; do

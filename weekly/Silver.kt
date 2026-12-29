@@ -26,8 +26,13 @@ internal class Silver(context:Context) {
         val pixels=IntArray(128*128) { Color.argb(random.nextInt(24),55,48,88) }
         BitmapShader(Bitmap.createBitmap(pixels,128,128,Bitmap.Config.ARGB_8888),Shader.TileMode.REPEAT,Shader.TileMode.REPEAT)
     }
-    var rainbow=false
-    var finishes=0
+    lateinit var medal:Medal
+    val rainbow get()=medal.level>=3 || medal.family=="RACES"
+    private val tints=listOf(
+        intArrayOf(0xff995b3b.toInt(),0xffffd7ac.toInt(),0xffc48156.toInt()),
+        intArrayOf(0xff9199ac.toInt(),0xfff6fcff.toInt(),0xffc4cbdb.toInt()),
+        intArrayOf(0xffc68924.toInt(),0xfffff7c1.toInt(),0xffedb142.toInt())
+    ).map { LinearGradient(-220f,-200f,220f,280f,it,null,Shader.TileMode.MIRROR) }
     private val spectrum=LinearGradient(-210f,-296f,214f,284f,intArrayOf(
         0xff1c60ff.toInt(),0xff65fcff.toInt(),0xffb652ff.toInt(),0xffff169a.toInt(),
         0xffff8029.toInt(),0xffffed28.toInt(),0xff39ff93.toInt(),0xff00eafa.toInt(),0xff5c39ff.toInt()
@@ -97,6 +102,7 @@ internal class Silver(context:Context) {
         p.textAlign=Paint.Align.CENTER
         p.textSize=size
         p.letterSpacing=spacing
+        p.textSize*=minOf(1f,423f/p.measureText(s))
         c.drawText(s,x,y,p)
     }
     private fun arc(c:Canvas,s:String,upper:Boolean) {
@@ -133,33 +139,38 @@ internal class Silver(context:Context) {
             c.drawRoundRect(panel,53f,53f,paint(Color.WHITE,fibers))
             currents(c,sweep)
         }
+        val metal=tints[if(medal.level==4) 2 else if(medal.level==3) 1 else medal.level]
+        shift.setRotate(x*35f+y*15f)
+        shift.postTranslate(x*310f,y*330f)
+        metal.setLocalMatrix(shift)
+        c.drawRoundRect(panel,53f,53f,paint(Color.WHITE,metal).apply {
+            alpha=if(medal.level==3) 88 else if(rainbow) 146 else 189
+        })
         c.drawRoundRect(panel,53f,53f,paint(Color.WHITE,grain))
         c.drawRoundRect(panel,53f,53f,paint(Color.WHITE,bevel,3f))
         c.drawRoundRect(-247f,-337f,247f,337f,50f,50f,paint(0x9affffff.toInt(),null,1.5f))
         if(front) {
             c.save()
             c.translate(0f,-72f)
-            arc(c,if(rainbow) "FINISH 5 RACES" else "SUB 30  •  5K",true)
-            arc(c,"MILESTONE",false)
+            arc(c,medal.title,true)
+            arc(c,medal.family,false)
             c.restore()
         } else {
-            text(c,if(rainbow) "RACE FINISHES" else "TIME TARGET",0f,-145f,23f,.43f)
-            text(c,if(rainbow) "05" else "30:00",0f,48f,151f,-.025f)
+            text(c,medal.family,0f,-145f,23f,.43f)
+            text(c,medal.result,0f,48f,151f,-.025f)
             c.drawLine(-170f,83f,170f,83f,paint(ink,null,1.3f))
-            text(c,if(rainbow) "$finishes FINISHED   /   5 REQUIRED" else "5 KM   /   UNDER 6:00 PER KM",0f,125f,18f,.17f)
+            text(c,medal.note,0f,125f,18f,.17f)
         }
         val dark=0xe72b3048.toInt()
-        c.drawRoundRect(-222f,192f,-142f,245f,18f,18f,paint(dark))
-        c.drawRoundRect(-138f,192f,138f,245f,18f,18f,p)
-        c.drawRoundRect(142f,192f,222f,245f,18f,18f,p)
+        c.drawRoundRect(-222f,192f,222f,245f,18f,18f,paint(dark))
         c.drawRoundRect(-222f,249f,222f,300f,18f,18f,p)
-        text(c,if(rainbow) "05" else "5K",-182f,227f,21f,.08f,Color.WHITE)
-        text(c,if(rainbow) "RACES" else "SUB 30",0f,227f,21f,.18f,Color.WHITE)
-        text(c,if(rainbow) "02" else "01",182f,227f,21f,.1f,Color.WHITE)
-        c.drawLine(-115f,218f,-57f,218f,paint(Color.WHITE,null,1f))
-        c.drawLine(57f,218f,115f,218f,p)
+        text(c,medal.metal,0f,227f,21f,.18f,Color.WHITE)
         text(c,"RUNTASTIC",-146f,281f,15f,.24f,Color.WHITE)
-        text(c,if(rainbow) "RCE–002" else "SPD–001",156f,281f,15f,.21f,Color.WHITE)
+        text(c,"NO. "+medal.serial,156f,281f,15f,.21f,Color.WHITE)
+        if(medal.count>1) {
+            c.drawRoundRect(115f,-321f,222f,-261f,28f,28f,paint(dark))
+            text(c,"×"+medal.count,168f,-278f,32f,0f,Color.WHITE)
+        }
     }
     fun emblem(c:Canvas,front:Boolean,z:Float,x:Float,y:Float) {
         c.translate(0f,if(front) -72f else -237f)

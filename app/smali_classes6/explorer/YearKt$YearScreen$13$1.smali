@@ -9757,8 +9757,7 @@
     move v8, v2
 
     move-object/from16 v8,p0
-    iget-object v8,v8,Lexplorer/YearKt$YearScreen$13$1;->$loaded:Landroidx/compose/runtime/snapshots/SnapshotStateMap;
-    invoke-static/range {v3 .. v8}, Lexplorer/TicketBridge;->achievementPage(Lexplorer/RaceBook;FZLkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;Ljava/util/Map;)V
+    invoke-static/range {v3 .. v8}, Lexplorer/TicketBridge;->achievementPage(Lexplorer/RaceBook;FZLkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;Lexplorer/YearKt$YearScreen$13$1;)V
     const/4 v8,0
 
     .line 537

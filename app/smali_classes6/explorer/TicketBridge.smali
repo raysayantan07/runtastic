@@ -608,7 +608,7 @@
     return v0
 .end method
 
-.method public static achievementPage(Lexplorer/RaceBook;FZLkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;Ljava/util/Map;)V
+.method public static achievementPage(Lexplorer/RaceBook;FZLkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;Lexplorer/YearKt$YearScreen$13$1;)V
     .locals 8
     const/4 v0,-1
     invoke-static {v0}, Lexplorer/TicketBridge;->achievementSection(I)I
@@ -635,7 +635,20 @@
     move-result-object v1
     invoke-virtual {p0}, Lexplorer/RaceBook;->getEntries()Landroidx/compose/runtime/snapshots/SnapshotStateList;
     move-result-object v2
-    invoke-static {p5,v2}, Lexplorer/Achievements;->update(Ljava/util/Map;Ljava/util/List;)Lkotlin/jvm/functions/Function1;
+    iget-object v3,p5,Lexplorer/YearKt$YearScreen$13$1;->$loaded:Landroidx/compose/runtime/snapshots/SnapshotStateMap;
+    iget-object v4,p5,Lexplorer/YearKt$YearScreen$13$1;->$book:Lexplorer/GoalBook;
+    invoke-virtual {v4}, Lexplorer/GoalBook;->getItems()Ljava/util/List;
+    move-result-object v4
+    iget-object v5,p5,Lexplorer/YearKt$YearScreen$13$1;->$stats:Lexplorer/Consistency;
+    invoke-virtual {v5}, Lexplorer/Consistency;->getBest()I
+    move-result v5
+    iget-object v6,p5,Lexplorer/YearKt$YearScreen$13$1;->$plans:Landroidx/compose/runtime/snapshots/SnapshotStateList;
+    iget-object v7,p5,Lexplorer/YearKt$YearScreen$13$1;->$recordings:Landroidx/compose/runtime/snapshots/SnapshotStateMap;
+    iget-object p0,p5,Lexplorer/YearKt$YearScreen$13$1;->$breaks$delegate:Landroidx/compose/runtime/MutableState;
+    invoke-interface {p0}, Landroidx/compose/runtime/MutableState;->getValue()Ljava/lang/Object;
+    move-result-object p0
+    check-cast p0,Ljava/util/List;
+    invoke-static/range {v2 .. v8}, Lexplorer/Achievements;->update(Ljava/util/List;Ljava/util/Map;Ljava/util/List;ILjava/util/List;Ljava/util/Map;Ljava/util/List;)Lkotlin/jvm/functions/Function1;
     move-result-object v2
     move-object v3,p4
     const/4 v4,0
@@ -681,6 +694,13 @@
     const/4 v5,7
     const/4 v6,0
     invoke-static/range {v0 .. v6}, Landroidx/compose/foundation/layout/PaddingKt;->padding-qDBjuR0$default(Landroidx/compose/ui/Modifier;FFFFILjava/lang/Object;)Landroidx/compose/ui/Modifier;
+    move-result-object v0
+    return-object v0
+.end method
+
+.method public static completion(Lexplorer/Program;Ljava/time/LocalDate;Ljava/util/Map;Ljava/util/Map;Ljava/util/List;)Lkotlin/Pair;
+    .locals 1
+    invoke-static/range {p0 .. p4}, Lexplorer/YearKt;->access$planProgress(Lexplorer/Program;Ljava/time/LocalDate;Ljava/util/Map;Ljava/util/Map;Ljava/util/List;)Lkotlin/Pair;
     move-result-object v0
     return-object v0
 .end method

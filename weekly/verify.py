@@ -28,12 +28,12 @@ with zipfile.ZipFile(apk) as z:
  print("Verified distance editor is isolated from the workout model and detail calls resolve.")
  m=set(methods(main))
  e=set(methods(ext))
- for cls,dex,count in [('Finish',main,3),('BreakDays',main,1),('Run',model,23),('Sample',model,5),('Effort',main,9),('DayRuns',main,6),('SessionRef',model,1)]:
+ for cls,dex,count in [('RunAim',main,3),('Program',main,2),('BreakDays',main,1),('Run',model,23),('Sample',model,5),('Effort',main,9),('DayRuns',main,6),('SessionRef',model,1)]:
   used={x for x in e if x.startswith("Lexplorer/"+cls+";")}
   assert len(used)==count and used<=set(methods(dex)),used-set(methods(dex))
  assert "Landroidx/compose/runtime/snapshots/SnapshotStateMap;->toMap()Ljava/util/Map;" in set(methods(z.read("classes.dex")))
  refs={x for x in e if x.startswith('Lexplorer/TicketBridge;')}
- assert len(refs)==29 and refs<=m,refs-m
+ assert len(refs)==30 and refs<=m,refs-m
  calls={x for x in m if x.startswith(('Lexplorer/Tickets;','Lexplorer/Warp;','Lexplorer/Paper;','Lexplorer/Settings;','Lexplorer/RaceWindow;','Lexplorer/Morning;','Lexplorer/BibTint;','Lexplorer/YearData;','Lexplorer/YearPicker;','Lexplorer/Expanded;','Lexplorer/Matched;','Lexplorer/Achievements;','Lexplorer/SectionTransition;'))}
  for dex in (main,z.read("classes2.dex"),z.read("classes4.dex")):
   calls.update(x for x in methods(dex) if x.startswith(("Lexplorer/DistanceEdit;","Lexplorer/Updates;")))

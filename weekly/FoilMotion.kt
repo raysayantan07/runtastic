@@ -87,7 +87,8 @@ class GalleryMotion {
     fun open(index:Int) {
         selected=index
         focus.target=1f
-        spin.value=if(index==0) -30f else 30f
+        spin.value=0f
+        spin.speed=if(index==0) -350f else 350f
         spin.target=0f
     }
     fun close(yaw:Float,speed:Float) {

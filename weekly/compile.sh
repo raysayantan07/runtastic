@@ -6,6 +6,6 @@ source tools/env.sh
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 java -cp "$lib/*" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -no-reflect -classpath "$lib/kotlin-stdlib-2.0.21.jar:$android" -Xlambdas=class -Xsam-conversions=class weekly/*.kt -d "$tmp/bin"
-(cd "$tmp/bin"; zip -q "$tmp/classes.jar" explorer/*.class -x explorer/TicketBridge.class explorer/SessionRef.class explorer/DayRuns.class explorer/Effort.class explorer/Run.class explorer/Sample.class explorer/BreakDays.class explorer/Finish.class)
+(cd "$tmp/bin"; zip -q "$tmp/classes.jar" explorer/*.class -x explorer/TicketBridge.class explorer/SessionRef.class explorer/DayRuns.class explorer/Effort.class explorer/Run.class explorer/Sample.class explorer/BreakDays.class explorer/Finish.class explorer/RunAim.class explorer/Program.class)
 java -cp "$d8" com.android.tools.r8.D8 --min-api 29 --lib "$android" --classpath "$lib/kotlin-stdlib-2.0.21.jar" --output "$tmp" "$tmp/classes.jar"
 cp "$tmp/classes.dex" app/classes7.dex

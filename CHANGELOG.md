@@ -1,5 +1,10 @@
 # Runtastic release history
 
+## 0.149
+- Swipe through earned milestones in a horizontal foil stack. Tap to lift and flip a card, then use Back to return it as the stack closes around it.
+- Tap the collection count to browse locked cards. Added 52 milestones across PBs, goals, races, streaks, plans and distances, with five metal finishes.
+- PB backs show the earliest qualifying Samsung run time and date in loaded history. Completed plans and qualifying calendar years display repeat counts.
+
 ## 0.148
 - Added haptic ticks when switching between Races and Milestones.
 - Milestones opens as an earned-card gallery with previews. Tap a card to lift, tilt or flip it. Android Back spins it into its original slot.
