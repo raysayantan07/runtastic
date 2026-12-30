@@ -286,6 +286,12 @@ internal class FoilCard(ctx:Context):View(ctx) {
     }
     private val paper=PaperFeedback(this)
     private fun flipFeedback(speed:Float) {
+        if(groove) {
+            if(android.os.Build.VERSION.SDK_INT<34 ||
+                !performHapticFeedback(HapticFeedbackConstants.SEGMENT_FREQUENT_TICK))
+                performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+            return
+        }
         if(!performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY))
             performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
         paper.flip(speed)
@@ -293,7 +299,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         ShelfFlight.bind(this)
-        paper.attach()
+        if(!groove) paper.attach()
         if(!arcane) cache=CardCache(this)
         cards.take(5).forEach { cache?.get(it) }
     }
@@ -334,6 +340,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
         if(mode!=groove) {
             deck.stop(index().toFloat())
             deck.groove=mode
+            if(mode) paper.detach() else paper.attach()
             invalidate()
         }
         val next=themes.getBoolean("arcane",true)
@@ -575,7 +582,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
     }
     private var pending:List<Medal>?=null
     private val headerY get()=34f*dp
-    private val small get()=if(groove) min(width*.255f,height*.36f) else if(arcane) min(width*.30f,height*.38f) else min(width*.55f,height*.42f)
+    private val small get()=if(groove) min(width*.3315f,height*.468f) else if(arcane) min(width*.30f,height*.38f) else min(width*.55f,height*.42f)
     private val slotY get()=StackGeometry.center(height.toFloat(),dp)
     private val step get()=max(1f,small*(if(groove) .905f else if(arcane) 1.125f else .76f))
     private var pressedCard=-1

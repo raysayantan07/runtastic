@@ -1,5 +1,9 @@
 # Runtastic release history
 
+## 0.180
+- Groove carousel cards are 30% larger and spread farther apart before springing back.
+- Groove uses a soft haptic tick per card movement and flip. Legacy keeps its paper sound.
+
 ## 0.179
 - Groove now moves from the leading edge across the fan. Each card catches up, rocks and eases back into place in swipe order.
 

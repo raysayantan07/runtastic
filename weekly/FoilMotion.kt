@@ -183,7 +183,8 @@ class DeckMotion(var groove:Boolean=false) {
             for(i in followers.indices) {
                 val rank=(3f+direction*(i-value)).coerceIn(0f,4.5f)
                 // Shorten the delay during fast travel to keep the fan together.
-                val lag=rank*7f/(1f+.075f*abs(snap.speed))
+                // Up to 44 ms per neighbour at the 4 ms sampling interval.
+                val lag=rank*11f/(1f+.075f*abs(snap.speed))
                 val whole=lag.toInt()
                 val recent=history[(cursor-whole) and 63]
                 val older=history[(cursor-whole-1) and 63]

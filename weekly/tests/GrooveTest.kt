@@ -38,7 +38,7 @@ fun main() {
                 tightest=minOf(tightest,gap)
             }
             check(first>=0 && second>first)
-            check(widest>1.04f && tightest<.999f)
+            check(widest>1.11f && tightest<.999f)
             check(wave.distance(next)==-2f*sign)
         }
         swipe(1,3f,2)

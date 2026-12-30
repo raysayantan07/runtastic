@@ -1,6 +1,7 @@
 # Priorities
 
 ## Confirmed
+- Check larger Groove cards, moving gaps and soft ticks on Samsung hardware, including switching back to Legacy audio.
 - Check neighbour spacing and staggered recoil in both Groove swipe directions.
 - Check Groove swipes, edge taps, rebound, binder and expansion on device with both card themes.
 - Check locked slot returns, counter expansion and yearly Milestones footer navigation on device.
