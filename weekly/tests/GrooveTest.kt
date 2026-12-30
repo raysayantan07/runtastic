@@ -13,11 +13,33 @@ fun main() {
             var rebound=false
             repeat(hz*2) {
                 deck.advance(dt,false,12)
-                peak=maxOf(peak,abs(deck.roll(0f)))
+                peak=maxOf(peak,abs(deck.rotation(end,0f)))
                 if((deck.value-end)*v>0f) rebound=true
             }
             check(peak>.1f && rebound)
-            check(deck.value==end.toFloat() && deck.roll(0f)==0f)
+            check(deck.value==end.toFloat() && deck.rotation(end,0f)==0f)
+        }
+        for(sign in listOf(-1,1)) {
+            val wave=DeckMotion(true)
+            wave.stop(6f)
+            wave.release(3f*sign,12)
+            val leader=6-2*sign
+            val next=6-sign
+            var widest=1f
+            var tightest=1f
+            var first=-1
+            var second=-1
+            repeat(2*hz) { frame ->
+                wave.advance(dt,false,12)
+                if(first<0 && abs(wave.distance(leader)+2*sign)>.01f) first=frame
+                if(second<0 && abs(wave.distance(next)+sign)>.01f) second=frame
+                val gap=(wave.distance(next)-wave.distance(leader))*sign
+                widest=maxOf(widest,gap)
+                tightest=minOf(tightest,gap)
+            }
+            check(first>=0 && second>first)
+            check(widest>1.04f && tightest<.999f)
+            check(wave.distance(next)==-2f*sign)
         }
         swipe(1,3f,2)
         swipe(1,18f,5)

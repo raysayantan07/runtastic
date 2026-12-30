@@ -1,6 +1,7 @@
 # Priorities
 
 ## Confirmed
+- Check neighbour spacing and staggered recoil in both Groove swipe directions.
 - Check Groove swipes, edge taps, rebound, binder and expansion on device with both card themes.
 - Check locked slot returns, counter expansion and yearly Milestones footer navigation on device.
 - Check reflection alignment and frame pacing on fast swipes and expansion in both milestone themes on device.

@@ -460,7 +460,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
             c.drawRoundRect(x-w,y-h,x+w,y+h,w*.2f,w*.2f,seam)
             return
         }
-        val d=j-deck.value
+        val d=deck.distance(j)
         val source=if(!groove && arcane) ArcaneDeck.opacity(d) else (3.45f-abs(d)).coerceIn(0f,1f)
         val alpha=fade*(if(i<0) source*(1-u) else source+(1-source)*u)
         if(alpha<=0f) return
@@ -475,7 +475,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
         cy=cos(yaw); sy=sin(yaw); cx=1f; sx=0f
         c.save()
         c.translate(px,py)
-        c.rotate(deck.roll(d)*(1-u)+arc*12f*sin(i*2.1f+7f*p)+u*.85f*sin(sweep*12.56637f+i))
+        c.rotate(deck.rotation(j,d)*(1-u)+arc*12f*sin(i*2.1f+7f*p)+u*.85f*sin(sweep*12.56637f+i))
         c.scale(size/500,size/500*(if(arcane) 1.11f else 1f))
         art.medal=m
         if(angle>0f && cy<0f) {
@@ -516,8 +516,8 @@ internal class FoilCard(ctx:Context):View(ctx) {
     private val groove get()=deck.groove
     private fun pickGroove(x:Float,y:Float):Int {
         for(i in min(index()+3,cards.lastIndex) downTo max(index()-3,0)) {
-            val d=i-deck.value
-            val a=deck.roll(d)*.017453293f
+            val d=deck.distance(i)
+            val a=deck.rotation(i,d)*.017453293f
             val dx=x-width*.5f-offset(d)
             val dy=y-stackY(d)
             if(abs(dx*cos(a)+dy*sin(a))<=small*.5f &&
@@ -677,7 +677,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
                     parent.requestDisallowInterceptTouchEvent(true)
                     startX=e.x
                     startY=e.y
-                    deck.stop()
+                    deck.grab()
                     anchor=if(inBinder) scroll else deck.value
                     if(pressedCard>=0) postDelayed(longPress,ViewConfiguration.getLongPressTimeout().toLong())
                     tracker=VelocityTracker.obtain().also { it.addMovement(e) }
@@ -992,7 +992,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
                 drawFlight(c,selected,t)
                 continue
             }
-            val d=i-deck.value
+            val d=deck.distance(i)
             if(i==destination && landing<=0f) continue
             val path=entry.cards[j].value
             if(path<=0f) continue
@@ -1008,7 +1008,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
             val lane=sign(d)
             c.translate(width*1.38f*travel,small*(.12f*travel+(.13f*lane-.13f-.02f*j)*arc))
             c.translate(width*.5f+offset(d)+sign(i.toFloat()-selected)*small*.55f*t,stackY(d)+small*.11f*t)
-            c.rotate(deck.roll(d)+(-11f+lane*6f)*arc+if(i==destination) (landing-1)*14f else 0f)
+            c.rotate(deck.rotation(i,d)+(-11f+lane*6f)*arc+if(i==destination) (landing-1)*14f else 0f)
             art.medal=cards[i]
             val scale=small/500*shrink(d)
             c.scale(scale,scale*(if(arcane && art.medal.count!=0) 1.11f else 1f))
@@ -1032,7 +1032,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
     private fun drawFlight(c:Canvas,selected:Int,t:Float) {
         c.save()
         art.medal=if(inBinder) grid[selected] else cards[selected]
-        val d=selected-deck.value
+        val d=deck.distance(selected)
         val raw=if(inBinder) 0f else stackYaw(selected,d)
         val tilt=if(abs(raw)>PI.toFloat()/2) raw-sign(raw)*PI.toFloat() else raw
         val yaw=(motion.yaw.value+gallery.spin.value)*(PI/180).toFloat()+tilt*(1-t)
@@ -1044,7 +1044,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
         val y=if(inBinder) layoutGrid.y(selected,scroll) else stackY(d)
         c.translate(x+(width*.5f-x)*t+size*motion.x.value,
             y+(height*.5f-y)*t+size*motion.y.value-span*.14f*sin(PI*t).toFloat())
-        if(!inBinder) c.rotate(deck.roll(d)*(1-t))
+        if(!inBinder) c.rotate(deck.rotation(selected,d)*(1-t))
         c.scale(scale,scale*(if(arcane && art.medal.count!=0) 1.11f else 1f))
         if(inBinder && art.medal.count==0) {
             val opacity=(t/.48f).coerceIn(0f,1f)

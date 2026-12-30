@@ -120,13 +120,52 @@ fun subThirty(meters:Double?,seconds:Double?) =
 
 // Position and velocity are measured in card slots and slots per second.
 class DeckMotion(var groove:Boolean=false) {
-    private var tilt=0f
-    private var spin=0f
-    fun roll(d:Float)=if(groove) d*14f+tilt*(1f+.14f*abs(d)) else 0f
 
-    // Couple angular lag to the wheel's acceleration. Braking sends each
-    // card past its radial orientation before the torsion spring settles.
-    private fun grooveStep(dt:Float,held:Boolean):Boolean {
+    // Sample the drive along the fan. A card keeps its own spring when
+    // crossing the centre or reversing, so changing leaders never jumps.
+    private class Follower(var position:Float) {
+        var velocity=0f
+        var recoil=0f
+        var recoilSpeed=0f
+        var angle=0f
+        var angularSpeed=0f
+
+        fun step(goal:Float,h:Float,rank:Float):Boolean {
+            val damping=1.9f-.22f*rank
+            val acceleration=46f*46f*(goal-position)-damping*46f*velocity
+            velocity+=h*acceleration
+            position+=h*velocity
+            // Carry a little momentum past the neighbour as the drive brakes.
+            val brake=if(acceleration*velocity<0f) -acceleration.coerceIn(-40f,40f) else 0f
+            recoilSpeed+=h*(brake*rank*.29f-225f*recoil-12f*recoilSpeed)
+            recoil+=h*recoilSpeed
+            angularSpeed+=h*(acceleration.coerceIn(-180f,180f)*7f-360f*angle-15f*angularSpeed)
+            angle+=h*angularSpeed
+            return abs(recoil)>.0005f || abs(recoilSpeed)>.01f || abs(position-goal)>.0005f || abs(velocity)>.01f ||
+                abs(angle)>.015f || abs(angularSpeed)>.1f
+        }
+    }
+    private var followers=emptyArray<Follower>()
+    private val history=FloatArray(64)
+    private var cursor=0
+    private var direction=0f
+    private var interval=0f
+    fun distance(i:Int)=i-(if(groove) followers.getOrNull(i)?.let { it.position+it.recoil } ?: value else value)
+    fun rotation(i:Int,d:Float)=if(groove) 14f*d+(followers.getOrNull(i)?.angle ?: 0f) else 0f
+    fun grab() {
+        if(!groove) stop() else {
+            snap.target=value
+            snap.speed=0f
+        }
+    }
+
+    private fun grooveStep(dt:Float,held:Boolean,last:Int):Boolean {
+        if(followers.isEmpty() && value==snap.target && snap.speed==0f) return false
+        if(followers.size!=last+1) followers=Array(last+1) { Follower(value) }
+        val intent=snap.target-value
+        if(direction==0f || held && abs(intent)>.04f || intent*direction<-.28f)
+            direction=sign(intent)
+        var active=false
         val n=ceil(dt*240).toInt().coerceAtLeast(1)
         val h=dt/n
         repeat(n) {
@@ -134,10 +173,24 @@ class DeckMotion(var groove:Boolean=false) {
             val acceleration=rate*rate*(snap.target-value)-rate*(if(held) 1.95f else 1.48f)*snap.speed
             snap.speed+=h*acceleration
             snap.value+=h*snap.speed
-            spin+=h*(acceleration.coerceIn(-220f,220f)*6f-280f*tilt-13f*spin)
-            tilt+=h*spin
+            // Fixed time samples keep the neighbour delay independent of refresh rate.
+            interval+=h
+            while(interval>=.004f) {
+                interval-=.004f
+                cursor=(cursor+1) and 63
+                history[cursor]=value-snap.speed*interval
+            }
+            for(i in followers.indices) {
+                val rank=(3f+direction*(i-value)).coerceIn(0f,4.5f)
+                // Shorten the delay during fast travel to keep the fan together.
+                val lag=rank*7f/(1f+.075f*abs(snap.speed))
+                val whole=lag.toInt()
+                val recent=history[(cursor-whole) and 63]
+                val older=history[(cursor-whole-1) and 63]
+                active=followers[i].step(recent+(older-recent)*(lag-whole),h,rank) || active
+            }
         }
-        if(abs(value-snap.target)>.0005f || abs(snap.speed)>.01f || abs(tilt)>.015f || abs(spin)>.1f) return true
+        if(active || history.any { abs(it-snap.target)>.0005f } || abs(value-snap.target)>.0005f || abs(snap.speed)>.01f) return true
         stop(snap.target)
         return false
     }
@@ -146,8 +199,10 @@ class DeckMotion(var groove:Boolean=false) {
     val value get()=snap.value
     private var coast=false
     fun stop(at:Float=value) {
-        tilt=0f
-        spin=0f
+        followers=emptyArray()
+        history.fill(at)
+        interval=0f
+        direction=0f
         snap.value=at
         snap.target=at
         snap.speed=0f
@@ -168,7 +223,7 @@ class DeckMotion(var groove:Boolean=false) {
         snap.target=round((snap.target+v*.12f).coerceIn(0f,end))
     }
     fun advance(dt:Float,held:Boolean,last:Int):Boolean {
-        if(groove) return grooveStep(dt,held)
+        if(groove) return grooveStep(dt,held,last)
         if(!coast) return snap.advance(dt,held)
         val end=last.coerceAtLeast(0).toFloat()
         // Keep the same coasting distance but give each flip at least five
