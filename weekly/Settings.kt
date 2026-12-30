@@ -191,6 +191,21 @@ class Settings : Activity() {
         }
         select(themes.getBoolean("arcane",true))
         appearance.add(row,14,false)
+        appearance.add(Switch(this).apply {
+            text="Preview milestone unlock"
+            textSize=16f
+            minHeight=dp(52)
+            setTextColor(Color.WHITE)
+            thumbTintList=android.content.res.ColorStateList.valueOf(ORANGE)
+            isSaveEnabled=false
+            setOnCheckedChangeListener { _,enabled ->
+                if(enabled) {
+                    Unlocks.preview(this@Settings)
+                    postDelayed({ isChecked=false },450)
+                }
+            }
+        },10)
+        appearance.add(label("Debug preview · Random tier with sample data. Your collection stays unchanged.",13,0xffb6b6ba.toInt()))
         page.add(appearance,16)
         software(page,badge,scroll)
         setContentView(scroll)
@@ -534,6 +549,7 @@ class Settings : Activity() {
                     requireNotNull(contentResolver.openInputStream(dest)).use {
                         Restore.full(it,selected,filesDir,::saveStores)
                     }
+                    if(Part.CARDS in selected) getSharedPreferences("milestone-celebrations",0).edit().clear().apply()
                     refresh=true
                     "Restored ${selected.size} of 5 categories."
                 } else if(code==DISTANCES+100) {

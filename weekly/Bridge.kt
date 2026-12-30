@@ -38,3 +38,5 @@ external fun layerWidth(layer:Any):Float
 external fun sectionTick(view:android.view.View)
 
 external fun backupState(screen:Any,context:android.content.Context):Stores
+external fun openAwards(screen:Any)
+external fun screenCards(screen:Any,context:android.content.Context):List<Medal>?

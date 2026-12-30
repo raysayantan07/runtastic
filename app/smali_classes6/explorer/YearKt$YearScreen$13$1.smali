@@ -1960,7 +1960,45 @@
 
     move-object/from16 v0, p0
 
-    invoke-static {v0}, Lexplorer/Achievements;->rememberScreen(Ljava/lang/Object;)V
+    iget-object v1,v0,Lexplorer/YearKt$YearScreen$13$1;->$view:Landroid/view/View;
+    const/4 v2, 0x1
+    iget-object v3,v0,Lexplorer/YearKt$YearScreen$13$1;->$busy$delegate:Landroidx/compose/runtime/MutableState;
+    invoke-interface {v3}, Landroidx/compose/runtime/State;->getValue()Ljava/lang/Object;
+    move-result-object v3
+    check-cast v3, Ljava/lang/Boolean;
+    invoke-virtual {v3}, Ljava/lang/Boolean;->booleanValue()Z
+    move-result v3
+    if-nez v3, :awardBusy
+    iget-object v3,v0,Lexplorer/YearKt$YearScreen$13$1;->$editWeek$delegate:Landroidx/compose/runtime/MutableState;
+    invoke-interface {v3}, Landroidx/compose/runtime/State;->getValue()Ljava/lang/Object;
+    move-result-object v3
+    check-cast v3, Ljava/lang/Boolean;
+    invoke-virtual {v3}, Ljava/lang/Boolean;->booleanValue()Z
+    move-result v3
+    if-nez v3, :awardBusy
+    iget-object v3,v0,Lexplorer/YearKt$YearScreen$13$1;->$expanded$delegate:Landroidx/compose/runtime/MutableState;
+    invoke-interface {v3}, Landroidx/compose/runtime/State;->getValue()Ljava/lang/Object;
+    move-result-object v3
+    check-cast v3, Ljava/lang/Boolean;
+    invoke-virtual {v3}, Ljava/lang/Boolean;->booleanValue()Z
+    move-result v3
+    if-nez v3, :awardBusy
+    iget-object v3,v0,Lexplorer/YearKt$YearScreen$13$1;->$recovery$delegate:Landroidx/compose/runtime/MutableState;
+    invoke-interface {v3}, Landroidx/compose/runtime/State;->getValue()Ljava/lang/Object;
+    move-result-object v3
+    if-nez v3, :awardBusy
+    # Observe new or replaced Samsung months and race records in this Compose scope.
+    iget-object v3,v0,Lexplorer/YearKt$YearScreen$13$1;->$loaded:Landroidx/compose/runtime/snapshots/SnapshotStateMap;
+    invoke-virtual {v3}, Landroidx/compose/runtime/snapshots/SnapshotStateMap;->toMap()Ljava/util/Map;
+    iget-object v3,v0,Lexplorer/YearKt$YearScreen$13$1;->$recordings:Landroidx/compose/runtime/snapshots/SnapshotStateMap;
+    invoke-virtual {v3}, Landroidx/compose/runtime/snapshots/SnapshotStateMap;->toMap()Ljava/util/Map;
+    iget-object v3,v0,Lexplorer/YearKt$YearScreen$13$1;->$races:Lexplorer/RaceBook;
+    invoke-virtual {v3}, Lexplorer/RaceBook;->getEntries()Landroidx/compose/runtime/snapshots/SnapshotStateList;
+    move-result-object v3
+    invoke-virtual {v3}, Landroidx/compose/runtime/snapshots/SnapshotStateList;->toList()Ljava/util/List;
+    const/4 v2, 0x0
+    :awardBusy
+    invoke-static {v0,v1,v2}, Lexplorer/Achievements;->rememberScreen(Ljava/lang/Object;Landroid/view/View;Z)V
     move-object/from16 v1, p1
 
     move-object/from16 v14, p2

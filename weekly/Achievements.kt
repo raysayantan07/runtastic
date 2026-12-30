@@ -91,8 +91,22 @@ object Achievements {
         return list to partial
     }
     private var host=java.lang.ref.WeakReference<Any>(null)
-    @JvmStatic fun rememberScreen(screen:Any) {
+    @JvmStatic fun rememberScreen(screen:Any,view:View,blocked:Boolean) {
         if(host.get()!==screen) host=java.lang.ref.WeakReference(screen)
+        Unlocks.observe(view,blocked)
+    }
+    internal fun screen()=host.get()
+    internal fun visit() {
+        val screen=host.get() ?: return
+        openAwards(screen)
+        val row=sectionsView.get()
+        if(row!=null && row.isAttachedToWindow) row.select(1) else ShelfFlight.go(1)
+    }
+    private var sectionsView=java.lang.ref.WeakReference<Sections>(null)
+    @JvmStatic fun current(races:List<*>,days:HeatMap,goals:List<RunAim>,best:Int,plans:List<Program>,
+        records:Map<java.time.YearMonth,Map<java.time.LocalDate,List<SessionRef>>>,breaks:List<BreakDays>,context:Context):List<Medal>? {
+        val (list,partial)=evaluate(context,races,days,goals,best,plans,records,breaks)
+        return if(partial && list?.none { it.count>0 }==true) null else list
     }
     fun progress(context:Context)=backupState(requireNotNull(host.get()),context)
 
@@ -129,7 +143,7 @@ object Achievements {
         return days.values.sortedBy { it.date }
     }
     @JvmStatic fun card():(Context)->View = { FoilCard(it) }
-    @JvmStatic fun sections():(Context)->View = { Sections(it) }
+    @JvmStatic fun sections():(Context)->View = { ctx -> Sections(ctx).also { sectionsView=java.lang.ref.WeakReference(it) } }
 }
 
 private class Sections(ctx:Context):LinearLayout(ctx) {
@@ -182,7 +196,7 @@ private class Sections(ctx:Context):LinearLayout(ctx) {
             setTextColor(colors.evaluate(strength,0xff858585.toInt(),0xffffac10.toInt()) as Int)
         }
     }
-    private fun select(index:Int,speed:Float=0f) {
+    fun select(index:Int,speed:Float=0f) {
         if(index!=tactile) {
             sectionTick(this)
             tactile=index
@@ -271,6 +285,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
     }
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+        ShelfFlight.bind(this)
         paper.attach()
         if(!arcane) cache=CardCache(this)
         cards.take(5).forEach { cache?.get(it) }
@@ -488,6 +503,51 @@ internal class FoilCard(ctx:Context):View(ctx) {
     var partial=false
     private var all=listOf<Medal>()
     private var cards=listOf<Medal>()
+    private var prizeTotal=0
+    private var inserting:Medal?=null
+    private var insertionTime=0f
+    private var destination=-1
+    private var launchIndex=0
+    private var landing=1f
+    private fun advanceInsertion(dt:Float) {
+        val incoming=Unlocks.arrival
+        if(incoming==null) {
+            if(inserting!=null) {
+                inserting=null
+                destination=-1
+                landing=1f
+                deck.release(0f,cards.lastIndex)
+            }
+            return
+        }
+        if(all.isEmpty() || inBinder || gallery.selected>=0) return
+        if(inserting!==incoming) {
+            val deckCards=galleryCards(all).toMutableList()
+            if(incoming.serial==0) deckCards.add(deckCards.size/2,incoming)
+            destination=deckCards.indexOfFirst { if(incoming.serial==0) it===incoming else it.serial==incoming.serial }
+            if(destination<0) return
+            cards=deckCards
+            inserting=incoming
+            insertionTime=0f
+            landing=0f
+            launchIndex=AwardFlight.start(destination,cards.lastIndex)
+            deck.stop(launchIndex.toFloat())
+            dragging=false
+        }
+        if(!ShelfFlight.flight.settled || !hasWindowFocus()) return
+        insertionTime+=dt
+        val spin=AwardFlight.spin(insertionTime)
+        deck.stop(launchIndex+(destination-launchIndex)*spin)
+        landing=AwardFlight.insert(insertionTime-1.12f)
+        if(insertionTime>2.1f) {
+            deck.stop(destination.toFloat())
+            performHapticFeedback(if(android.os.Build.VERSION.SDK_INT>=30) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.VIRTUAL_KEY)
+            landing=1f
+            inserting=null
+            destination=-1
+            Unlocks.landed()
+        }
+    }
     private var pending:List<Medal>?=null
     private val headerY get()=34f*dp
     private val small get()=if(arcane) min(width*.30f,height*.38f) else min(width*.55f,height*.42f)
@@ -499,7 +559,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
     private fun limit(x:Float)=x.coerceIn(0f,cards.lastIndex.coerceAtLeast(0).toFloat())
     private fun index()=limit(deck.value).roundToInt()
     fun records(list:List<Medal>) {
-        if(gallery.selected>=0) { pending=list; return }
+        if(gallery.selected>=0 || inserting!=null) { pending=list; return }
         if(list==all) return
         val key=cards.getOrNull(index())?.let { it.family to it.title }
         all=list
@@ -553,7 +613,6 @@ internal class FoilCard(ctx:Context):View(ctx) {
     init {
         isClickable=true
         contentDescription="Milestones. Swipe to browse. Tap the count for locked cards."
-        ShelfFlight.bind(this)
     }
     override fun performClick():Boolean {
         super.performClick()
@@ -569,7 +628,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
     override fun onTouchEvent(e:MotionEvent):Boolean {
         if(e.actionMasked==MotionEvent.ACTION_DOWN) held=false
         if(held) return true
-        if(!ShelfFlight.flight.settled || gallery.closing || (inBinder && spread.value!=1f)) return true
+        if(inserting!=null || !ShelfFlight.flight.settled || gallery.closing || (inBinder && spread.value!=1f)) return true
         if(gallery.selected<0) {
             when(e.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
@@ -725,7 +784,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
         c.concat(matrix)
         when {
             art.medal.count==0 -> if(part==1) drawLocked(c,caption,art.medal)
-            arcane -> poster.draw(c,art.medal,all.size,part,stack || front,sy*side,sx,sweep)
+            arcane -> poster.draw(c,art.medal,if(prizeTotal>0) prizeTotal else all.size,part,stack || front,sy*side,sx,sweep)
             part==3 -> {
                 cache?.draw(c,cached!!,previewAlpha)
                 if(art.standard) art.previewLight(c,sy*side,sweep,previewAlpha)
@@ -766,6 +825,11 @@ internal class FoilCard(ctx:Context):View(ctx) {
         val before=index()
         val previousPosition=deck.value
         val previousFace=floor((motion.yaw.value+90f)/180f)
+        advanceInsertion(dt)
+        if(inserting==null && gallery.selected<0 && pending!=null) {
+            pending?.let { records(it) }
+            pending=null
+        }
         val moving=gallery.step(dt) or motion.tick(dt) or (!inBinder && gallery.selected<0 && deck.advance(dt,dragging,cards.lastIndex))
         if(before!=index()) {
             val direction=if(index()>before) 1 else -1
@@ -788,7 +852,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
         val fade=(1f-t*1.35f).coerceIn(0f,1f)
         sweep=((now-epoch)%8_000_000_000L)/8_000_000_000f
         removeCallbacks(wake)
-        if(moving || dragging || selected>=0 || scrolling || spreading || (inBinder && flipSlot>=0 && now-flipTime<1_200_000_000L)) postInvalidateOnAnimation()
+        if(inserting!=null || moving || dragging || selected>=0 || scrolling || spreading || (inBinder && flipSlot>=0 && now-flipTime<1_200_000_000L)) postInvalidateOnAnimation()
         else postDelayed(wake,50)
         hinge.update(deck.value)
         val center=index()
@@ -854,22 +918,26 @@ internal class FoilCard(ctx:Context):View(ctx) {
                     continue
                 }
                 val d=i-deck.value
+                if(i==destination && landing<=0f) continue
                 val path=entry.cards[j].value
                 if(path<=0f) continue
                 val depth=abs(d)
                 val alpha=fade*(if(arcane) ArcaneDeck.opacity(d) else (3.45f-depth).coerceIn(0f,1f))
                 if(alpha<=0f) continue
                 c.save()
+                if(i==destination) {
+                    c.translate(-width*1.12f*(1-landing),-small*.13f*sin(PI*landing).toFloat())
+                }
                 val travel=1f-path
                 val arc=if(path==1f) 0f else sin(PI*path).toFloat()
                 val lane=sign(d)
                 c.translate(width*1.38f*travel,small*(.12f*travel+(.13f*lane-.13f-.02f*j)*arc))
                 c.translate(width*.5f+offset(d)+sign(i.toFloat()-selected)*small*.55f*t,stackY(d)+small*.11f*t)
-                c.rotate((-11f+lane*6f)*arc)
+                c.rotate((-11f+lane*6f)*arc+if(i==destination) (landing-1)*14f else 0f)
                 art.medal=cards[i]
                 val scale=small/500*shrink(d)
                 c.scale(scale,scale*(if(arcane && art.medal.count!=0) 1.11f else 1f))
-                val yaw=stackYaw(i,d)+.36f*arc
+                val yaw=stackYaw(i,d)+.36f*arc+if(i==destination) (1-landing)*1.14f else 0f
                 cy=cos(yaw); sy=sin(yaw); cx=1f; sx=0f
                 if(j<6 && alpha>.1f) shadow(c)
                 if(abs(sy)>.15f) {
@@ -912,6 +980,22 @@ internal class FoilCard(ctx:Context):View(ctx) {
             c.restore()
             return
         }
+        raised(c,t)
+        c.restore()
+    }
+    fun prize(c:Canvas,medal:Medal,total:Int,size:Float,yaw:Float,time:Float) {
+        prizeTotal=total
+        art.medal=medal
+        cy=cos(yaw); sy=sin(yaw)
+        val pitch=.12f*sin(yaw)
+        cx=cos(pitch); sx=sin(pitch)
+        sweep=(time*.16f)%1f
+        c.save()
+        c.scale(size/500,size/500*(if(arcane) 1.11f else 1f))
+        if(abs(cy)>.01f) raised(c,1f) else plane(c,0f,0)
+        c.restore()
+    }
+    private fun raised(c:Canvas,t:Float) {
         aura.alpha=(t.coerceIn(0f,1f)*(if(art.rainbow) 195+60*abs(sy) else 85f)).toInt()
         aura.colorFilter=if(!arcane && art.standard) metalGlow[art.medal.level] else if(art.rainbow || sy>.24f) rose else if(sy<-.24f) ice else null
         if(art.medal.count>0) c.drawCircle(120*sy,-120*sx,520f,aura)
@@ -921,6 +1005,5 @@ internal class FoilCard(ctx:Context):View(ctx) {
             plane(c,19f,2)
             plane(c,31f,4)
         } else for(z in 5..15 step 2) plane(c,z.toFloat(),2)
-        c.restore()
     }
 }

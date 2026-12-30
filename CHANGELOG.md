@@ -1,5 +1,10 @@
 # Runtastic release history
 
+## 0.171
+- Newly earned milestones get a full-screen reveal with a spinning card, spring landing and congratulations. Existing awards are recorded quietly on first load.
+- View Milestones spins the carousel to the earned slot and brings the card in from the left.
+- Settings → Milestone Cards → Preview milestone unlock plays the sequence with a random sample tier without changing earned counts.
+
 ## 0.170
 - Build and validate the ZIP before opening the save picker. Reopen the saved copy and verify its size and SHA-256 digest before confirming success.
 - Ask before exporting available history when individual workout records could not be evaluated.

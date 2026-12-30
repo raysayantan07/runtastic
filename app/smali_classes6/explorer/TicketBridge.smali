@@ -778,3 +778,49 @@
     move-result-object v0
     return-object v0
 .end method
+
+.method public static screenCards(Ljava/lang/Object;Landroid/content/Context;)Ljava/util/List;
+    .locals 10
+    check-cast p0, Lexplorer/YearKt$YearScreen$13$1;
+    iget-object v8, p0, Lexplorer/YearKt$YearScreen$13$1;->$races:Lexplorer/RaceBook;
+    invoke-virtual {v8}, Lexplorer/RaceBook;->getEntries()Landroidx/compose/runtime/snapshots/SnapshotStateList;
+    move-result-object v2
+    iget-object v3,p0,Lexplorer/YearKt$YearScreen$13$1;->$loaded:Landroidx/compose/runtime/snapshots/SnapshotStateMap;
+    invoke-virtual {v3}, Landroidx/compose/runtime/snapshots/SnapshotStateMap;->toMap()Ljava/util/Map;
+    move-result-object v3
+    iget-object v4,p0,Lexplorer/YearKt$YearScreen$13$1;->$book:Lexplorer/GoalBook;
+    invoke-virtual {v4}, Lexplorer/GoalBook;->getItems()Ljava/util/List;
+    move-result-object v4
+    iget-object v5,p0,Lexplorer/YearKt$YearScreen$13$1;->$stats:Lexplorer/Consistency;
+    invoke-virtual {v5}, Lexplorer/Consistency;->getBest()I
+    move-result v5
+    iget-object v6,p0,Lexplorer/YearKt$YearScreen$13$1;->$plans:Landroidx/compose/runtime/snapshots/SnapshotStateList;
+    invoke-virtual {v6}, Landroidx/compose/runtime/snapshots/SnapshotStateList;->toList()Ljava/util/List;
+    move-result-object v6
+    iget-object v7,p0,Lexplorer/YearKt$YearScreen$13$1;->$recordings:Landroidx/compose/runtime/snapshots/SnapshotStateMap;
+    invoke-virtual {v7}, Landroidx/compose/runtime/snapshots/SnapshotStateMap;->toMap()Ljava/util/Map;
+    move-result-object v7
+    iget-object v8,p0,Lexplorer/YearKt$YearScreen$13$1;->$breaks$delegate:Landroidx/compose/runtime/MutableState;
+    invoke-interface {v8}, Landroidx/compose/runtime/State;->getValue()Ljava/lang/Object;
+    move-result-object v8
+    check-cast v8,Ljava/util/List;
+    move-object v9,p1
+    invoke-static/range {v2 .. v9}, Lexplorer/Achievements;->current(Ljava/util/List;Ljava/util/Map;Ljava/util/List;ILjava/util/List;Ljava/util/Map;Ljava/util/List;Landroid/content/Context;)Ljava/util/List;
+    move-result-object v0
+    return-object v0
+.end method
+
+.method public static openAwards(Ljava/lang/Object;)V
+    .locals 8
+    check-cast p0, Lexplorer/YearKt$YearScreen$13$1;
+    iget-object v0,p0,Lexplorer/YearKt$YearScreen$13$1;->$previews:Lexplorer/PreviewState;
+    iget-object v1,p0,Lexplorer/YearKt$YearScreen$13$1;->$scope:Lkotlinx/coroutines/CoroutineScope;
+    iget-object v2,p0,Lexplorer/YearKt$YearScreen$13$1;->$movement$delegate:Landroidx/compose/runtime/MutableState;
+    iget-object v3,p0,Lexplorer/YearKt$YearScreen$13$1;->$primary$delegate:Landroidx/compose/runtime/MutableIntState;
+    iget-object v4,p0,Lexplorer/YearKt$YearScreen$13$1;->$position$delegate:Landroidx/compose/runtime/MutableFloatState;
+    iget-object v5,p0,Lexplorer/YearKt$YearScreen$13$1;->$view:Landroid/view/View;
+    const/4 v6, 0x2
+    const/4 v7, 0x0
+    invoke-static/range {v0 .. v7}, Lexplorer/YearKt;->access$YearScreen$glide(Lexplorer/PreviewState;Lkotlinx/coroutines/CoroutineScope;Landroidx/compose/runtime/MutableState;Landroidx/compose/runtime/MutableIntState;Landroidx/compose/runtime/MutableFloatState;Landroid/view/View;IF)V
+    return-void
+.end method

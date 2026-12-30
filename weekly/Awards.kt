@@ -167,3 +167,7 @@ internal class ArcaneLabel(m:Medal,total:Int) {
             java.time.format.DateTimeFormatter.ofPattern("dd MMM yyyy",java.util.Locale.ENGLISH))
     }.getOrDefault(m.note) else m.note
 }
+
+internal fun newlyEarned(cards:List<Medal>,seen:Map<String,*>)=cards.filter {
+    it.serial>0 && it.count>((seen[it.serial.toString()] as? Int) ?: 0)
+}

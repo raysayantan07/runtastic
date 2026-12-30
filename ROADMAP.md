@@ -1,6 +1,7 @@
 # Priorities
 
 ## Confirmed
+- Check the reveal on a real unlock, simultaneous awards, Back and the Settings preview in both card themes on device.
 - Verify backup creation and readback with Samsung My Files and cloud storage on device.
 - Verify Settings layout, photo restore, race links and progress after Samsung sync on a physical device.
 - Explore account binding only if Samsung provides a reliable authorized identity.

@@ -320,3 +320,24 @@ object ArcaneDeck {
         return (at+n).takeIf { it in 0..last } ?: -1
     }
 }
+
+// Unit step response of a damped oscillator, sampled by elapsed time.
+object AwardFlight {
+    fun spring(seconds:Float,frequency:Float,damping:Float):Float {
+        if(seconds<=0f) return 0f
+        val decay=frequency*damping
+        val w=frequency*sqrt(1f-damping*damping)
+        return 1f-exp(-decay*seconds)*(cos(w*seconds)+decay/w*sin(w*seconds))
+    }
+    fun drop(t:Float)=spring(t-.36f,6.3f,.72f)
+    fun yaw(t:Float):Float {
+        val x=((t-.36f)/1.86f).coerceIn(0f,1f)
+        return -6.2831853f*(1-x)*(1-x)*(1+1.35f*x)
+    }
+    fun insert(t:Float)=spring(t,10f,.76f)
+    fun start(index:Int,last:Int)=if(index>=last-index) max(0,index-7) else min(last,index+7)
+    fun spin(t:Float):Float {
+        val x=(t/1.12f).coerceIn(0f,1f)
+        return x*x*(3-2*x)
+    }
+}
