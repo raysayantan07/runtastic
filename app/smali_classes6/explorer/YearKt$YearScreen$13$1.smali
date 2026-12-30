@@ -3591,6 +3591,14 @@
 
     move-result v2
 
+    iget v3, v0, Lexplorer/YearKt$YearScreen$13$1;->$active:I
+    iget-object v5, v0, Lexplorer/YearKt$YearScreen$13$1;->$book:Lexplorer/GoalBook;
+    invoke-virtual {v5}, Lexplorer/GoalBook;->getItems()Ljava/util/List;
+    move-result-object v5
+    invoke-interface {v5}, Ljava/util/List;->isEmpty()Z
+    move-result v5
+    invoke-static {v3, v2, v5}, Lexplorer/FooterDrag;->bind(IZZ)V
+
     invoke-static {v2}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
 
     move-result-object v2

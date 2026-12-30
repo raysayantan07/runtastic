@@ -1,6 +1,6 @@
 # Runtastic · Android running companion
 
-Version 0.171 (code 171), updater introduced in 0.142, migration baseline 0.141, formerly Running Explorer. The goal is an expressive, quick way to plan training, review workouts and remember races without manually copying Samsung Health data.
+Version 0.172 (code 172), updater introduced in 0.142, migration baseline 0.141, formerly Running Explorer. The goal is an expressive, quick way to plan training, review workouts and remember races without manually copying Samsung Health data.
 
 Unlocks observes loaded records and local changes. First evaluation seeds per-card counts in milestone-celebrations. The full-screen award dialog uses the selected renderer and an in-memory snapshot for the outgoing transition. The Settings preview is temporary and excluded from saved awards.
 My Achievements shares the footer departure with Races. ShelfFlight overlaps the two sections and reuses the individual milestone springs for footer navigation.
@@ -15,3 +15,5 @@ Milestones caches preview artwork off the UI thread and preloads in the swipe di
 Progress is visible through completions, streaks, goals and race finishes. The recovered project includes a runner and island renderer. A separate XP economy, level rules, journey stages and achievement persistence have not been verified. Preserve any existing data and do not invent these mechanics.
 
 The recovered native app combines Jetpack Compose, Android Views, Kotlin extensions, smali and precompiled libraries. Samsung Health reads are lifecycle and demand driven with cached history. Changing carousel tabs alone does not force a refresh. Historical access depends on permissions. Settings uses orange actions and one unencrypted ZIP for plans, races, edits, earned milestones and daily streak history. ZIPs are staged in private cache before opening the document picker and verified by readback. Selective restore replaces chosen stores. Live data can still earn progress. Samsung account identity is unavailable. Priorities are reproducible releases, safe Android updates, physical-device validation and smooth first-tap motion.
+
+FooterDrag.kt coordinates the YearScreen footer and WeeklyPlan layers using screen-space movement. FooterMotion handles release decisions. Empty Goals and Achievements keep their direct actions.

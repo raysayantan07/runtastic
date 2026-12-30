@@ -118,6 +118,8 @@
     invoke-virtual {v1}, Ljava/lang/Number;->floatValue()F
 
     move-result v1
+    invoke-static {v1}, Lexplorer/FooterDrag;->flight(F)F
+    move-result v1
 
     const/high16 v2, 0x3f800000    # 1.0f
 

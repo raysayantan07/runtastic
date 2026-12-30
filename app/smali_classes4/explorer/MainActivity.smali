@@ -283,3 +283,11 @@
     .line 368
     return-void
 .end method
+
+.method public dispatchTouchEvent(Landroid/view/MotionEvent;)Z
+    .locals 1
+    invoke-static {p1}, Lexplorer/FooterDrag;->touch(Landroid/view/MotionEvent;)V
+    invoke-super {p0,p1}, Landroidx/activity/ComponentActivity;->dispatchTouchEvent(Landroid/view/MotionEvent;)Z
+    move-result v0
+    return v0
+.end method

@@ -341,3 +341,24 @@ object AwardFlight {
         return x*x*(3-2*x)
     }
 }
+
+class FooterMotion {
+    var progress=0f
+        private set
+    private var peak=0f
+    fun start(value:Float) {
+        progress=value.coerceIn(0f,1f)
+        peak=progress
+    }
+    fun move(delta:Float) {
+        progress=(progress+delta).coerceIn(0f,1f)
+        if(progress>peak || delta>0 && peak-progress>.12f) peak=progress
+    }
+    fun destination(velocityY:Float,initial:Boolean,cancel:Boolean)=when {
+        cancel -> initial
+        velocityY>500f -> false
+        velocityY< -500f -> true
+        peak-progress>.12f -> false
+        else -> progress>=.5f
+    }
+}

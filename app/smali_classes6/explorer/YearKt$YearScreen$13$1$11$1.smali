@@ -97,6 +97,8 @@
     invoke-virtual {v0}, Ljava/lang/Number;->floatValue()F
 
     move-result v0
+    invoke-static {v0}, Lexplorer/FooterDrag;->reveal(F)F
+    move-result v0
 
     const/4 v1, 0x0
 

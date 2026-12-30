@@ -168,6 +168,8 @@
     invoke-virtual {v3}, Ljava/lang/Number;->floatValue()F
 
     move-result v3
+    invoke-static {v3}, Lexplorer/FooterDrag;->weekly(F)F
+    move-result v3
 
     const/high16 v4, 0x3f800000    # 1.0f
 
@@ -266,6 +268,8 @@
 
     invoke-virtual {v5}, Ljava/lang/Number;->floatValue()F
 
+    move-result v5
+    invoke-static {v5}, Lexplorer/FooterDrag;->weekly(F)F
     move-result v5
 
     mul-float/2addr v5, v7
@@ -528,6 +532,8 @@
 
     invoke-virtual {v7}, Ljava/lang/Number;->floatValue()F
 
+    move-result v7
+    invoke-static {v7}, Lexplorer/FooterDrag;->weekly(F)F
     move-result v7
 
     const/high16 v8, 0x40400000    # 3.0f

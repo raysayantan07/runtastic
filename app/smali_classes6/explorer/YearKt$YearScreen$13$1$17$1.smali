@@ -266,6 +266,15 @@
     invoke-static {v1, v2}, Lexplorer/YearKt;->access$YearScreen$lambda$103(Landroidx/compose/runtime/MutableFloatState;F)V
 
     .line 667
+    invoke-static {v0}, Lexplorer/FooterDrag;->release(F)I
+    move-result v1
+    const/4 v2, 0x2
+    if-eq v1, v2, :oldFooter
+    if-eqz v1, :cond_6
+    if-ltz v1, :cond_1
+    goto :cond_2
+
+    :oldFooter
     const/high16 v1, -0x3c060000    # -500.0f
 
     cmpg-float v1, v0, v1

@@ -1,5 +1,8 @@
 # Runtastic release history
 
+## 0.172
+- Drag the footer to move it and disperse the upper elements together. Reverse the drag or flick down to bring them back. Flick up to finish opening.
+
 ## 0.171
 - Newly earned milestones get a full-screen reveal with a spinning card, spring landing and congratulations. Existing awards are recorded quietly on first load.
 - View Milestones spins the carousel to the earned slot and brings the card in from the left.

@@ -199,6 +199,8 @@
     mul-float/2addr v8, v2
 
     add-float/2addr v1, v8
+    invoke-static {v0, v1}, Lexplorer/FooterDrag;->measure(FF)F
+    move-result v0
 
     neg-float v1, v1
 

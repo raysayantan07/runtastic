@@ -176,6 +176,7 @@
     const/4 v1, 0x0
 
     invoke-interface {v0, v1}, Landroidx/compose/runtime/MutableFloatState;->setFloatValue(F)V
+    invoke-static {}, Lexplorer/FooterDrag;->begin()V
 
     sget-object v0, Lkotlin/Unit;->INSTANCE:Lkotlin/Unit;
 

@@ -100,6 +100,7 @@
     add-float/2addr v1, p1
 
     invoke-interface {v0, v1}, Landroidx/compose/runtime/MutableFloatState;->setFloatValue(F)V
+    invoke-static {}, Lexplorer/FooterDrag;->drag()V
 
     return-void
 .end method

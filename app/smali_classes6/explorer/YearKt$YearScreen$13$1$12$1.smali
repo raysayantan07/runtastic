@@ -123,6 +123,8 @@
     invoke-virtual {v0}, Ljava/lang/Number;->floatValue()F
 
     move-result v0
+    invoke-static {v0}, Lexplorer/FooterDrag;->reveal(F)F
+    move-result v0
 
     const/4 v1, 0x0
 
@@ -197,6 +199,8 @@
 
     invoke-virtual {v1}, Ljava/lang/Number;->floatValue()F
 
+    move-result v1
+    invoke-static {v1}, Lexplorer/FooterDrag;->reveal(F)F
     move-result v1
 
     sub-float/2addr v0, v1
