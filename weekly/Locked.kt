@@ -53,9 +53,16 @@ internal fun milestoneWindow(anchor:View,headerY:Float,items:List<Medal>,partial
     val close=label("×",24f,Color.WHITE).apply { gravity=Gravity.CENTER;contentDescription="Close" }
     head.addView(close,dp(46),dp(48))
     body.addView(head,-1,dp(60))
-    val list=LinearLayout(ctx).apply {
+    fun column()=LinearLayout(ctx).apply {
         orientation=LinearLayout.VERTICAL
         setPadding(dp(20),0,dp(20),dp(22))
+    }
+    var list=column()
+    fun scrollPage(content:LinearLayout)=ScrollView(ctx).apply {
+        isVerticalFadingEdgeEnabled=true
+        setFadingEdgeLength(dp(22))
+        isVerticalScrollBarEnabled=false
+        addView(content)
     }
     fun note(value:String) {
         list.addView(label(value,13f,muted).apply { setPadding(0,0,0,dp(12)) })
@@ -67,9 +74,31 @@ internal fun milestoneWindow(anchor:View,headerY:Float,items:List<Medal>,partial
         list.addView(line)
     }
     fun divider()=list.addView(View(ctx).apply { setBackgroundColor(0xff35353c.toInt()) },-1,dp(1))
-    if(partial) note("Partial history · Some workout records are unavailable.")
+    if(partial && !yearly) note("Partial history · Some workout records are unavailable.")
     if(yearly) {
-        note("Repeat awards count each year. Cards marked “Recorded” use the year Runtastic first announced the unlock.")
+        shell.setBackgroundColor(Color.BLACK)
+        val rail=LinearLayout(ctx)
+        val tabs=HorizontalScrollView(ctx).apply {
+            isHorizontalScrollBarEnabled=false
+            setPadding(dp(14),0,dp(14),0)
+            addView(rail)
+        }
+        val pages=LinearLayout(ctx)
+        val pager=YearPager(ctx,pages)
+        body.addView(tabs,-1,dp(54))
+        body.addView(pager,LinearLayout.LayoutParams(-1,0,1f))
+        pager.selected={ index ->
+            for(i in 0 until rail.childCount) {
+                val tab=rail.getChildAt(i) as TextView
+                tab.isSelected=i==index
+                tab.setTextColor(if(tab.isSelected) Color.BLACK else muted)
+                tab.background=GradientDrawable().apply {
+                    cornerRadius=dp(24).toFloat()
+                    setColor(if(tab.isSelected) accent else 0xff202025.toInt())
+                }
+                if(tab.isSelected) tabs.smoothScrollTo(tab.left+(tab.width-tabs.width)/2,0)
+            }
+        }
         val recorded=ctx.getSharedPreferences("milestone-celebrations",0)
         val groups=mutableMapOf<Int,MutableList<Medal>>()
         for(m in owned) {
@@ -78,12 +107,25 @@ internal fun milestoneWindow(anchor:View,headerY:Float,items:List<Medal>,partial
             }
             for(i in 0 until m.count) groups.getOrPut(years.getOrElse(i){0}) { mutableListOf() }.add(m)
         }
-        if(groups.isEmpty()) note("Your first milestone will appear here.")
+        if(groups.isEmpty()) groups[java.time.Year.now().value]=mutableListOf()
         for((year,awards) in groups.toSortedMap(reverseOrder())) {
-            divider()
-            row(if(year==0) "YEAR UNKNOWN" else year.toString(),"${awards.size} unlocked",true)
-            if(year==0) note("These cards have no recorded qualifying year.")
+            val index=pages.childCount
+            val name=if(year==0) "UNDATED" else year.toString()
+            rail.addView(label(name,18f,muted,true).apply {
+                gravity=Gravity.CENTER
+                setPadding(dp(20),0,dp(20),0)
+                setOnClickListener { pager.go(index) }
+            },LinearLayout.LayoutParams(-2,dp(46)).apply { marginEnd=dp(8) })
+            list=column()
+            pages.addView(scrollPage(list),1,-1)
+            list.addView(label(awards.size.toString(),64f,Color.WHITE,true))
+            note(if(year==0) "Unlocks with no recorded year" else if(awards.isEmpty()) "Your first milestone will appear here." else
+                "Unlocked in "+name+"  ·  "+awards.distinctBy { it.serial }.size+" unique cards")
+            if(partial) note("Partial history · Some workout records are unavailable.")
+            if(year>0 && awards.any { it.years().isEmpty() }) note("Recorded uses the year the app first announced the award.")
+
             for((m,copies) in awards.groupBy { it.serial }.values.map { it.first() to it.size }) {
+                divider()
                 row(m.legacyTitle+(if(copies>1) "  ×$copies" else ""),m.metal)
                 note(m.category+when(m.family) {
                     "PB" -> "   ·   ${m.result}   ·   ${m.note.substringAfterLast('/').trim()}"
@@ -92,6 +134,7 @@ internal fun milestoneWindow(anchor:View,headerY:Float,items:List<Medal>,partial
                 })
             }
         }
+        pager.selected(0)
     } else {
         val categories=cards.groupBy { it.category }
         val hidden=categories.values.filter { group -> group.first().secret && group.none { it.count>0 } }.flatten()
@@ -112,12 +155,7 @@ internal fun milestoneWindow(anchor:View,headerY:Float,items:List<Medal>,partial
             list.addView(View(ctx),-1,dp(14))
         }
     }
-    body.addView(ScrollView(ctx).apply {
-        isVerticalFadingEdgeEnabled=true
-        setFadingEdgeLength(dp(22))
-        isVerticalScrollBarEnabled=false
-        addView(list)
-    },LinearLayout.LayoutParams(-1,0,1f))
+    if(!yearly) body.addView(scrollPage(list),LinearLayout.LayoutParams(-1,0,1f))
     shell.addView(body)
     val badge=label(count,17f,accent,true).apply { gravity=Gravity.CENTER }
     shell.addView(badge,FrameLayout.LayoutParams(-1,dp(40),Gravity.TOP))
@@ -126,9 +164,10 @@ internal fun milestoneWindow(anchor:View,headerY:Float,items:List<Medal>,partial
     var progress=0f
     var closing=false
     val dialog=object:Dialog(ctx,android.R.style.Theme_Material_NoActionBar_Fullscreen) {
+        override fun cancel() { close.performClick() }
         override fun onBackPressed() { close.performClick() }
     }
-    shell.outlineProvider=object:ViewOutlineProvider() {
+    if(!yearly) shell.outlineProvider=object:ViewOutlineProvider() {
         override fun getOutline(v:View,o:Outline) {
             val inset=((v.width-dp(100))*(1-progress)*.5f).toInt().coerceAtLeast(0)
             val bottom=(dp(40)+(v.height-dp(40))*progress).toInt()
@@ -136,7 +175,7 @@ internal fun milestoneWindow(anchor:View,headerY:Float,items:List<Medal>,partial
         }
     }
     root.addView(shell,FrameLayout.LayoutParams(-1,-1,Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply {
-        leftMargin=dp(16); rightMargin=dp(16)
+        if(!yearly) { leftMargin=dp(16); rightMargin=dp(16) }
     })
     val animator=android.animation.ValueAnimator.ofFloat(0f,1f)
     fun animate(open:Boolean) {
@@ -154,11 +193,11 @@ internal fun milestoneWindow(anchor:View,headerY:Float,items:List<Medal>,partial
             val visible=((p-.42f)/.58f).coerceIn(0f,1f)
             shell.pivotY=0f
             shell.pivotX=shell.width*.5f
-            shell.scaleX=1f+(progress-p)
+            shell.scaleX=if(yearly) 1f else 1f+(progress-p)
             shell.scaleY=shell.scaleX
-            shell.translationY=if(yearly) root.height*.12f*(1-progress) else 0f
-            shell.alpha=if(yearly) p else 1f
-            body.alpha=visible
+            shell.translationY=if(yearly) root.height*(1-progress) else 0f
+            shell.alpha=if(yearly) (p*4f).coerceAtMost(1f) else 1f
+            body.alpha=if(yearly) 1f else visible
             body.translationY=dp(18)*(1-progress)
             badge.alpha=if(yearly) 0f else (1-p*3).coerceAtLeast(0f)
             root.setBackgroundColor(Color.argb((175*p).toInt(),0,0,0))
@@ -180,12 +219,16 @@ internal fun milestoneWindow(anchor:View,headerY:Float,items:List<Medal>,partial
             val at=IntArray(2)
             root.getLocationOnScreen(at)
             val params=shell.layoutParams as FrameLayout.LayoutParams
-            params.height=(root.height*(if(yearly) .76f else .5f)).toInt()
+            params.height=(root.height*(if(yearly) 1f else .5f)).toInt()
             params.topMargin=if(yearly) (root.height-params.height)/2 else (source[1]+headerY-at[1]-dp(20)).toInt().coerceIn(0,root.height-params.height)
             shell.layoutParams=params
             shell.visibility=View.VISIBLE
             animate(true)
         }
+    }
+    if(yearly) shell.setOnApplyWindowInsetsListener { v,ins ->
+        v.setPadding(ins.systemWindowInsetLeft,ins.systemWindowInsetTop,ins.systemWindowInsetRight,ins.systemWindowInsetBottom)
+        ins
     }
     dialog.show()
     dialog.window?.setLayout(-1,-1)
@@ -215,4 +258,53 @@ internal fun drawLocked(c:Canvas,p:Paint,m:Medal) {
     p.color=0xff85858e.toInt()
     p.textSize=38f
     c.drawText(m.metal,0f,266f,p)
+}
+
+// Let the vertical list own vertical drags. Snap horizontal movement to one
+// year and keep each page's vertical position when switching years.
+private class YearPager(ctx:Context,private val pages:LinearLayout):HorizontalScrollView(ctx) {
+    var selected:(Int)->Unit={}
+    private var page=0
+    private var flung=false
+    init {
+        isHorizontalScrollBarEnabled=false
+        overScrollMode=OVER_SCROLL_NEVER
+        addView(pages)
+    }
+    override fun onMeasure(w:Int,h:Int) {
+        val span=MeasureSpec.getSize(w)
+        for(i in 0 until pages.childCount) {
+            val child=pages.getChildAt(i)
+            if(child.layoutParams.width!=span) {
+                child.layoutParams.width=span
+                child.forceLayout()
+                pages.forceLayout()
+            }
+        }
+        super.onMeasure(w,h)
+    }
+    override fun onSizeChanged(w:Int,h:Int,oldw:Int,oldh:Int) {
+        super.onSizeChanged(w,h,oldw,oldh)
+        scrollTo(page*w,0)
+    }
+    fun go(to:Int) {
+        val next=to.coerceIn(0,pages.childCount-1)
+        if(next!=page) {
+            page=next
+            selected(next)
+        }
+        smoothScrollTo(page*width,0)
+    }
+    override fun fling(velocityX:Int) {
+        flung=true
+        go(page+velocityX.compareTo(0))
+    }
+    override fun onTouchEvent(event:MotionEvent):Boolean {
+        flung=false
+        val handled=super.onTouchEvent(event)
+        if(event.actionMasked==MotionEvent.ACTION_UP && !flung && width>0)
+            go((scrollX+width/2)/width)
+        if(event.actionMasked==MotionEvent.ACTION_CANCEL) go(page)
+        return handled
+    }
 }

@@ -285,16 +285,22 @@ internal class FoilCard(ctx:Context):View(ctx) {
         textAlign=Paint.Align.CENTER
     }
     private val paper=PaperFeedback(this)
+    private val motor by lazy { context.getSystemService(android.os.Vibrator::class.java) }
+    private val cardTick by lazy { android.os.VibrationEffect.createOneShot(14L,105) }
+    private val touchAudio by lazy {
+        android.media.AudioAttributes.Builder()
+            .setUsage(android.media.AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+            .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
+    }
     private fun flipFeedback(speed:Float) {
-        if(groove) {
-            if(android.os.Build.VERSION.SDK_INT<34 ||
-                !performHapticFeedback(HapticFeedbackConstants.SEGMENT_FREQUENT_TICK))
-                performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-            return
+        if(isHapticFeedbackEnabled && android.provider.Settings.System.getInt(context.contentResolver,
+                android.provider.Settings.System.HAPTIC_FEEDBACK_ENABLED,1)!=0) {
+            val pulse=runCatching {
+                motor?.takeIf { it.hasVibrator() }?.vibrate(cardTick,touchAudio)
+            }.getOrNull()
+            if(pulse==null) performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
         }
-        if(!performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY))
-            performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-        paper.flip(speed)
+        if(!groove) paper.flip(speed)
     }
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()

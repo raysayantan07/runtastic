@@ -319,7 +319,7 @@ class ShelfMotion(initial:Int) {
         if(!enter || elapsed>.105f || pill.speed!=0f) pill.target=goal
         moving=pill.advance(dt*1.25f,false) || pill.value!=goal || moving
         settled=!moving && !racing
-        glow.target=if(settled && enter) 1f else 0f
+        glow.target=if(enter && elapsed>0f) 1f else 0f
         val lighting=glow.advance(dt*(if(enter) .48f else 1.6f),false)
         if(target==0 && !moving && glow.value<.005f) gallery=false
         return !settled || lighting

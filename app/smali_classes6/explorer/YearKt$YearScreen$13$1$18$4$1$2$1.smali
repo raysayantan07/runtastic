@@ -177,6 +177,10 @@
     const/4 v2, 0x1
 
     if-ne v0, v1, :cond_0
+    invoke-static {}, Lexplorer/Achievements;->yearlySummary()Z
+    move-result v0
+    if-nez v0, :goto_0
+
 
     iget-object v0, p0, Lexplorer/YearKt$YearScreen$13$1$18$4$1$2$1;->$races:Lexplorer/RaceBook;
 

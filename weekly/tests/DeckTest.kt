@@ -38,7 +38,7 @@ fun main() {
                 }
                 if(flight.cards.first().value!=flight.cards.last().value) stagger=true
                 if(flight.pill.value>1f) bounce=true
-                if(dest==1 && !flight.settled) check(flight.glow.value==0f)
+                if(dest==1) check((flight.glow.value>0f)==(flight.cards.first().value>0f))
             }
             check(overlap>0 && flight.gallery==(dest==1) && flight.races==(dest==0) && stagger)
             check(flight.glow.value==dest.toFloat() && (dest==0 || bounce))

@@ -1,5 +1,9 @@
 # Runtastic release history
 
+## 0.181
+- The Milestones glow fades in with the first card. Carousel movement and card flips use a short vibration pulse that respects touch feedback settings.
+- Tap or swipe up on the Milestones footer for full-screen history. Swipe between years, tap a year, or use Back to slide down to your cards.
+
 ## 0.180
 - Groove carousel cards are 30% larger and spread farther apart before springing back.
 - Groove uses a soft haptic tick per card movement and flip. Legacy keeps its paper sound.
