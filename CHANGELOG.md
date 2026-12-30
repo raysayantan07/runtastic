@@ -1,5 +1,9 @@
 # Runtastic release history
 
+## 0.176
+- Increased the Milestones background glow by 50%.
+- Added soft glass reflections under both carousel themes. Reflections track the spinning cards, fade out on expansion and return on Back.
+
 ## 0.175
 - Tap, tilt and flip newly unlocked milestone cards with the same gestures as expanded gallery cards.
 - Raised the reveal layout, added shifting violet and cyan light, and simplified the unlock message and View Milestones button.

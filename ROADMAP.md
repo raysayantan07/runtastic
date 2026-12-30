@@ -1,6 +1,7 @@
 # Priorities
 
 ## Confirmed
+- Check reflection alignment and frame pacing on fast swipes and expansion in both milestone themes on device.
 - Check award preview lighting, touch feedback and gallery handoff in Legacy and Arcane on device.
 - Check adjacent-day workout details, corrected distances, exclusions and complete annual totals after a Yearly refresh on Samsung hardware.
 - Verify tap, early release, drag off and completed delete on device with a duplicate. Recheck the retained session and totals after refresh.

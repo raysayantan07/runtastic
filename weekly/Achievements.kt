@@ -307,7 +307,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
         for(i in ambient.indices) {
             val angle=phase+i*2*PI/3
             val field=ambient[i]
-            field.alpha=((37+13*cos(angle))*fade*1.2*spread).roundToInt()
+            field.alpha=((37+13*cos(angle))*fade*1.8*spread).roundToInt()
             c.save()
             val y=slotY+small*(.23f+.39f*sin(angle).toFloat())
             c.translate(width*(.5f+.23f*cos(angle).toFloat()),y)
@@ -318,7 +318,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
         c.restore()
     }
     private val stage=Paint().apply {
-        shader=RadialGradient(0f,0f,1f,0xff4e4d77.toInt(),0,Shader.TileMode.CLAMP)
+        shader=RadialGradient(0f,0f,1f,0xff7574b3.toInt(),0,Shader.TileMode.CLAMP)
     }
     override fun onWindowFocusChanged(hasWindowFocus:Boolean) {
         super.onWindowFocusChanged(hasWindowFocus)
@@ -726,6 +726,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
     override fun onDetachedFromWindow() {
         removeCallbacks(wake)
         paper.detach()
+        deckFrame.discardDisplayList()
         removeCallbacks(longPress)
         cache?.close()
         cache=null
@@ -911,56 +912,93 @@ internal class FoilCard(ctx:Context):View(ctx) {
                 c.drawCircle(0f,0f,1f,stage)
                 c.restore()
             }
-            // Only swap the two lead layers in the clearance around edge-on.
-            // Side cards stay opaque so their labels never bleed through.
-            val side=if(deck.value>=center) 1 else -1
-            for(j in 6 downTo 0) {
-                val i=StackGeometry.layer(center,side,j)
-                if(i !in cards.indices) continue
-                // The selected card owns its depth slot even while spinning.
-                // Closer cards slide over it as they reappear on Back.
-                if(i==selected) {
-                    drawFlight(c,selected,t)
-                    continue
+            if(c.isHardwareAccelerated && fade>0f && small>0f) {
+                // Record once so both passes share the same pose, depth order and foil highlights.
+                deckFrame.setPosition(0,0,width,height)
+                val frameCanvas=deckFrame.beginRecording()
+                try {
+                    drawDeck(frameCanvas,center,selected,t,fade,landing,destination)
+                } finally {
+                    deckFrame.endRecording()
                 }
-                val d=i-deck.value
-                if(i==destination && landing<=0f) continue
-                val path=entry.cards[j].value
-                if(path<=0f) continue
-                val depth=abs(d)
-                val alpha=fade*(if(arcane) ArcaneDeck.opacity(d) else (3.45f-depth).coerceIn(0f,1f))
-                if(alpha<=0f) continue
-                c.save()
-                if(i==destination) {
-                    c.translate(-width*1.12f*(1-landing),-small*.13f*sin(PI*landing).toFloat())
-                }
-                val travel=1f-path
-                val arc=if(path==1f) 0f else sin(PI*path).toFloat()
-                val lane=sign(d)
-                c.translate(width*1.38f*travel,small*(.12f*travel+(.13f*lane-.13f-.02f*j)*arc))
-                c.translate(width*.5f+offset(d)+sign(i.toFloat()-selected)*small*.55f*t,stackY(d)+small*.11f*t)
-                c.rotate((-11f+lane*6f)*arc+if(i==destination) (landing-1)*14f else 0f)
-                art.medal=cards[i]
-                val scale=small/500*shrink(d)
-                c.scale(scale,scale*(if(arcane && art.medal.count!=0) 1.11f else 1f))
-                val yaw=stackYaw(i,d)+.36f*arc+if(i==destination) (1-landing)*1.14f else 0f
-                cy=cos(yaw); sy=sin(yaw); cx=1f; sx=0f
-                if(j<6 && alpha>.1f) shadow(c)
-                if(abs(sy)>.15f) {
-                    plane(c,-4f,0,true)
-                    plane(c,0f,0,true)
-                }
-                if(abs(cy)>.012f) {
-                    preview(c,alpha)
-                } else {
-                    // At exactly 90 degrees the perspective matrix is singular.
-                    caption.color=0xffedeaf6.toInt()
-                    c.drawRoundRect(-4f,-337f,4f,337f,4f,4f,caption)
-                }
-                c.restore()
-            }
+                reflect(c,fade)
+                c.drawRenderNode(deckFrame)
+            } else drawDeck(c,center,selected,t,fade,landing,destination)
         }
         if(selected>=0 && fade==0f) drawFlight(c,selected,t)
+    }
+    private val deckFrame=RenderNode("Milestone carousel")
+    private val glassMask=Paint(Paint.DITHER_FLAG).apply {
+        blendMode=BlendMode.DST_IN
+        shader=LinearGradient(0f,0f,0f,1f,intArrayOf(Color.BLACK,0x77000000,0x20000000,0),
+            floatArrayOf(0f,.32f,.68f,1f),Shader.TileMode.CLAMP)
+    }
+    private fun reflect(c:Canvas,fade:Float) {
+        val floor=slotY+small*(if(arcane) .85f else .70f)
+        val depth=min(small*.36f,height-floor)
+        if(depth<=1f) return
+        val restore=c.save()
+        c.clipRect(0f,floor,width.toFloat(),floor+depth)
+        c.saveLayerAlpha(0f,floor,width.toFloat(),floor+depth,(66*fade).roundToInt())
+        c.save()
+        c.scale(1f,-.84f,0f,floor)
+        c.drawRenderNode(deckFrame)
+        c.restore()
+        c.translate(0f,floor)
+        c.scale(width.toFloat(),depth)
+        c.drawRect(0f,0f,1f,1f,glassMask)
+        c.restoreToCount(restore)
+    }
+    private fun drawDeck(c:Canvas,center:Int,selected:Int,t:Float,fade:Float,landing:Float,destination:Int) {
+        val entry=ShelfFlight.flight
+        // Only swap the two lead layers in the clearance around edge-on.
+        // Side cards stay opaque so their labels never bleed through.
+        val side=if(deck.value>=center) 1 else -1
+        for(j in 6 downTo 0) {
+            val i=StackGeometry.layer(center,side,j)
+            if(i !in cards.indices) continue
+            // The selected card owns its depth slot even while spinning.
+            // Closer cards slide over it as they reappear on Back.
+            if(i==selected) {
+                drawFlight(c,selected,t)
+                continue
+            }
+            val d=i-deck.value
+            if(i==destination && landing<=0f) continue
+            val path=entry.cards[j].value
+            if(path<=0f) continue
+            val depth=abs(d)
+            val alpha=fade*(if(arcane) ArcaneDeck.opacity(d) else (3.45f-depth).coerceIn(0f,1f))
+            if(alpha<=0f) continue
+            c.save()
+            if(i==destination) {
+                c.translate(-width*1.12f*(1-landing),-small*.13f*sin(PI*landing).toFloat())
+            }
+            val travel=1f-path
+            val arc=if(path==1f) 0f else sin(PI*path).toFloat()
+            val lane=sign(d)
+            c.translate(width*1.38f*travel,small*(.12f*travel+(.13f*lane-.13f-.02f*j)*arc))
+            c.translate(width*.5f+offset(d)+sign(i.toFloat()-selected)*small*.55f*t,stackY(d)+small*.11f*t)
+            c.rotate((-11f+lane*6f)*arc+if(i==destination) (landing-1)*14f else 0f)
+            art.medal=cards[i]
+            val scale=small/500*shrink(d)
+            c.scale(scale,scale*(if(arcane && art.medal.count!=0) 1.11f else 1f))
+            val yaw=stackYaw(i,d)+.36f*arc+if(i==destination) (1-landing)*1.14f else 0f
+            cy=cos(yaw); sy=sin(yaw); cx=1f; sx=0f
+            if(j<6 && alpha>.1f) shadow(c)
+            if(abs(sy)>.15f) {
+                plane(c,-4f,0,true)
+                plane(c,0f,0,true)
+            }
+            if(abs(cy)>.012f) {
+                preview(c,alpha)
+            } else {
+                // At exactly 90 degrees the perspective matrix is singular.
+                caption.color=0xffedeaf6.toInt()
+                c.drawRoundRect(-4f,-337f,4f,337f,4f,4f,caption)
+            }
+            c.restore()
+        }
     }
     private fun drawFlight(c:Canvas,selected:Int,t:Float) {
         c.save()
