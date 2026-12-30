@@ -1895,6 +1895,16 @@
 
     .line 363
     .local v5, "month":Ljava/time/YearMonth;
+    # Manual refresh queues every month in the selected year, including fresh months.
+    if-eqz v4, :ordinaryLoad
+    iget-object v0, v1, Lexplorer/YearKt$YearScreen$10$1;->$months:Ljava/util/List;
+    invoke-interface {v0, v5}, Ljava/util/List;->contains(Ljava/lang/Object;)Z
+    move-result v0
+    if-eqz v0, :goto_3
+    invoke-interface {v13, v5}, Ljava/util/List;->add(Ljava/lang/Object;)Z
+    goto :goto_3
+
+    :ordinaryLoad
     iget-object v0, v1, Lexplorer/YearKt$YearScreen$10$1;->$loaded:Landroidx/compose/runtime/snapshots/SnapshotStateMap;
 
     invoke-virtual {v0, v5}, Landroidx/compose/runtime/snapshots/SnapshotStateMap;->containsKey(Ljava/lang/Object;)Z

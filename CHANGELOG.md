@@ -1,5 +1,9 @@
 # Runtastic release history
 
+## 0.174
+- Tap the refresh arrow beside the year in Training → Yearly to reread the selected year from Samsung Health. Saved distance edits and local exclusions still apply.
+- Fixed incorrect dates, distances and missing details after removing a workout. Rebuild cached summaries from the original workout positions.
+
 ## 0.173
 - Hold Delete beside Export for 1.4 seconds to remove a workout from local training history. A tap only wiggles. Release early or slide off to cancel. Samsung Health stays unchanged.
 

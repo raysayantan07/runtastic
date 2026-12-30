@@ -783,11 +783,7 @@
 
     move-result-object v4
 
-    invoke-virtual {v4}, Lexplorer/MonthIndex;->getSessions()Ljava/util/List;
-
-    move-result-object v4
-
-    invoke-interface {v4, p1}, Ljava/util/List;->indexOf(Ljava/lang/Object;)I
+    invoke-virtual {v4, p1}, Lexplorer/MonthIndex;->archivePosition(Lexplorer/SessionRef;)I
 
     move-result v4
 

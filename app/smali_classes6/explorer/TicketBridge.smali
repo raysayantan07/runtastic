@@ -366,11 +366,19 @@
     return-object v1
 .end method
 
-.method public static yearHeader(Landroidx/compose/runtime/Composer;)V
-    .locals 2
-    sget-object v0, Landroidx/compose/ui/Modifier;->Companion:Landroidx/compose/ui/Modifier$Companion;
-    const/4 v1, 0
-    invoke-static {v0,p0,v1}, Lexplorer/TicketBridge;->yearPicker(Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;Lkotlin/jvm/functions/Function0;)V
+.method public static yearHeader(Landroidx/compose/runtime/Composer;Lkotlin/jvm/functions/Function0;ZZ)V
+    .locals 6
+    invoke-static {}, Lexplorer/YearPicker;->headerFactory()Lkotlin/jvm/functions/Function1;
+    move-result-object v0
+    sget-object v1, Landroidx/compose/ui/Modifier;->Companion:Landroidx/compose/ui/Modifier$Companion;
+    invoke-static {}, Lexplorer/TicketBridge;->displayYear()I
+    move-result v2
+    invoke-static {v2,p1,p2,p3}, Lexplorer/YearPicker;->header(ILkotlin/jvm/functions/Function0;ZZ)Lkotlin/jvm/functions/Function1;
+    move-result-object v2
+    move-object v3, p0
+    const/4 v4, 0
+    const/4 v5, 0
+    invoke-static/range {v0 .. v5}, Landroidx/compose/ui/viewinterop/AndroidView_androidKt;->AndroidView(Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
     return-void
 .end method
 

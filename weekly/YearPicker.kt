@@ -55,6 +55,39 @@ object YearPicker {
         }
         view.animate().scaleX(1f).scaleY(1f).setDuration(470).setInterpolator(response).start()
     }
+    @JvmStatic fun headerFactory():(Context)->View = { ctx ->
+        LinearLayout(ctx).apply {
+            gravity=Gravity.CENTER_VERTICAL
+            addView(FrameLayout(ctx).apply {
+                background=pill(0xff202024.toInt())
+                addView(TextView(ctx).apply {
+                    text="↻"
+                    gravity=Gravity.CENTER
+                    textSize=25f
+                    includeFontPadding=false
+                    setTextColor(lime)
+                },FrameLayout.LayoutParams(-1,-1))
+                addView(ProgressBar(ctx).apply {
+                    indeterminateTintList=android.content.res.ColorStateList.valueOf(lime)
+                },FrameLayout.LayoutParams(dp(22),dp(22),Gravity.CENTER))
+            },LinearLayout.LayoutParams(dp(44),dp(44)).apply { marginEnd=dp(6) })
+            addView(factory()(ctx))
+        }
+    }
+    @JvmStatic fun header(y:Int,refresh:()->Unit,enabled:Boolean,busy:Boolean):(View)->Unit = { view ->
+        val row=view as LinearLayout
+        val button=row.getChildAt(0) as FrameLayout
+        button.getChildAt(0).visibility=if(busy) View.GONE else View.VISIBLE
+        button.getChildAt(1).visibility=if(busy) View.VISIBLE else View.GONE
+        button.contentDescription=if(busy) "Syncing workouts" else "Refresh $y from Samsung Health"
+        button.isEnabled=enabled
+        button.setOnClickListener {
+            it.isEnabled=false
+            it.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+            refresh()
+        }
+        bind(false,y,null)(row.getChildAt(1))
+    }
     @JvmStatic fun factory():(Context)->View = { ctx ->
         TextView(ctx).apply {
             gravity=Gravity.CENTER

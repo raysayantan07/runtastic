@@ -27,3 +27,4 @@ for file in weekly/tests/*Test.kt; do
   java -cp "$tmp:$cp" "explorer.$(basename "$file" .kt)Kt"
 done
 python3 weekly/tests/card_layout.py
+python3 weekly/tests/archive_positions.py

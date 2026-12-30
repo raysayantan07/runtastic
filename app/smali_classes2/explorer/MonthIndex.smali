@@ -541,3 +541,12 @@
 
     return-object v0
 .end method
+
+# ZIP entries are numbered by the original, unfiltered session order.
+.method public final archivePosition(Lexplorer/SessionRef;)I
+    .locals 1
+    iget-object v0, p0, Lexplorer/MonthIndex;->sessions:Ljava/util/List;
+    invoke-interface {v0, p1}, Ljava/util/List;->indexOf(Ljava/lang/Object;)I
+    move-result v0
+    return v0
+.end method

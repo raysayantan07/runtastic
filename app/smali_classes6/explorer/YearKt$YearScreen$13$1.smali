@@ -6862,7 +6862,11 @@
     .line 502
     const/16 v5, 0x30
 
-    invoke-static {v4}, Lexplorer/TicketBridge;->yearHeader(Landroidx/compose/runtime/Composer;)V
+    move-object/from16 v5, v112
+    move/from16 v7, v109
+    invoke-static {v8}, Lexplorer/YearKt;->access$YearScreen$lambda$59(Landroidx/compose/runtime/MutableState;)Z
+    move-result v10
+    invoke-static {v4,v5,v7,v10}, Lexplorer/TicketBridge;->yearHeader(Landroidx/compose/runtime/Composer;Lkotlin/jvm/functions/Function0;ZZ)V
 
     .line 513
     nop

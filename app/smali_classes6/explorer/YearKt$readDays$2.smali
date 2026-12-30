@@ -487,6 +487,9 @@
 
     .line 75
     .local v6, "stamp":Ljava/lang/String;
+    const-string v7, "/archive-position-v2"
+    invoke-virtual {v6, v7}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v6
     nop
 
     .line 76
