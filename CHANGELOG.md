@@ -1,5 +1,8 @@
 # Runtastic release history
 
+## 0.183
+- Fixed the workout plan flashing midway through a My Achievements footer drag. Races and Milestones keep their own detail transitions.
+
 ## 0.182
 - Drag My Achievements up with your finger in Races or Milestones. Pull down to cancel or flick up to carry momentum into details. Both summaries spring back on Back.
 - Neighboring footer titles slide sideways during a lift and return from their respective edges.

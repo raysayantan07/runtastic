@@ -12499,6 +12499,11 @@
 
     if-eqz v6, :cond_de
 
+    # Achievements owns its summaries even if a prior plan animation is still closing.
+    iget v3, v0, Lexplorer/YearKt$YearScreen$13$1;->$active:I
+    const/4 v5, 0x3
+    if-eq v3, v5, :cond_de
+
     sget-object v3, Landroidx/compose/ui/Modifier;->Companion:Landroidx/compose/ui/Modifier$Companion;
 
     check-cast v3, Landroidx/compose/ui/Modifier;

@@ -1,6 +1,7 @@
 # Priorities
 
 ## Confirmed
+- Verify no workout plan appears on either Achievements section when holding a drag past halfway, cancelling, opening or returning from details.
 - Check upward flicks, interrupted drags, side title paths and Back during entry on Races and Milestones, plus Training and Goals footer regressions.
 - Check Milestones glow onset, vibration per card, footer tap and swipe routing, horizontal years and animated Back on Samsung hardware.
 - Check larger Groove cards, moving gaps and soft ticks on Samsung hardware, including switching back to Legacy audio.

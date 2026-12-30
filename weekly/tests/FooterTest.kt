@@ -17,6 +17,14 @@ fun main() {
             repeat(rate*2) { panel.advance(.76f/rate,false) }
             check(panel.value==0f && panel.speed==0f)
         }
+        // Exercise both directions across the old 52% reveal threshold.
+        for(frame in 0..2*rate) {
+            val progress=1f-kotlin.math.abs(frame-rate)/rate.toFloat()
+            val state=1f+progress
+            check(FooterMotion.panelState(3,state)==0f)
+            for(page in 0..2) check(FooterMotion.panelState(page,state)==state)
+        }
+        check(FooterMotion.panelState(3,0f)==0f)
         drag.start(0f)
         repeat(rate){drag.move(.85f/rate)}
         check(drag.destination(0f,false,false))

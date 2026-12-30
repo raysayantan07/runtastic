@@ -432,6 +432,7 @@ object AwardFlight {
 
 class FooterMotion {
     companion object {
+        fun panelState(page:Int,state:Float)=if(page in 0..2) state else 0f
         fun side(offset:Float):Float {
             val t=abs(offset).coerceAtMost(1f)
             return t*t*(3f-2f*t)

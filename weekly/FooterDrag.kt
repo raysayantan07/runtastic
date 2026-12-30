@@ -8,6 +8,8 @@ object FooterDrag : Choreographer.FrameCallback {
     private val motion=FooterMotion()
     private val spring=FoilMotion.Spring()
     private val override=angle() // zero passes through, 1..2 tracks the finger
+    // The plan/goal panel observes only drags that belong to it.
+    private val panelDrag=angle()
     private var page=-1
     private var enabled=false
     private var open=false
@@ -75,6 +77,7 @@ object FooterDrag : Choreographer.FrameCallback {
 
     private fun publish(state:Float) {
         writeAngle(override,state)
+        writeAngle(panelDrag,FooterMotion.panelState(page,state))
         if(page==3) Achievements.footerLift((state-1f).coerceIn(0f,1f))
     }
 
@@ -174,5 +177,8 @@ object FooterDrag : Choreographer.FrameCallback {
     @JvmStatic fun lift(raw:Float)=map(raw){it}
     @JvmStatic fun flight(raw:Float)=map(raw){it*1.12f}
     @JvmStatic fun weekly(raw:Float)=map(raw){1f-it*1.12f}
-    @JvmStatic fun reveal(raw:Float)=map(raw){(it-.52f)/.48f}
+    @JvmStatic fun reveal(raw:Float):Float {
+        val state=readAngle(panelDrag)
+        return if(state==0f) raw else ((state-1f-.52f)/.48f).coerceIn(0f,1f)
+    }
 }
