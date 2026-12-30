@@ -208,6 +208,7 @@
 
     move-result v8
 
+    move v3, v8
     mul-float/2addr v8, v1
 
     sub-float/2addr v7, v8
@@ -226,7 +227,7 @@
 
     mul-float/2addr v6, v4
 
-    invoke-interface {p1, v6}, Landroidx/compose/ui/graphics/GraphicsLayerScope;->setAlpha(F)V
+    move v1, v6
 
     .line 686
     neg-float v4, v0
@@ -301,7 +302,7 @@
 
     mul-float/2addr v4, v2
 
-    invoke-interface {p1, v4}, Landroidx/compose/ui/graphics/GraphicsLayerScope;->setTranslationX(F)V
+    invoke-static {p1, v0, v4, v3, v1}, Lexplorer/FooterDrag;->label(Ljava/lang/Object;FFFF)V
 
     .line 687
     return-void

@@ -3,6 +3,20 @@ package explorer
 fun main() {
     val drag=FooterMotion()
     for(rate in listOf(60,90,120,144)) {
+        check(FooterMotion.side(0f)==0f)
+        check(FooterMotion.side(-1f)==1f && FooterMotion.side(1f)==1f)
+        for(speed in listOf(0f,3f,5f)) {
+            val panel=FoilMotion.Spring()
+            panel.speed=speed
+            panel.target=1f
+            repeat(rate/8) { panel.advance(.76f/rate,false) }
+            check(panel.value in .1f..1f)
+            val before=panel.value
+            panel.target=0f
+            check(panel.value==before)
+            repeat(rate*2) { panel.advance(.76f/rate,false) }
+            check(panel.value==0f && panel.speed==0f)
+        }
         drag.start(0f)
         repeat(rate){drag.move(.85f/rate)}
         check(drag.destination(0f,false,false))

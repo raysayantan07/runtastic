@@ -431,6 +431,12 @@ object AwardFlight {
 }
 
 class FooterMotion {
+    companion object {
+        fun side(offset:Float):Float {
+            val t=abs(offset).coerceAtMost(1f)
+            return t*t*(3f-2f*t)
+        }
+    }
     var progress=0f
         private set
     private var peak=0f

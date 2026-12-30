@@ -19,17 +19,79 @@ object FooterDrag : Choreographer.FrameCallback {
     private var cancelled=false
     private var last=0L
     private var until=0L
+    private val detail=FoilMotion.Spring()
+    private val shown=angle()
+    private var summary=false
+    private var dismiss:(()->Unit)?=null
+    private var render:((Float)->Unit)?=null
+
+    // The parent remains the moving gesture surface. Cancel its rise on the
+    // neighbours and move them away from the active title horizontally.
+    @JvmStatic fun label(layer:Any,offset:Float,x:Float,lift:Float,alpha:Float) {
+        val side=FooterMotion.side(offset)
+        val scale=(1f-.53f*side)*(1f-.24f*lift*(1f-side))
+        dayScale(layer,scale,scale)
+        translateLayer(layer,x*(1f+side*lift*1.65f),travel*lift*side)
+        transform(layer,alpha,(1f-side)*3f*kotlin.math.sin(lift*9.424778f))
+    }
+
+    @JvmStatic fun summaryProgress()=readAngle(shown)
+    fun openSummary(draw:((Float)->Unit)?=null) {
+        if(summary) return
+        summary=true
+        render=draw
+        val continuing=last!=0L && spring.target==1f
+        if(!continuing) {
+            spring.value=displayed
+            spring.speed=0f
+        }
+        spring.target=1f
+        detail.value=0f
+        detail.target=1f
+        detail.speed=spring.speed.coerceIn(0f,5f)
+        writeAngle(shown,0f)
+        draw?.invoke(0f)
+        startFrames()
+    }
+    private fun startFrames() {
+        val clock=Choreographer.getInstance()
+        clock.removeFrameCallback(this)
+        last=System.nanoTime()
+        clock.postFrameCallback(this)
+    }
+    @JvmStatic fun closeSummary(done:()->Unit):Boolean {
+        if(!summary) return false
+        if(dismiss==null) {
+            dismiss=done
+            detail.target=0f
+            spring.target=0f
+            startFrames()
+        }
+        return true
+    }
+    fun abandonSummary() {
+        if(summary) reset()
+    }
+
+    private fun publish(state:Float) {
+        writeAngle(override,state)
+        if(page==3) Achievements.footerLift((state-1f).coerceIn(0f,1f))
+    }
 
     private fun reset() {
         Choreographer.getInstance().removeFrameCallback(this)
+        summary=false
+        dismiss=null
+        render=null
+        until=0L
         held=false
         last=0
-        writeAngle(override,0f)
+        publish(0f)
     }
 
     @JvmStatic fun bind(active:Int,expanded:Boolean,emptyGoals:Boolean) {
-        enabled=active!=3 && !(active==2 && emptyGoals)
-        if((held || last!=0L) && (page!=active || !enabled ||
+        enabled=!(active==2 && emptyGoals)
+        if((held || last!=0L || summary) && (page!=active || !enabled ||
             expanded!=open && (held || expanded!=(spring.target==1f)))) reset()
         page=active
         open=expanded
@@ -48,19 +110,19 @@ object FooterDrag : Choreographer.FrameCallback {
     }
 
     @JvmStatic fun begin() {
-        if(!enabled || travel<=0f) return
+        if(summary || !enabled || travel<=0f) return
         Choreographer.getInstance().removeFrameCallback(this)
         last=0
         held=true
         motion.start(displayed)
-        writeAngle(override,1f+motion.progress)
+        publish(1f+motion.progress)
     }
 
     @JvmStatic fun drag() {
         if(!held || cancelled) return
         motion.move((previous-rawY)/travel)
         previous=rawY
-        writeAngle(override,1f+motion.progress)
+        publish(1f+motion.progress)
     }
 
     @JvmStatic fun release(velocity:Float):Int {
@@ -78,10 +140,25 @@ object FooterDrag : Choreographer.FrameCallback {
     }
 
     override fun doFrame(frameTimeNanos:Long) {
-        val moving=spring.advance(((frameTimeNanos-last)*1e-9f).coerceIn(0f,.05f),false)
+        val dt=((frameTimeNanos-last)*1e-9f).coerceIn(0f,.04f)
+        val moving=spring.advance(dt,false)
         last=frameTimeNanos
-        if(!moving && last>=until) return reset()
-        writeAngle(override,1f+spring.value.coerceIn(0f,1f))
+        if(summary) {
+            val sliding=detail.advance(dt*.76f,false)
+            val p=detail.value.coerceIn(0f,1f)
+            writeAngle(shown,p)
+            render?.invoke(p)
+            if(!sliding && !moving) {
+                last=0L
+                val finish=dismiss
+                if(finish!=null) {
+                    reset()
+                    finish()
+                } else publish(2f)
+                return
+            }
+        } else if(!moving && last>=until) return reset()
+        publish(1f+spring.value.coerceIn(0f,1f))
         Choreographer.getInstance().postFrameCallback(this)
     }
 

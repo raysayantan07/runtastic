@@ -160,16 +160,7 @@
 
     int-to-float v0, v0
 
-    iget-object v1, p0, Lexplorer/YearKt$RaceSummary$3$1;->$appear:Landroidx/compose/animation/core/Animatable;
-
-    invoke-virtual {v1}, Landroidx/compose/animation/core/Animatable;->getValue()Ljava/lang/Object;
-
-    move-result-object v1
-
-    check-cast v1, Ljava/lang/Number;
-
-    invoke-virtual {v1}, Ljava/lang/Number;->floatValue()F
-
+    invoke-static {}, Lexplorer/FooterDrag;->summaryProgress()F
     move-result v1
 
     sub-float/2addr v0, v1

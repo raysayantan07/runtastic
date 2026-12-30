@@ -1,5 +1,9 @@
 # Runtastic release history
 
+## 0.182
+- Drag My Achievements up with your finger in Races or Milestones. Pull down to cancel or flick up to carry momentum into details. Both summaries spring back on Back.
+- Neighboring footer titles slide sideways during a lift and return from their respective edges.
+
 ## 0.181
 - The Milestones glow fades in with the first card. Carousel movement and card flips use a short vibration pulse that respects touch feedback settings.
 - Tap or swipe up on the Milestones footer for full-screen history. Swipe between years, tap a year, or use Back to slide down to your cards.

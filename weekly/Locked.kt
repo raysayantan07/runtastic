@@ -179,6 +179,16 @@ internal fun milestoneWindow(anchor:View,headerY:Float,items:List<Medal>,partial
     })
     val animator=android.animation.ValueAnimator.ofFloat(0f,1f)
     fun animate(open:Boolean) {
+        if(yearly) {
+            if(open) {
+                badge.visibility=View.GONE
+                FooterDrag.openSummary { p ->
+                    shell.translationY=root.height*(1f-p)
+                    root.setBackgroundColor(Color.argb((160*p).toInt(),0,0,0))
+                }
+            } else if(!FooterDrag.closeSummary { dialog.dismiss() }) dialog.dismiss()
+            return
+        }
         animator.cancel()
         animator.removeAllUpdateListeners()
         val start=progress
@@ -193,13 +203,11 @@ internal fun milestoneWindow(anchor:View,headerY:Float,items:List<Medal>,partial
             val visible=((p-.42f)/.58f).coerceIn(0f,1f)
             shell.pivotY=0f
             shell.pivotX=shell.width*.5f
-            shell.scaleX=if(yearly) 1f else 1f+(progress-p)
+            shell.scaleX=1f+(progress-p)
             shell.scaleY=shell.scaleX
-            shell.translationY=if(yearly) root.height*(1-progress) else 0f
-            shell.alpha=if(yearly) (p*4f).coerceAtMost(1f) else 1f
-            body.alpha=if(yearly) 1f else visible
+            body.alpha=visible
             body.translationY=dp(18)*(1-progress)
-            badge.alpha=if(yearly) 0f else (1-p*3).coerceAtLeast(0f)
+            badge.alpha= (1-p*3).coerceAtLeast(0f)
             root.setBackgroundColor(Color.argb((175*p).toInt(),0,0,0))
             shell.invalidateOutline()
             if(!open && u>=1f) dialog.dismiss()
@@ -208,7 +216,10 @@ internal fun milestoneWindow(anchor:View,headerY:Float,items:List<Medal>,partial
     }
     close.setOnClickListener { if(!closing) { closing=true; animate(false) } }
     root.setOnClickListener { close.performClick() }
-    dialog.setOnDismissListener { animator.cancel() }
+    dialog.setOnDismissListener {
+        animator.cancel()
+        if(yearly) FooterDrag.abandonSummary()
+    }
     dialog.setContentView(root)
     dialog.window?.apply { setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT));setWindowAnimations(0);clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND) }
     shell.visibility=View.INVISIBLE

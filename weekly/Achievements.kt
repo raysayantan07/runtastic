@@ -24,8 +24,17 @@ object Achievements {
     @JvmStatic fun showGallery()=ShelfFlight.gallery()
     @JvmStatic fun raceDeparture(footer:()->Float):()->Float = { footer()-ShelfFlight.offset() }
     private var shelf=java.lang.ref.WeakReference<FoilCard>(null)
+    internal fun footerLift(value:Float) {
+        shelf.get()?.let {
+            it.departure=value
+            it.invalidate()
+        }
+    }
     @JvmStatic fun yearlySummary():Boolean {
-        if(achievementSection(-1)!=1) return false
+        if(achievementSection(-1)!=1) {
+            FooterDrag.openSummary()
+            return false
+        }
         shelf.get()?.takeIf { it.isShown }?.showProgress(true)
         return true
     }
@@ -284,6 +293,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
         typeface=resources.getFont(0x7f050000)
         textAlign=Paint.Align.CENTER
     }
+    var departure=0f
     private val paper=PaperFeedback(this)
     private val motor by lazy { context.getSystemService(android.os.Vibrator::class.java) }
     private val cardTick by lazy { android.os.VibrationEffect.createOneShot(14L,105) }
@@ -898,7 +908,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
         }
         val selected=gallery.selected
         val t=gallery.focus.value
-        val fade=(1f-t*1.35f).coerceIn(0f,1f)
+        val fade=(1f-t*1.35f).coerceIn(0f,1f)*(1f-departure)
         sweep=((now-epoch)%8_000_000_000L)/8_000_000_000f
         removeCallbacks(wake)
         if(inserting!=null || moving || dragging || selected>=0 || scrolling || spreading || (inBinder && flipSlot>=0 && now-flipTime<1_200_000_000L)) postInvalidateOnAnimation()
@@ -922,7 +932,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
                 caption.alpha=(255*fade).toInt()
                 c.drawText(str,width*.5f,y,caption)
             }
-            val pop=entry.pill.value.coerceAtLeast(0f)
+            val pop=entry.pill.value.coerceAtLeast(0f)*(1f-departure)
             c.save()
             c.scale(pop,pop,width*.5f,headerY)
             caption.color=0xff232328.toInt()
@@ -1019,6 +1029,11 @@ internal class FoilCard(ctx:Context):View(ctx) {
             val travel=1f-path
             val arc=if(path==1f) 0f else sin(PI*path).toFloat()
             val lane=sign(d)
+            if(departure>0f) {
+                val drift=departure*(1f+.07f*j)
+                c.translate(width*.52f*lane*drift,-height*(.74f-.15f*depth)*drift)
+                c.rotate(lane*18f*drift)
+            }
             c.translate(width*1.38f*travel,small*(.12f*travel+(.13f*lane-.13f-.02f*j)*arc))
             c.translate(width*.5f+offset(d)+sign(i.toFloat()-selected)*small*.55f*t,stackY(d)+small*.11f*t)
             c.rotate(deck.rotation(i,d)+(-11f+lane*6f)*arc+if(i==destination) (landing-1)*14f else 0f)

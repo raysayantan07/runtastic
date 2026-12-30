@@ -78,6 +78,12 @@
     .locals 2
 
     .line 4952
+    invoke-static {p0}, Lexplorer/FooterDrag;->closeSummary(Lkotlin/jvm/functions/Function0;)Z
+    move-result v0
+    if-eqz v0, :dismiss
+    return-void
+
+    :dismiss
     iget-object v0, p0, Lexplorer/YearKt$RaceSummary$5$1$1$1;->$book:Lexplorer/RaceBook;
 
     const/4 v1, 0x0
