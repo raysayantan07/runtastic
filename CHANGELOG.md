@@ -1,5 +1,8 @@
 # Runtastic release history
 
+## 0.173
+- Hold Delete beside Export for 1.4 seconds to remove a workout from local training history. A tap only wiggles. Release early or slide off to cancel. Samsung Health stays unchanged.
+
 ## 0.172
 - Drag the footer to move it and disperse the upper elements together. Reverse the drag or flick down to bring them back. Flick up to finish opening.
 

@@ -4,7 +4,7 @@ import java.time.*
 
 // Compile-only declarations for the existing model classes.
 class BreakDays(val from:LocalDate,val until:LocalDate?) { fun covers(d:LocalDate)=d>=from && (until==null || d<=until) }
-class SessionRef(val type:String)
+class SessionRef(val type:String,val start:Instant=Instant.EPOCH,val uid:String?=null)
 class DayRuns(val refs:List<SessionRef>, val meters:Double?, val efforts:List<Any>) {
     val runCount get()=refs.count { it.type!="OTHER" }
     val strength get()=refs.any { it.type=="OTHER" }
@@ -55,5 +55,19 @@ object YearData {
             if(protectedDay(d)) 0 else day(d)?.refs?.size ?: 0
         }
         return if(workouts>=5) 3 else 0
+    }
+}
+
+// Never use the distance editor's time-only alias matching for deletion.
+object LocalWorkouts {
+    const val HOLD_MS=1400L
+    @Volatile var removed:Set<String> = emptySet()
+    @JvmStatic fun visible(sessions:List<SessionRef>):List<SessionRef> {
+        val ids=removed
+        if(ids.isEmpty()) return sessions
+        return sessions.filterNot {
+            val id=if(it.uid.isNullOrBlank()) "time:${it.start}:${it.type}" else "uid:${it.uid}:${it.start}"
+            id in ids
+        }
     }
 }

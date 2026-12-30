@@ -41,6 +41,7 @@ object DistanceEdit {
         return start?.let { index[it] }?.div(1000.0) ?: km
     }
     @JvmStatic fun init(context:Context) {
+        LocalWorkouts.removed=context.getSharedPreferences("local-workout-removals",0).all.keys.toSet()
         Achievements.streaks=context.applicationContext.getSharedPreferences("streak-days",0)
         prefs=context.applicationContext.getSharedPreferences("run-distances",Context.MODE_PRIVATE)
         index=Corrections.index(requireNotNull(prefs).all)
@@ -79,10 +80,13 @@ object DistanceEdit {
                     maxLines=2
                 }
                 control.addView(label,FrameLayout.LayoutParams(-1,(34*d).toInt(),Gravity.CENTER_VERTICAL))
-                addView(control,LinearLayout.LayoutParams(((if(index==0) 155 else 90)*d).toInt(),(48*d).toInt(),if(index==0) 1.6f else 1f).apply {
+                addView(control,LinearLayout.LayoutParams(0,(48*d).toInt(),if(index==0) 1.6f else 1f).apply {
                     if(index==1) marginStart=(8*d).toInt()
                 })
             }
+            addView(DeleteWorkout(ctx),LinearLayout.LayoutParams(0,(48*d).toInt(),1f).apply {
+                marginStart=(8*d).toInt()
+            })
         }
     }
     @JvmStatic fun bind(key:String,raw:Double?,run:Run):(View)->Unit = { view ->
@@ -92,6 +96,7 @@ object DistanceEdit {
         (edit.getChildAt(0) as TextView).text=if(correction(key)==null) "EDIT DISTANCE" else "EDIT DISTANCE · CORRECTED"
         edit.setOnClickListener { show(it.context,key,raw) }
         val label=export.getChildAt(0) as TextView
+        (row.getChildAt(2) as DeleteWorkout).bind(key)
         label.text="EXPORT"
         export.contentDescription="Export workout for running coach"
         export.setOnClickListener { if(label.isEnabled) CoachExport.save(label,run,correction(key)) }

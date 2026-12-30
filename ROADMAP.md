@@ -1,6 +1,7 @@
 # Priorities
 
 ## Confirmed
+- Verify tap, early release, drag off and completed delete on device with a duplicate. Recheck the retained session and totals after refresh.
 - Check slow footer reversals and flicks on Weekly, Yearly and populated Goals on device.
 - Check the reveal on a real unlock, simultaneous awards, Back and the Settings preview in both card themes on device.
 - Verify backup creation and readback with Samsung My Files and cloud storage on device.

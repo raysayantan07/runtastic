@@ -417,6 +417,9 @@
     .line 15
     iget-object v0, p0, Lexplorer/MonthIndex;->sessions:Ljava/util/List;
 
+    invoke-static {v0}, Lexplorer/LocalWorkouts;->visible(Ljava/util/List;)Ljava/util/List;
+    move-result-object v0
+
     return-object v0
 .end method
 
