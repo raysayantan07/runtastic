@@ -168,29 +168,35 @@ class Settings : Activity() {
         val appearance=panel()
         appearance.add(label("MILESTONE CARDS",23,Color.WHITE,true))
         val themes=getSharedPreferences("card-theme",MODE_PRIVATE)
-        val row=LinearLayout(this).apply {
-            background=shape(0xff0b0b0d.toInt(),30)
-            setPadding(dp(4),dp(4),dp(4),dp(4))
-        }
-        val choices=listOf(label("ARCANE",19,Color.WHITE,true),label("LEGACY",19,Color.WHITE,true))
-        fun select(arcane:Boolean) {
+        fun selector(key:String,first:String,second:String,defaultFirst:Boolean) {
+            val row=LinearLayout(this).apply {
+                background=shape(0xff0b0b0d.toInt(),30)
+                setPadding(dp(4),dp(4),dp(4),dp(4))
+            }
+            val choices=listOf(label(first,19,Color.WHITE,true),label(second,19,Color.WHITE,true))
+            fun select(firstSelected:Boolean) {
+                choices.forEachIndexed { i,v ->
+                    v.isSelected=(i==0)==firstSelected
+                    v.background=shape(if(v.isSelected) ORANGE else Color.TRANSPARENT,28)
+                    v.setTextColor(if(v.isSelected) Color.BLACK else Color.WHITE)
+                }
+            }
             choices.forEachIndexed { i,v ->
-                v.isSelected=(i==0)==arcane
-                v.background=shape(if(v.isSelected) ORANGE else Color.TRANSPARENT,28)
-                v.setTextColor(if(v.isSelected) Color.BLACK else Color.WHITE)
+                v.gravity=Gravity.CENTER
+                v.setOnClickListener {
+                    themes.edit().putBoolean(key,i==0).apply()
+                    select(i==0)
+                    it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                }
+                row.addView(v,LinearLayout.LayoutParams(dp(100),dp(48)))
             }
+            select(themes.getBoolean(key,defaultFirst))
+            appearance.add(row,14,false)
         }
-        choices.forEachIndexed { i,v ->
-            v.gravity=Gravity.CENTER
-            v.setOnClickListener {
-                themes.edit().putBoolean("arcane",i==0).apply()
-                select(i==0)
-                it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-            }
-            row.addView(v,LinearLayout.LayoutParams(dp(100),dp(48)))
-        }
-        select(themes.getBoolean("arcane",true))
-        appearance.add(row,14,false)
+        appearance.add(label("Card theme",16,Color.WHITE),14)
+        selector("arcane","ARCANE","LEGACY",true)
+        appearance.add(label("Carousel",16,Color.WHITE),18)
+        selector("groove","GROOVE","LEGACY",false)
         appearance.add(Switch(this).apply {
             text="Preview milestone unlock"
             textSize=16f

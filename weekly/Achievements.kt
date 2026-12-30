@@ -330,6 +330,12 @@ internal class FoilCard(ctx:Context):View(ctx) {
     override fun onWindowFocusChanged(hasWindowFocus:Boolean) {
         super.onWindowFocusChanged(hasWindowFocus)
         if(!hasWindowFocus) return
+        val mode=themes.getBoolean("groove",false)
+        if(mode!=groove) {
+            deck.stop(index().toFloat())
+            deck.groove=mode
+            invalidate()
+        }
         val next=themes.getBoolean("arcane",true)
         if(next==arcane) return
         arcane=next
@@ -418,7 +424,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
             drawCell(c,now,i,j,fade)
         }
         for(rank in 6 downTo 0) {
-            val j=StackGeometry.layer(center,side,rank)
+            val j=if(groove) center+3-rank else StackGeometry.layer(center,side,rank)
             if(j !in cards.indices) continue
             val i=grid.indexOf(cards[j])
             if(i>=0 && i==gallery.selected) continue
@@ -455,7 +461,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
             return
         }
         val d=j-deck.value
-        val source=if(arcane) ArcaneDeck.opacity(d) else (3.45f-abs(d)).coerceIn(0f,1f)
+        val source=if(!groove && arcane) ArcaneDeck.opacity(d) else (3.45f-abs(d)).coerceIn(0f,1f)
         val alpha=fade*(if(i<0) source*(1-u) else source+(1-source)*u)
         if(alpha<=0f) return
         val arc=sin(PI*p).toFloat()
@@ -469,7 +475,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
         cy=cos(yaw); sy=sin(yaw); cx=1f; sx=0f
         c.save()
         c.translate(px,py)
-        c.rotate(arc*12f*sin(i*2.1f+7f*p)+u*.85f*sin(sweep*12.56637f+i))
+        c.rotate(deck.roll(d)*(1-u)+arc*12f*sin(i*2.1f+7f*p)+u*.85f*sin(sweep*12.56637f+i))
         c.scale(size/500,size/500*(if(arcane) 1.11f else 1f))
         art.medal=m
         if(angle>0f && cy<0f) {
@@ -506,7 +512,19 @@ internal class FoilCard(ctx:Context):View(ctx) {
         shader=LinearGradient(-90f,0f,90f,0f,intArrayOf(0x00ffffff,0xafffffff.toInt(),0x00ffffff),null,Shader.TileMode.CLAMP)
     }
     private val lightMatrix=Matrix()
-    private val deck=DeckMotion()
+    private val deck=DeckMotion(themes.getBoolean("groove",false))
+    private val groove get()=deck.groove
+    private fun pickGroove(x:Float,y:Float):Int {
+        for(i in min(index()+3,cards.lastIndex) downTo max(index()-3,0)) {
+            val d=i-deck.value
+            val a=deck.roll(d)*.017453293f
+            val dx=x-width*.5f-offset(d)
+            val dy=y-stackY(d)
+            if(abs(dx*cos(a)+dy*sin(a))<=small*.5f &&
+                abs(dy*cos(a)-dx*sin(a))<=small*(if(arcane) .76f else .68f)) return i
+        }
+        return -1
+    }
     var partial=false
     private var all=listOf<Medal>()
     private var cards=listOf<Medal>()
@@ -557,9 +575,9 @@ internal class FoilCard(ctx:Context):View(ctx) {
     }
     private var pending:List<Medal>?=null
     private val headerY get()=34f*dp
-    private val small get()=if(arcane) min(width*.30f,height*.38f) else min(width*.55f,height*.42f)
+    private val small get()=if(groove) min(width*.255f,height*.36f) else if(arcane) min(width*.30f,height*.38f) else min(width*.55f,height*.42f)
     private val slotY get()=StackGeometry.center(height.toFloat(),dp)
-    private val step get()=max(1f,small*(if(arcane) 1.125f else .76f))
+    private val step get()=max(1f,small*(if(groove) .905f else if(arcane) 1.125f else .76f))
     private var pressedCard=-1
     private var anchor=0f
     private var dragging=false
@@ -573,7 +591,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
         grid=list.map { if(it.count==0) it.locked() else it }
         resizeGrid()
         cards=galleryCards(list)
-        val initial=if(arcane && key==null && cards.size>=3) 1 else cards.indexOfFirst { (it.family to it.title)==key }
+        val initial=if((groove || arcane) && key==null && cards.size>=3) 1 else cards.indexOfFirst { (it.family to it.title)==key }
         deck.stop(limit(initial.toFloat()))
         invalidate()
     }
@@ -648,6 +666,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
                         abs(e.y-headerY)<26*dp && abs(e.x-width*.5f)<75*dp -> -2
                         inBinder -> layoutGrid.hit(e.x,e.y,scroll)
                         cards.isEmpty() -> return false
+                        groove -> pickGroove(e.x,e.y).takeIf { it>=0 } ?: return false
                         arcane -> ArcaneDeck.pick((e.x-width*.5f)/small,(e.y-slotY)/small,index(),cards.lastIndex)
                             .takeIf { it>=0 } ?: return false
                         abs(e.y-slotY)>small*.71f -> return false
@@ -776,10 +795,10 @@ internal class FoilCard(ctx:Context):View(ctx) {
         val u=((abs(d)-.6f)/1.6f).coerceIn(0f,1f)
         return u*u*(3-2*u)
     }
-    private fun stackYaw(i:Int,d:Float)=if(arcane) ArcaneDeck.yaw(d) else hinge.angle(i)+sign(d)*.55f*bend(d)
-    private fun stackY(d:Float)=if(arcane) slotY+small*.075f*abs(d) else slotY-small*.105f*bend(d)
-    private fun offset(d:Float)=small*(if(arcane) ArcaneDeck.offset(d) else hinge.offset(d))
-    private fun shrink(d:Float)=if(arcane) ArcaneDeck.scale(d) else hinge.scale(d)*(1f-.085f*bend(d))
+    private fun stackYaw(i:Int,d:Float)=if(groove) 0f else if(arcane) ArcaneDeck.yaw(d) else hinge.angle(i)+sign(d)*.55f*bend(d)
+    private fun stackY(d:Float)=if(groove) slotY+small*3.7f*(1-cos(d*.2443461f)) else if(arcane) slotY+small*.075f*abs(d) else slotY-small*.105f*bend(d)
+    private fun offset(d:Float)=small*(if(groove) 3.7f*sin(d*.2443461f) else if(arcane) ArcaneDeck.offset(d) else hinge.offset(d))
+    private fun shrink(d:Float)=if(groove) 1f else if(arcane) ArcaneDeck.scale(d) else hinge.scale(d)*(1f-.085f*bend(d))
     private var cy=1f
     private var sy=0f
     private var cx=1f
@@ -965,7 +984,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
         // Side cards stay opaque so their labels never bleed through.
         val side=if(deck.value>=center) 1 else -1
         for(j in 6 downTo 0) {
-            val i=StackGeometry.layer(center,side,j)
+            val i=if(groove) center+3-j else StackGeometry.layer(center,side,j)
             if(i !in cards.indices) continue
             // The selected card owns its depth slot even while spinning.
             // Closer cards slide over it as they reappear on Back.
@@ -978,7 +997,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
             val path=entry.cards[j].value
             if(path<=0f) continue
             val depth=abs(d)
-            val alpha=fade*(if(arcane) ArcaneDeck.opacity(d) else (3.45f-depth).coerceIn(0f,1f))
+            val alpha=fade*(if(!groove && arcane) ArcaneDeck.opacity(d) else (3.45f-depth).coerceIn(0f,1f))
             if(alpha<=0f) continue
             c.save()
             if(i==destination) {
@@ -989,7 +1008,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
             val lane=sign(d)
             c.translate(width*1.38f*travel,small*(.12f*travel+(.13f*lane-.13f-.02f*j)*arc))
             c.translate(width*.5f+offset(d)+sign(i.toFloat()-selected)*small*.55f*t,stackY(d)+small*.11f*t)
-            c.rotate((-11f+lane*6f)*arc+if(i==destination) (landing-1)*14f else 0f)
+            c.rotate(deck.roll(d)+(-11f+lane*6f)*arc+if(i==destination) (landing-1)*14f else 0f)
             art.medal=cards[i]
             val scale=small/500*shrink(d)
             c.scale(scale,scale*(if(arcane && art.medal.count!=0) 1.11f else 1f))
@@ -1025,6 +1044,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
         val y=if(inBinder) layoutGrid.y(selected,scroll) else stackY(d)
         c.translate(x+(width*.5f-x)*t+size*motion.x.value,
             y+(height*.5f-y)*t+size*motion.y.value-span*.14f*sin(PI*t).toFloat())
+        if(!inBinder) c.rotate(deck.roll(d)*(1-t))
         c.scale(scale,scale*(if(arcane && art.medal.count!=0) 1.11f else 1f))
         if(inBinder && art.medal.count==0) {
             val opacity=(t/.48f).coerceIn(0f,1f)

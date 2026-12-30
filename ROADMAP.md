@@ -1,6 +1,7 @@
 # Priorities
 
 ## Confirmed
+- Check Groove swipes, edge taps, rebound, binder and expansion on device with both card themes.
 - Check locked slot returns, counter expansion and yearly Milestones footer navigation on device.
 - Check reflection alignment and frame pacing on fast swipes and expansion in both milestone themes on device.
 - Check award preview lighting, touch feedback and gallery handoff in Legacy and Arcane on device.

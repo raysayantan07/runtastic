@@ -119,11 +119,35 @@ fun subThirty(meters:Double?,seconds:Double?) =
     meters!=null && meters.isFinite() && meters>=5000 && seconds!=null && seconds>0 && seconds<1800
 
 // Position and velocity are measured in card slots and slots per second.
-class DeckMotion {
+class DeckMotion(var groove:Boolean=false) {
+    private var tilt=0f
+    private var spin=0f
+    fun roll(d:Float)=if(groove) d*14f+tilt*(1f+.14f*abs(d)) else 0f
+
+    // Couple angular lag to the wheel's acceleration. Braking sends each
+    // card past its radial orientation before the torsion spring settles.
+    private fun grooveStep(dt:Float,held:Boolean):Boolean {
+        val n=ceil(dt*240).toInt().coerceAtLeast(1)
+        val h=dt/n
+        repeat(n) {
+            val rate=if(held) 22f else 12f
+            val acceleration=rate*rate*(snap.target-value)-rate*(if(held) 1.95f else 1.48f)*snap.speed
+            snap.speed+=h*acceleration
+            snap.value+=h*snap.speed
+            spin+=h*(acceleration.coerceIn(-220f,220f)*6f-280f*tilt-13f*spin)
+            tilt+=h*spin
+        }
+        if(abs(value-snap.target)>.0005f || abs(snap.speed)>.01f || abs(tilt)>.015f || abs(spin)>.1f) return true
+        stop(snap.target)
+        return false
+    }
+
     private val snap=FoilMotion.Spring()
     val value get()=snap.value
     private var coast=false
     fun stop(at:Float=value) {
+        tilt=0f
+        spin=0f
         snap.value=at
         snap.target=at
         snap.speed=0f
@@ -132,11 +156,19 @@ class DeckMotion {
     fun drag(at:Float) { snap.target=at }
     fun release(v:Float,last:Int) {
         val end=last.coerceAtLeast(0).toFloat()
+        if(groove) {
+            // Project momentum in card widths, preserving drag velocity on release.
+            val impulse=v.coerceIn(-24f,24f)
+            snap.target=round((snap.target+impulse*.235f).coerceIn(0f,end))
+            snap.speed=(snap.speed*.7f+impulse*.3f).coerceIn(-12f,12f)
+            return
+        }
         snap.speed=v.coerceIn(-36f,36f)
         coast=end>0 && abs(v)>2.2f && value in 0f..end
         snap.target=round((snap.target+v*.12f).coerceIn(0f,end))
     }
     fun advance(dt:Float,held:Boolean,last:Int):Boolean {
+        if(groove) return grooveStep(dt,held)
         if(!coast) return snap.advance(dt,held)
         val end=last.coerceAtLeast(0).toFloat()
         // Keep the same coasting distance but give each flip at least five

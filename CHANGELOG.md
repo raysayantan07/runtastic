@@ -1,5 +1,9 @@
 # Runtastic release history
 
+## 0.178
+- Choose Legacy or Groove under Settings → Milestone Cards → Carousel, independently of your card theme. Legacy remains the default.
+- Groove fans cards along an arc. Flick harder to travel farther, then watch the cards rock gently into place.
+
 ## 0.177
 - Locked previews now fade into empty binder slots as they spin back.
 - Tap the collection count to open a spring-animated half-screen category overview with descriptions and progress.
