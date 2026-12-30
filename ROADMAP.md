@@ -1,6 +1,7 @@
 # Priorities
 
 ## Confirmed
+- Verify haptics on Samsung hardware in Settings and on drag start, slow crossings and rapid flings in both carousel modes.
 - Verify no workout plan appears on either Achievements section when holding a drag past halfway, cancelling, opening or returning from details.
 - Check upward flicks, interrupted drags, side title paths and Back during entry on Races and Milestones, plus Training and Goals footer regressions.
 - Check Milestones glow onset, vibration per card, footer tap and swipe routing, horizontal years and animated Back on Samsung hardware.

@@ -295,22 +295,10 @@ internal class FoilCard(ctx:Context):View(ctx) {
     }
     var departure=0f
     private val paper=PaperFeedback(this)
-    private val motor by lazy { context.getSystemService(android.os.Vibrator::class.java) }
-    private val cardTick by lazy { android.os.VibrationEffect.createOneShot(14L,105) }
-    private val touchAudio by lazy {
-        android.media.AudioAttributes.Builder()
-            .setUsage(android.media.AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
-            .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
-    }
-    private fun flipFeedback(speed:Float) {
-        if(isHapticFeedbackEnabled && android.provider.Settings.System.getInt(context.contentResolver,
-                android.provider.Settings.System.HAPTIC_FEEDBACK_ENABLED,1)!=0) {
-            val pulse=runCatching {
-                motor?.takeIf { it.hasVibrator() }?.vibrate(cardTick,touchAudio)
-            }.getOrNull()
-            if(pulse==null) performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-        }
-        if(!groove) paper.flip(speed)
+    private val cardHaptics=CardHaptics(this)
+    private fun flipFeedback(from:Int,to:Int,speed:Float) {
+        cardHaptics.crossed(from,to)
+        if(!groove) repeat(abs(to-from)) { paper.flip(speed) }
     }
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
@@ -351,7 +339,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
     }
     override fun onWindowFocusChanged(hasWindowFocus:Boolean) {
         super.onWindowFocusChanged(hasWindowFocus)
-        if(!hasWindowFocus) return
+        if(!hasWindowFocus) return cardHaptics.clear()
         val mode=themes.getBoolean("groove",false)
         if(mode!=groove) {
             deck.stop(index().toFloat())
@@ -700,6 +688,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
                     parent.requestDisallowInterceptTouchEvent(true)
                     startX=e.x
                     startY=e.y
+                    cardHaptics.clear()
                     deck.grab()
                     anchor=if(inBinder) scroll else deck.value
                     if(pressedCard>=0) postDelayed(longPress,ViewConfiguration.getLongPressTimeout().toLong())
@@ -713,6 +702,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
                         scroll=(anchor+startY-e.y).coerceIn(0f,layoutGrid.limit)
                         postInvalidateOnAnimation()
                     } else if(!inBinder && pressedCard>=0 && (dragging || abs(e.x-startX)>slop)) {
+                        if(!dragging) cardHaptics.crossed(0,1)
                         dragging=true
                         val raw=anchor+(startX-e.x)/step
                         deck.drag(limit(raw)+.19f*tanh(raw-limit(raw)))
@@ -777,6 +767,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
     }
     override fun onDetachedFromWindow() {
         removeCallbacks(wake)
+        cardHaptics.clear()
         paper.detach()
         deckFrame.discardDisplayList()
         removeCallbacks(longPress)
@@ -894,11 +885,11 @@ internal class FoilCard(ctx:Context):View(ctx) {
             val direction=if(index()>before) 1 else -1
             for(ahead in 4..6) cards.getOrNull(index()+direction*ahead)?.let { cache?.get(it) }
         }
-        if(before!=index()) repeat(abs(before-index())) {
-            flipFeedback((deck.value-previousPosition)/dt.coerceAtLeast(.001f))
+        if(before!=index()) {
+            flipFeedback(before,index(),(deck.value-previousPosition)/dt.coerceAtLeast(.001f))
         }
         if(gallery.selected>=0 && !gallery.closing && previousFace!=floor((motion.yaw.value+90f)/180f))
-            flipFeedback(motion.yaw.speed/180f)
+            flipFeedback(0,1,motion.yaw.speed/180f)
         if(wasClosing && gallery.selected<0) {
             if(!inBinder) deck.release(0f,cards.lastIndex)
             pending?.let { records(it) }

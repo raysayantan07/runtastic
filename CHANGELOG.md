@@ -1,5 +1,9 @@
 # Runtastic release history
 
+## 0.184
+- Rebuilt milestone carousel feedback. Legacy and Groove request a system key press tick at drag start and for each card crossed, spacing out rapid ticks.
+- Selecting either carousel style in Settings previews the same haptic. Groove stays silent.
+
 ## 0.183
 - Fixed the workout plan flashing midway through a My Achievements footer drag. Races and Milestones keep their own detail transitions.
 

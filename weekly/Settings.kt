@@ -186,7 +186,8 @@ class Settings : Activity() {
                 v.setOnClickListener {
                     themes.edit().putBoolean(key,i==0).apply()
                     select(i==0)
-                    it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                    if(key=="groove") CardHaptics.pulse(it)
+                    else it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                 }
                 row.addView(v,LinearLayout.LayoutParams(dp(100),dp(48)))
             }

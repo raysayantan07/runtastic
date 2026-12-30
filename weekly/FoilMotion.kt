@@ -457,3 +457,23 @@ class FooterMotion {
         else -> progress>=.5f
     }
 }
+
+// A frame can cross several cards. Space requests so a second pulse cannot
+// immediately replace the first one in Android's vibration service.
+internal class CardTicks {
+    private var pending=0
+    private var nextAt=0L
+
+    fun crossed(from:Int,to:Int) { pending+=abs(to-from) }
+    fun clear() { pending=0; nextAt=0L }
+
+    // Returns the delay until the next pending tick, or -1 when drained.
+    fun drain(now:Long,pulse:()->Unit):Long {
+        if(pending==0) return -1L
+        if(now<nextAt) return nextAt-now
+        pending--
+        nextAt=now+40L
+        pulse()
+        return if(pending==0) -1L else 40L
+    }
+}
