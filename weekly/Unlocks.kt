@@ -148,7 +148,7 @@ private class Reveal(ctx:Context,private val medal:Medal,private val total:Int,p
         alpha=0f
     }
     val button=TextView(ctx).apply {
-        text="VIEW MILESTONES   ›"
+        text="VIEW MILESTONES"
         typeface=resources.getFont(0x7f050000)
         textSize=18f
         gravity=Gravity.CENTER
@@ -168,7 +168,7 @@ private class Reveal(ctx:Context,private val medal:Medal,private val total:Int,p
             setTextColor(if(bold) Color.WHITE else 0xffc5c3cb.toInt())
             if(bold) typeface=resources.getFont(0x7f050000)
         }
-        footer.addView(line("Congratulations on obtaining",16f,false))
+        footer.addView(line("New Milestone unlocked",16f,false))
         val name=if(medal.legacyTitle.endsWith(medal.category)) medal.legacyTitle
             else medal.legacyTitle+"  ·  "+medal.category
         footer.addView(line(name,25f,true))
@@ -177,6 +177,51 @@ private class Reveal(ctx:Context,private val medal:Medal,private val total:Int,p
         if(medal.serial==0) addView(line("SAMPLE   /   "+medal.metal,14f,false).apply { this.alpha=0f
             animate().alpha(1f).setStartDelay(750).start()
         },LayoutParams(-1,-2,Gravity.TOP).apply { topMargin=(26*dp).toInt() })
+    }
+    private val paper=PaperFeedback(this)
+    private var lastTime=0f
+    private var centerY=0f
+    private var span=0f
+    private var active=false
+    private val lights=intArrayOf(0xff783aff.toInt(),0xff5bd9ff.toInt(),0xffdc47fc.toInt(),0xff574aff.toInt()).map { color ->
+        Paint(Paint.DITHER_FLAG).apply {
+            shader=RadialGradient(0f,0f,1f,intArrayOf(color,(color and 0xffffff) or 0x78000000,color and 0xffffff),
+                floatArrayOf(0f,.46f,1f),Shader.TileMode.CLAMP)
+        }
+    }
+    private fun illuminate(c:Canvas,t:Float) {
+        val fade=((t-.36f)/.85f).coerceIn(0f,1f)
+        val radius=min(width*.86f,height*.54f)
+        for(i in lights.indices) {
+            val phase=t*.39f+i*1.571f
+            val paint=lights[i]
+            paint.alpha=(fade*(148+35*sin(phase+t*.22f))).toInt()
+            c.save()
+            c.translate(width*.5f+span*.42f*cos(phase),centerY+span*.62f*sin(phase))
+            c.scale(radius,radius*1.12f)
+            c.drawCircle(0f,0f,1f,paint)
+            c.restore()
+        }
+    }
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        paper.attach()
+    }
+    override fun onDetachedFromWindow() {
+        paper.detach()
+        card.releasePrize()
+        super.onDetachedFromWindow()
+    }
+    override fun performClick():Boolean {
+        super.performClick()
+        card.flipPrize()
+        postInvalidateOnAnimation()
+        return true
+    }
+    override fun onTouchEvent(e:MotionEvent):Boolean {
+        if(e.actionMasked==MotionEvent.ACTION_DOWN && (lastTime<1.85f || span<=0f ||
+            abs(e.x-width*.5f)>span*.6f || abs(e.y-centerY)>span*.76f)) return false
+        return card.expandedTouch(this,e,span.coerceAtLeast(1f))
     }
     override fun onDraw(c:Canvas) {
         val now=System.nanoTime()
@@ -199,14 +244,21 @@ private class Reveal(ctx:Context,private val medal:Medal,private val total:Int,p
                 c.drawBitmap(bmp,from,to,pen)
             }
         }
-        val y=min(height*.5f,footer.top*.63f)
-        val size=min(width*.66f,max(0f,(footer.top-y-12*dp)*1.12f))
+        val dt=t-lastTime
+        lastTime=t
+        val lift=min(height*.075f,footer.top*.12f)
+        val top=footer.top-lift
+        val y=min(height*.425f,top*.59f)
+        val size=min(width*.66f,max(0f,min(top-y-12*dp,y-48*dp)*1.10f))
+        centerY=y
+        span=size
         if(t>.36f) {
+            illuminate(c,t)
             val drop=AwardFlight.drop(t)
             c.save()
             c.translate(width*.5f,y-(1-drop)*(y+size))
             c.rotate((drop-1)*10)
-            card.prize(c,medal,total,size,AwardFlight.yaw(t),t)
+            active=card.prize(c,medal,total,size,AwardFlight.yaw(t),t,dt,this,paper)
             c.restore()
         }
         if(!landed && t>1.21f) {
@@ -215,8 +267,8 @@ private class Reveal(ctx:Context,private val medal:Medal,private val total:Int,p
         }
         val rise=AwardFlight.spring(t-1.43f,9f,.8f)
         footer.alpha=rise.coerceIn(0f,1f)
-        footer.translationY=(1-rise)*66*dp
+        footer.translationY=(1-rise)*66*dp-lift
         button.isEnabled=t>1.85f
-        if(t<2.8f) postInvalidateOnAnimation() else postInvalidateDelayed(60)
+        if(active || t<2.8f) postInvalidateOnAnimation() else postInvalidateDelayed(32)
     }
 }

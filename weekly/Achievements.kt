@@ -690,14 +690,20 @@ internal class FoilCard(ctx:Context):View(ctx) {
             return true
         }
         val w=span.coerceAtLeast(1f)
+        if(e.actionMasked==MotionEvent.ACTION_DOWN && (abs(e.x-width/2)>w*.6f || abs(e.y-height/2)>w*.76f)) {
+            closeCard()
+            return true
+        }
+        return expandedTouch(this,e,w)
+    }
+    fun expandedTouch(host:View,e:MotionEvent,w:Float):Boolean {
         when(e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                if(abs(e.x-width/2)>w*.6f || abs(e.y-height/2)>w*.76f) { closeCard(); return true }
-                parent.requestDisallowInterceptTouchEvent(true)
+                host.parent?.requestDisallowInterceptTouchEvent(true)
                 startX=e.x
                 startY=e.y
                 tracker=VelocityTracker.obtain()
-                performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                host.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
                 motion.grab()
             }
             MotionEvent.ACTION_MOVE -> motion.drag((e.x-startX)/w,(e.y-startY)/w)
@@ -710,11 +716,11 @@ internal class FoilCard(ctx:Context):View(ctx) {
                 motion.release((tracker?.xVelocity?:0f)/w,cancel)
                 tracker?.recycle()
                 tracker=null
-                if(!cancel && hypot(dx,dy)<ViewConfiguration.get(context).scaledTouchSlop) performClick()
+                if(!cancel && hypot(dx,dy)<ViewConfiguration.get(context).scaledTouchSlop) host.performClick()
             }
         }
         tracker?.addMovement(e)
-        postInvalidateOnAnimation()
+        host.postInvalidateOnAnimation()
         return true
     }
     override fun onDetachedFromWindow() {
@@ -983,17 +989,33 @@ internal class FoilCard(ctx:Context):View(ctx) {
         raised(c,t)
         c.restore()
     }
-    fun prize(c:Canvas,medal:Medal,total:Int,size:Float,yaw:Float,time:Float) {
+    fun flipPrize()=motion.flip()
+    fun releasePrize() {
+        tracker?.recycle()
+        tracker=null
+    }
+    fun prize(c:Canvas,medal:Medal,total:Int,size:Float,entry:Float,time:Float,dt:Float,host:View,feedback:PaperFeedback):Boolean {
         prizeTotal=total
         art.medal=medal
+        val previousFace=floor((motion.yaw.value+90f)/180f)
+        val moving=motion.tick(dt)
+        if(previousFace!=floor((motion.yaw.value+90f)/180f)) {
+            host.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+            feedback.flip(motion.yaw.speed/180f)
+        }
+        val yaw=entry+motion.yaw.value*(PI/180).toFloat()
         cy=cos(yaw); sy=sin(yaw)
-        val pitch=.12f*sin(yaw)
+        val pitch=.12f*sin(entry)+motion.pitch.value*(PI/180).toFloat()
         cx=cos(pitch); sx=sin(pitch)
         sweep=(time*.16f)%1f
         c.save()
-        c.scale(size/500,size/500*(if(arcane) 1.11f else 1f))
+        c.translate(size*motion.x.value,size*motion.y.value)
+        val scale=size/500*(1+.045f*motion.lift.value)
+        c.scale(scale,scale*(if(arcane) 1.11f else 1f))
+        shadow(c,140f+25f*motion.lift.value)
         if(abs(cy)>.01f) raised(c,1f) else plane(c,0f,0)
         c.restore()
+        return moving || motion.held
     }
     private fun raised(c:Canvas,t:Float) {
         aura.alpha=(t.coerceIn(0f,1f)*(if(art.rainbow) 195+60*abs(sy) else 85f)).toInt()

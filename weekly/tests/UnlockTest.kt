@@ -11,6 +11,17 @@ fun main() {
     check(newlyEarned(cards,mapOf("1" to 1,"2" to 1))==listOf(repeated))
     check(newlyEarned(cards,mapOf("1" to 1,"2" to 2)).isEmpty())
     for(rate in listOf(60,90,120,144)) {
+        val prize=FoilMotion()
+        prize.grab()
+        prize.drag(.6f,.2f)
+        repeat(rate/3) { prize.tick(1f/rate) }
+        check(prize.pitch.value<0 && prize.x.value>0 && prize.lift.value>0)
+        prize.release()
+        repeat(rate*2) { prize.tick(1f/rate) }
+        check(prize.yaw.value==180f && prize.pitch.value==0f && prize.x.value==0f)
+        prize.flip()
+        repeat(rate*2) { prize.tick(1f/rate) }
+        check(prize.yaw.value==360f)
         var bounce=false
         var previous=0f
         for(frame in 0..rate*3) {

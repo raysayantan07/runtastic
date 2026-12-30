@@ -1,5 +1,9 @@
 # Runtastic release history
 
+## 0.175
+- Tap, tilt and flip newly unlocked milestone cards with the same gestures as expanded gallery cards.
+- Raised the reveal layout, added shifting violet and cyan light, and simplified the unlock message and View Milestones button.
+
 ## 0.174
 - Tap the refresh arrow beside the year in Training → Yearly to reread the selected year from Samsung Health. Saved distance edits and local exclusions still apply.
 - Fixed incorrect dates, distances and missing details after removing a workout. Rebuild cached summaries from the original workout positions.
