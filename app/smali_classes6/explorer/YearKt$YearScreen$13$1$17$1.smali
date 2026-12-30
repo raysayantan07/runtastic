@@ -338,6 +338,10 @@
 
     if-ne v0, v1, :cond_3
 
+    invoke-static {}, Lexplorer/Achievements;->yearlySummary()Z
+    move-result v0
+    if-nez v0, :goto_1
+
     iget-object v0, p0, Lexplorer/YearKt$YearScreen$13$1$17$1;->$races:Lexplorer/RaceBook;
 
     invoke-virtual {v0, v2}, Lexplorer/RaceBook;->setSummary(Z)V

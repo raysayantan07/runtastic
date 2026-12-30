@@ -6,7 +6,16 @@ import kotlin.math.roundToInt
 
 data class ResultRun(val day:LocalDate,val start:Instant,val km:Double,val seconds:Double?)
 data class Medal(val title:String,val family:String,val level:Int,val count:Int,val result:String,val note:String,val serial:Int,
-                 val legacySerial:String="DEMO") {
+                 val legacySerial:String="DEMO",val earnedYears:List<Int> = emptyList()) {
+    fun years():List<Int> {
+        if(count==0) return emptyList()
+        val evidence=when(family) {
+            "PB","SINGLE RUN" -> listOfNotNull(runCatching { LocalDate.parse(note.substringAfterLast('/').trim()).year }.getOrNull())
+            "YEARLY DISTANCE","YEARLY WORKOUTS" -> note.split("·").mapNotNull { it.trim().toIntOrNull() }.distinct()
+            else -> earnedYears
+        }
+        return evidence.take(count)
+    }
     // Keep the original title for award identity and Arcane's event split.
     val legacyTitle=title.replace(" • "," ")
     val category=if(family=="PB") "PERSONAL BEST" else family
@@ -26,8 +35,8 @@ internal inline fun <T> readAwardRecord(report:(Throwable)->Unit, read:()->T):T?
 fun medals(input:List<ResultRun>, goals:Int, races:Int, streak:Int, plans:List<Pair<Int,Int>>,history:TrainingHistory=TrainingHistory()):List<Medal> {
     val runs=input.filter { it.km.isFinite() && it.km>0 }.sortedBy { it.start }.distinctBy { it.start }
     val cards=mutableListOf<Medal>()
-    fun add(title:String,family:String,level:Int,count:Int,result:String,note:String=title) {
-        cards+=Medal(title,family,level.coerceAtMost(4),count,result,note,cards.size+1)
+    fun add(title:String,family:String,level:Int,count:Int,result:String,note:String=title,earned:List<Int> = emptyList()) {
+        cards+=Medal(title,family,level.coerceAtMost(4),count,result,note,cards.size+1,earnedYears=earned)
     }
     // The first run crossing a time gate remains its evidence even after a faster PB.
     val gates=listOf(
@@ -46,9 +55,11 @@ fun medals(input:List<ResultRun>, goals:Int, races:Int, streak:Int, plans:List<P
             add("SUB $gate • $event","PB",i,if(run==null) 0 else 1,time,"$event   /   ${run?.day}")
         }
     }
+    val raceYears=history.finishes.map { it.date.year }.sorted()
     fun series(name:String,values:List<Int>,actual:Int) {
         for((i,n) in values.withIndex()) add("$n "+if(n==1) name.dropLast(1) else name,name,i,
-            if(actual>=n) 1 else 0,actual.toString(),"$n REQUIRED")
+            if(actual>=n) 1 else 0,actual.toString(),"$n REQUIRED",
+            if(name=="RACES" && raceYears.size==races) listOfNotNull(raceYears.getOrNull(n-1)) else emptyList())
     }
     series("GOALS",listOf(1,3,5,10,15),goals)
     series("RACES",listOf(5,10,15,20,25),races)
@@ -58,7 +69,10 @@ fun medals(input:List<ResultRun>, goals:Int, races:Int, streak:Int, plans:List<P
     }
     for(n in listOf(90,100)) {
         val copies=plans.count { (done,total)->total>0 && done*100>=n*total }
-        add("$n% COMPLETE","PLAN",if(n==90) 3 else 4,copies,"$n%","$copies PLANS")
+        add("$n% COMPLETE","PLAN",if(n==90) 3 else 4,copies,"$n%","$copies PLANS",
+            plans.mapIndexedNotNull { index,(done,total) ->
+                history.planYears.getOrNull(index)?.takeIf { total>0 && done*100>=n*total }
+            })
     }
     for((i,n) in listOf(5,10,21,42,50).withIndex()) {
         val first=runs.firstOrNull { it.km>=n }
@@ -72,7 +86,8 @@ fun medals(input:List<ResultRun>, goals:Int, races:Int, streak:Int, plans:List<P
     var lifetime=0L
     for(total in years.values) lifetime+=total
     for((i,n) in listOf(1000,2500,5000,7500,10000).withIndex())
-        add("$n KM","LIFETIME",i,if(lifetime>=n*1000) 1 else 0,"$n KM","LIFETIME DISTANCE")
+        add("$n KM","LIFETIME",i,if(lifetime>=n*1000) 1 else 0,"$n KM","LIFETIME DISTANCE",
+            listOfNotNull(years.keys.sorted().firstOrNull { y -> years.filterKeys { it<=y }.values.sum()>=n*1000L }))
     val daily=history.workouts.toMutableMap()
     val dates=history.runDays.toMutableSet()
     for((day,group) in runs.groupBy { it.day }) {
@@ -85,25 +100,27 @@ fun medals(input:List<ResultRun>, goals:Int, races:Int, streak:Int, plans:List<P
         val earned=annual.filterValues { it>=n }.keys.sorted()
         add("$n SESSIONS","YEARLY WORKOUTS",i,earned.size,"$n",earned.joinToString("  ·  "))
     }
+    val chainYears=mutableMapOf<Int,Int>()
     var longest=0
     var chain=0
     var previous:LocalDate?=null
     for(day in dates.sorted()) {
         chain=if(previous?.plusDays(1)==day) chain+1 else 1
+        chainYears.putIfAbsent(chain,day.year)
         longest=maxOf(longest,chain)
         previous=day
     }
     for((i,n) in listOf(5,15,30,50,100).withIndex())
-        add("$n DAYS","RUNTASTIC",i,if(longest>=n) 1 else 0,"$n","CONSECUTIVE RUN DAYS")
+        add("$n DAYS","RUNTASTIC",i,if(longest>=n) 1 else 0,"$n","CONSECUTIVE RUN DAYS",listOfNotNull(chainYears[n]))
     val raceDates=history.finishes.map { it.date }.toSet()
     for((i,event) in listOf("5K","10K","HM","25K","FM").withIndex()) {
-        val earned=history.finishes.any { race ->
-            race.category==event && (1L..7L).count {
+        val earned=history.finishes.filter { it.category==event }.mapNotNull { race ->
+            (1L..7L).filter {
                 val date=race.date.plusDays(it)
                 date !in raceDates && (daily[date]?:0)>0
-            }>=2
-        }
-        add(event,"WARRIOR",i,if(earned) 1 else 0,event,"2 TRAINING DAYS AFTER RACING")
+            }.getOrNull(1)?.let { race.date.plusDays(it) }
+        }.minOrNull()
+        add(event,"WARRIOR",i,if(earned!=null) 1 else 0,event,"2 TRAINING DAYS AFTER RACING",listOfNotNull(earned?.year))
     }
     val returns=history.pauses.mapNotNull { pause ->
         val end=pause.until ?: return@mapNotNull null
@@ -112,11 +129,11 @@ fun medals(input:List<ResultRun>, goals:Int, races:Int, streak:Int, plans:List<P
             val date=end.plusDays(it)
             if(history.pauses.any { b -> b.covers(date) }) 0 else daily[date]?:0
         }
-        if(sessions>=5) weeks else null
+        if(sessions>=5) weeks to end.plusDays(7).year else null
     }
     for(n in 1..5) {
         val label=when(n){1->"1 WEEK";5->"5+ WEEKS";else->"$n WEEKS"}
-        add(label,"COMEBACK",n-1,if(n in returns) 1 else 0,label,"PERFECT WEEK AFTER BREAK")
+        add(label,"COMEBACK",n-1,if(returns.any { it.first==n }) 1 else 0,label,"PERFECT WEEK AFTER BREAK",listOfNotNull(returns.filter { it.first==n }.minOfOrNull { it.second }))
     }
     // Number the complete catalogue before filtering by ownership.
     var secretNumber=0
@@ -130,7 +147,8 @@ data class TrainingHistory(
     val workouts:Map<LocalDate,Int> = emptyMap(),
     val runDays:Set<LocalDate> = emptySet(),
     val finishes:List<RaceDay> = emptyList(),
-    val pauses:List<BreakDays> = emptyList()
+    val pauses:List<BreakDays> = emptyList(),
+    val planYears:List<Int> = emptyList()
 )
 
 fun raceClass(category:String?,km:Double):String? {

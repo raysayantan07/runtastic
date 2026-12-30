@@ -7,53 +7,188 @@ import android.graphics.drawable.*
 import android.view.*
 import android.widget.*
 
-internal fun lockedGallery(ctx:Context,items:List<Medal>) {
-    val dialog=Dialog(ctx)
-    dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
-    val dm=ctx.resources.displayMetrics
-    val dp=dm.density
+private val guidance=mapOf(
+    "PERSONAL BEST" to "Beat time targets at 5K, 10K, half and full marathon distances.",
+    "GOALS" to "Complete goals from your Goals page.",
+    "RACES" to "Record race finishes in My Achievements.",
+    "CONSISTENCY" to "Keep your training streak going from two weeks to six months.",
+    "PLAN" to "Finish 90% or 100% of a plan. Each plan can earn new copies.",
+    "SINGLE RUN" to "Cover a target distance in one run, from 5 to 50 km.",
+    "YEARLY DISTANCE" to "Run 200 to 1,000 km within a calendar year.",
+    "LIFETIME" to "Accumulate 1,000 to 10,000 km across all years.",
+    "YEARLY WORKOUTS" to "Log 100 to 300 workouts in a calendar year.",
+    "RUNTASTIC" to "Run on consecutive days.",
+    "WARRIOR" to "Train on two different days in the week after a race.",
+    "COMEBACK" to "Complete five sessions in the week after a break.",
+    "SECRET" to "Discover hidden challenges through training and racing."
+)
+
+internal fun milestoneWindow(anchor:View,headerY:Float,items:List<Medal>,partial:Boolean,yearly:Boolean) {
+    val ctx=anchor.context
+    val density=ctx.resources.displayMetrics.density
+    fun dp(n:Int)=(n*density+.5f).toInt()
     val font=ctx.resources.getFont(0x7f050000)
-    val sheet=LinearLayout(ctx).apply {
+    val accent=0xffff932f.toInt()
+    val muted=0xffb9b9c3.toInt()
+    val cards=items.filter { it.serial>0 }
+    val owned=cards.filter { it.count>0 }
+    val count="${owned.size} / ${cards.size}"
+    fun label(value:String,size:Float,color:Int,display:Boolean=false)=TextView(ctx).apply {
+        text=value
+        textSize=size
+        setTextColor(color)
+        if(display) typeface=font
+        gravity=Gravity.CENTER_VERTICAL
+    }
+    val root=FrameLayout(ctx)
+    val shell=FrameLayout(ctx).apply {
+        setBackgroundColor(0xff1c1c21.toInt())
+        clipToOutline=true
+        isClickable=true
+    }
+    val body=LinearLayout(ctx).apply { orientation=LinearLayout.VERTICAL }
+    val head=LinearLayout(ctx).apply { gravity=Gravity.CENTER_VERTICAL; setPadding(dp(20),0,dp(6),0) }
+    head.addView(label(if(yearly) "MILESTONE HISTORY" else "COLLECTION",22f,Color.WHITE,true),LinearLayout.LayoutParams(0,-2,1f))
+    head.addView(label(count,17f,accent,true))
+    val close=label("×",24f,Color.WHITE).apply { gravity=Gravity.CENTER;contentDescription="Close" }
+    head.addView(close,dp(46),dp(48))
+    body.addView(head,-1,dp(60))
+    val list=LinearLayout(ctx).apply {
         orientation=LinearLayout.VERTICAL
-        background=GradientDrawable().apply { cornerRadius=26*dp;setColor(0xff1d1d22.toInt()) }
+        setPadding(dp(20),0,dp(20),dp(22))
     }
-    sheet.addView(TextView(ctx).apply {
-        text=if(items.isEmpty()) "COLLECTION COMPLETE     ×" else "LOCKED   /   ${items.size}                ×"
-        gravity=Gravity.CENTER
-        typeface=font
-        textSize=21f
-        setTextColor(0xffffac10.toInt())
-        setOnClickListener { dialog.dismiss() }
-    },-1,(65*dp).toInt())
-    val grid=LinearLayout(ctx).apply { orientation=LinearLayout.VERTICAL }
-    val p=Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface=font;textAlign=Paint.Align.CENTER }
-    for(pair in items.chunked(2)) {
-        val row=LinearLayout(ctx)
-        for(m in pair) row.addView(object:View(ctx) {
-            init { contentDescription="Locked. ${m.category} ${m.legacyTitle}. ${m.metal}" }
-            override fun onDraw(c:Canvas) {
-                val scale=minOf(width/556f,height/746f)
-                c.translate(width*.5f,height*.5f)
-                c.scale(scale,scale)
-                drawLocked(c,p,m)
+    fun note(value:String) {
+        list.addView(label(value,13f,muted).apply { setPadding(0,0,0,dp(12)) })
+    }
+    fun row(name:String,value:String,highlight:Boolean=false) {
+        val line=LinearLayout(ctx).apply { gravity=Gravity.CENTER_VERTICAL; setPadding(0,dp(10),0,dp(5)) }
+        line.addView(label(name,if(highlight) 24f else 17f,if(highlight) accent else Color.WHITE,true),LinearLayout.LayoutParams(0,-2,1f))
+        line.addView(label(value,13f,if(highlight) Color.WHITE else accent))
+        list.addView(line)
+    }
+    fun divider()=list.addView(View(ctx).apply { setBackgroundColor(0xff35353c.toInt()) },-1,dp(1))
+    if(partial) note("Partial history · Some workout records are unavailable.")
+    if(yearly) {
+        note("Repeat awards count each year. Cards marked “Recorded” use the year Runtastic first announced the unlock.")
+        val recorded=ctx.getSharedPreferences("milestone-celebrations",0)
+        val groups=mutableMapOf<Int,MutableList<Medal>>()
+        for(m in owned) {
+            val years=m.years().ifEmpty {
+                listOf(recorded.getInt("year-${m.serial}",0)).filter { it>0 }
             }
-        },LinearLayout.LayoutParams(0,-1,1f))
-        row.weightSum=2f
-        grid.addView(row,-1,(dm.widthPixels*.60f).toInt())
+            for(i in 0 until m.count) groups.getOrPut(years.getOrElse(i){0}) { mutableListOf() }.add(m)
+        }
+        if(groups.isEmpty()) note("Your first milestone will appear here.")
+        for((year,awards) in groups.toSortedMap(reverseOrder())) {
+            divider()
+            row(if(year==0) "YEAR UNKNOWN" else year.toString(),"${awards.size} unlocked",true)
+            if(year==0) note("These cards have no recorded qualifying year.")
+            for((m,copies) in awards.groupBy { it.serial }.values.map { it.first() to it.size }) {
+                row(m.legacyTitle+(if(copies>1) "  ×$copies" else ""),m.metal)
+                note(m.category+when(m.family) {
+                    "PB" -> "   ·   ${m.result}   ·   ${m.note.substringAfterLast('/').trim()}"
+                    "SINGLE RUN" -> "   ·   ${m.note}"
+                    else -> if(year!=0 && m.years().isEmpty()) "   ·   Recorded" else ""
+                })
+            }
+        }
+    } else {
+        val categories=cards.groupBy { it.category }
+        val hidden=categories.values.filter { group -> group.first().secret && group.none { it.count>0 } }.flatten()
+        for(group in categories.values.filterNot { it.first() in hidden }+listOf(hidden).filter { it.isNotEmpty() }) {
+            val name=if(group===hidden) "SECRET" else group.first().category
+            val earned=group.count { it.count>0 }
+            divider()
+            row(name,"$earned / ${group.size}")
+            note(guidance[name].orEmpty())
+            val rail=LinearLayout(ctx)
+            repeat(group.size) { i ->
+                rail.addView(View(ctx).apply { background=GradientDrawable().apply {
+                    cornerRadius=dp(2).toFloat()
+                    setColor(if(i<earned) accent else 0xff41414a.toInt())
+                } },LinearLayout.LayoutParams(0,dp(3),1f).apply { marginEnd=dp(3) })
+            }
+            list.addView(rail)
+            list.addView(View(ctx),-1,dp(14))
+        }
     }
-    sheet.addView(ScrollView(ctx).apply {
+    body.addView(ScrollView(ctx).apply {
         isVerticalFadingEdgeEnabled=true
-        setFadingEdgeLength((32*dp).toInt())
+        setFadingEdgeLength(dp(22))
         isVerticalScrollBarEnabled=false
-        addView(grid)
-    },-1,(dm.heightPixels*.65f).toInt())
-    dialog.setContentView(sheet)
-    dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        addView(list)
+    },LinearLayout.LayoutParams(-1,0,1f))
+    shell.addView(body)
+    val badge=label(count,17f,accent,true).apply { gravity=Gravity.CENTER }
+    shell.addView(badge,FrameLayout.LayoutParams(-1,dp(40),Gravity.TOP))
+    val source=IntArray(2)
+    anchor.getLocationOnScreen(source)
+    var progress=0f
+    var closing=false
+    val dialog=object:Dialog(ctx,android.R.style.Theme_Material_NoActionBar_Fullscreen) {
+        override fun onBackPressed() { close.performClick() }
+    }
+    shell.outlineProvider=object:ViewOutlineProvider() {
+        override fun getOutline(v:View,o:Outline) {
+            val inset=((v.width-dp(100))*(1-progress)*.5f).toInt().coerceAtLeast(0)
+            val bottom=(dp(40)+(v.height-dp(40))*progress).toInt()
+            o.setRoundRect(inset,0,v.width-inset,bottom,dp(20)+dp(8)*progress)
+        }
+    }
+    root.addView(shell,FrameLayout.LayoutParams(-1,-1,Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply {
+        leftMargin=dp(16); rightMargin=dp(16)
+    })
+    val animator=android.animation.ValueAnimator.ofFloat(0f,1f)
+    fun animate(open:Boolean) {
+        animator.cancel()
+        animator.removeAllUpdateListeners()
+        val start=progress
+        val end=if(open) 1f else 0f
+        animator.duration=if(open) 650L else 390L
+        animator.interpolator=android.view.animation.LinearInterpolator()
+        animator.addUpdateListener {
+            val u=it.animatedFraction
+            val response=if(u>=1f) 1f else AwardFlight.spring(u,12f,if(open) .66f else .88f)
+            progress=(start+(end-start)*response).coerceAtLeast(0f)
+            val p=progress.coerceAtMost(1f)
+            val visible=((p-.42f)/.58f).coerceIn(0f,1f)
+            shell.pivotY=0f
+            shell.pivotX=shell.width*.5f
+            shell.scaleX=1f+(progress-p)
+            shell.scaleY=shell.scaleX
+            shell.translationY=if(yearly) root.height*.12f*(1-progress) else 0f
+            shell.alpha=if(yearly) p else 1f
+            body.alpha=visible
+            body.translationY=dp(18)*(1-progress)
+            badge.alpha=if(yearly) 0f else (1-p*3).coerceAtLeast(0f)
+            root.setBackgroundColor(Color.argb((175*p).toInt(),0,0,0))
+            shell.invalidateOutline()
+            if(!open && u>=1f) dialog.dismiss()
+        }
+        animator.start()
+    }
+    close.setOnClickListener { if(!closing) { closing=true; animate(false) } }
+    root.setOnClickListener { close.performClick() }
+    dialog.setOnDismissListener { animator.cancel() }
+    dialog.setContentView(root)
+    dialog.window?.apply { setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT));setWindowAnimations(0);clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND) }
+    shell.visibility=View.INVISIBLE
+    root.addOnLayoutChangeListener { _,_,_,_,_,_,_,_,_ ->
+        if(root.height<=0 || shell.visibility==View.VISIBLE) return@addOnLayoutChangeListener
+        root.post {
+            if(!dialog.isShowing || closing) return@post
+            val at=IntArray(2)
+            root.getLocationOnScreen(at)
+            val params=shell.layoutParams as FrameLayout.LayoutParams
+            params.height=(root.height*(if(yearly) .76f else .5f)).toInt()
+            params.topMargin=if(yearly) (root.height-params.height)/2 else (source[1]+headerY-at[1]-dp(20)).toInt().coerceIn(0,root.height-params.height)
+            shell.layoutParams=params
+            shell.visibility=View.VISIBLE
+            animate(true)
+        }
+    }
     dialog.show()
-    dialog.window?.setLayout((dm.widthPixels*.92f).toInt(),-2)
-    sheet.scaleX=.9f
-    sheet.scaleY=.9f
-    sheet.animate().scaleX(1f).scaleY(1f).setDuration(330).setInterpolator(android.view.animation.OvershootInterpolator())
+    dialog.window?.setLayout(-1,-1)
 }
 
 internal fun drawLocked(c:Canvas,p:Paint,m:Medal) {

@@ -23,6 +23,12 @@ object Achievements {
     @JvmStatic fun showRaces()=ShelfFlight.races()
     @JvmStatic fun showGallery()=ShelfFlight.gallery()
     @JvmStatic fun raceDeparture(footer:()->Float):()->Float = { footer()-ShelfFlight.offset() }
+    private var shelf=java.lang.ref.WeakReference<FoilCard>(null)
+    @JvmStatic fun yearlySummary():Boolean {
+        if(achievementSection(-1)!=1) return false
+        shelf.get()?.takeIf { it.isShown }?.showProgress(true)
+        return true
+    }
     private val state=angle()
     private var owner=java.lang.ref.WeakReference<FoilCard>(null)
     private val onBack:()->Unit={ owner.get()?.closeCard(); Unit }
@@ -36,6 +42,7 @@ object Achievements {
     @JvmStatic fun update(races:List<*>,days:HeatMap,goals:List<RunAim>,best:Int,plans:List<Program>,
                           records:Map<java.time.YearMonth,Map<java.time.LocalDate,List<SessionRef>>>,breaks:List<BreakDays>):(View)->Unit = { view ->
         val card=view as FoilCard
+        shelf=java.lang.ref.WeakReference(card)
         val (list,partial)=evaluate(view.context,races,days,goals,best,plans,records,breaks)
         card.partial=partial
         if(list!=null) card.records(list)
@@ -70,7 +77,7 @@ object Achievements {
             val completed=plans.mapNotNull { plan ->
                 readAwardRecord(::report) {
                     if(marks==null || plan.start.plusDays(plan.length.toLong())>today) null
-                    else completion(plan,today,marks,records,breaks)
+                    else completion(plan,today,marks,records,breaks) to plan.start.plusDays(plan.length.toLong()-1).year
                 }
             }
             val sessions=mutableMapOf<java.time.LocalDate,Int>()
@@ -85,7 +92,7 @@ object Achievements {
                     ?:race.start?.atZone(java.time.ZoneId.systemDefault())?.toLocalDate() ?:return@mapNotNull null
                 RaceDay(date,raceClass(race.category,DistanceEdit.raceKm(race.start,race.km))?:"OTHER")
             }
-            ProgressArchive.combine(medals(runs,done,races.size,best,completed,TrainingHistory(sessions,runDays,events,breaks)),
+            ProgressArchive.combine(medals(runs,done,races.size,best,completed.map { it.first },TrainingHistory(sessions,runDays,events,breaks,completed.map { it.second })),
                 context.getSharedPreferences("earned-cards",0).all)
         }
         return list to partial
@@ -405,7 +412,7 @@ internal class FoilCard(ctx:Context):View(ctx) {
         // Draw non-stack cells first, then the original seven layers in depth order.
         for(i in first until end) {
             val item=grid[i]
-            if(i==gallery.selected) continue
+            if(i==gallery.selected && item.count>0) continue
             val j=if(item.count>0) cards.indexOf(item) else -1
             if(j>=0 && abs(j-center)<=3) continue
             drawCell(c,now,i,j,fade)
@@ -614,10 +621,13 @@ internal class FoilCard(ctx:Context):View(ctx) {
         isClickable=true
         contentDescription="Milestones. Swipe to browse. Tap the count for locked cards."
     }
+    fun showProgress(yearly:Boolean) {
+        milestoneWindow(this,headerY,all,partial,yearly)
+    }
     override fun performClick():Boolean {
         super.performClick()
         if(gallery.selected<0) {
-            if(pressedCard==-2 || cards.isEmpty()) lockedGallery(context,all.filter { it.count==0 }.map { it.locked() })
+            if(pressedCard==-2 || cards.isEmpty()) showProgress(false)
             else if(inBinder) { if(pressedCard in grid.indices) openCard(pressedCard) }
             else openCard(pressedCard.takeIf { it in cards.indices }?:index())
         }
@@ -1016,6 +1026,17 @@ internal class FoilCard(ctx:Context):View(ctx) {
         c.translate(x+(width*.5f-x)*t+size*motion.x.value,
             y+(height*.5f-y)*t+size*motion.y.value-span*.14f*sin(PI*t).toFloat())
         c.scale(scale,scale*(if(arcane && art.medal.count!=0) 1.11f else 1f))
+        if(inBinder && art.medal.count==0) {
+            val opacity=(t/.48f).coerceIn(0f,1f)
+            if(opacity>0f) {
+                c.saveLayerAlpha(-540f,-650f,540f,650f,(255*opacity).roundToInt())
+                shadow(c,140f*t)
+                raised(c,t)
+                c.restore()
+            }
+            c.restore()
+            return
+        }
         shadow(c,140f*t.coerceIn(0f,1f)+25f*motion.lift.value)
         // Back changes the artwork immediately. Only the card transform
         // continues to move, using the same flat face as its destination.

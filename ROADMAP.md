@@ -1,6 +1,7 @@
 # Priorities
 
 ## Confirmed
+- Check locked slot returns, counter expansion and yearly Milestones footer navigation on device.
 - Check reflection alignment and frame pacing on fast swipes and expansion in both milestone themes on device.
 - Check award preview lighting, touch feedback and gallery handoff in Legacy and Arcane on device.
 - Check adjacent-day workout details, corrected distances, exclusions and complete annual totals after a Yearly refresh on Samsung hardware.

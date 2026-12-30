@@ -1,5 +1,9 @@
 # Runtastic release history
 
+## 0.177
+- Locked previews now fade into empty binder slots as they spin back.
+- Tap the collection count to open a spring-animated half-screen category overview with descriptions and progress.
+- Swipe up on the Milestones footer for year-by-year awards, repeat counts, tiers and personal bests. Undated awards are listed separately.
 ## 0.176
 - Increased the Milestones background glow by 50%.
 - Added soft glass reflections under both carousel themes. Reflections track the spinning cards, fade out on expansion and return on Back.

@@ -65,7 +65,11 @@ internal object Unlocks {
                 val activity=generateSequence(view.context) { (it as? ContextWrapper)?.baseContext }
                     .filterIsInstance<Activity>().firstOrNull() ?: return@post
                 show(activity,medal,list.size) {
-                    prefs.edit().putInt(medal.serial.toString(),medal.count).apply()
+                    val edit=prefs.edit().putInt(medal.serial.toString(),medal.count)
+                    if(medal.family=="GOALS" || medal.family=="CONSISTENCY") {
+                        edit.putInt("year-${medal.serial}",java.time.LocalDate.now().year)
+                    }
+                    edit.apply()
                 }
             }
         }.start()

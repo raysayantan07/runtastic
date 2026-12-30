@@ -1,6 +1,6 @@
 # Runtastic · Android running companion
 
-Version 0.176 (code 176), updater introduced in 0.142, migration baseline 0.141, formerly Running Explorer. The goal is an expressive, quick way to plan training, review workouts and remember races without manually copying Samsung Health data.
+Version 0.177 (code 177), updater introduced in 0.142, migration baseline 0.141, formerly Running Explorer. The goal is an expressive, quick way to plan training, review workouts and remember races without manually copying Samsung Health data.
 
 Unlocks observes loaded records and local changes. First evaluation seeds per-card counts in milestone-celebrations. The full-screen award dialog shares FoilCard.expandedTouch with the gallery and uses the selected renderer and an in-memory snapshot for the outgoing transition. The Settings preview is temporary and excluded from saved awards.
 My Achievements shares the footer departure with Races. ShelfFlight overlaps the two sections and reuses the individual milestone springs for footer navigation.
@@ -21,3 +21,5 @@ FooterDrag.kt coordinates the YearScreen footer and WeeklyPlan layers using scre
 DeleteWorkout saves device-local exclusions in local-workout-removals. MonthIndex.getSessions filters them before calendar and daily summary generation. Match UID and start together, with start and type only for missing IDs. Exclusions are outside backup ZIPs and leave Samsung data, distance edits, saved races and earned awards intact.
 
 Yearly refresh queues the selected months even when already loaded. Always use MonthIndex.archivePosition for numbered workout ZIP entries. Filtering getSessions changes display positions only. Summary cache stamps changed in 0.174 to discard results from shifted lookups.
+
+Locked.kt hosts the collection and history windows. Awards.kt derives qualifying years from evidence. For new goals and consistency awards, milestone-celebrations stores a local announcement year. Unknown dates stay unassigned. The Races footer retains its existing summary.

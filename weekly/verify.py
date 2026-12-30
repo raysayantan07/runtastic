@@ -42,6 +42,6 @@ with zipfile.ZipFile(apk) as z:
  calls={x for x in m if x.startswith(('Lexplorer/Tickets;','Lexplorer/Warp;','Lexplorer/Paper;','Lexplorer/Settings;','Lexplorer/RaceWindow;','Lexplorer/Morning;','Lexplorer/BibTint;','Lexplorer/YearData;','Lexplorer/YearPicker;','Lexplorer/Expanded;','Lexplorer/Matched;','Lexplorer/Achievements;','Lexplorer/SectionTransition;'))}
  for dex in (main,z.read("classes2.dex"),z.read("classes4.dex")):
   calls.update(x for x in methods(dex) if x.startswith(("Lexplorer/DistanceEdit;","Lexplorer/Updates;","Lexplorer/FooterDrag;","Lexplorer/LocalWorkouts;")))
- assert len(calls)==72 and calls<=e,calls-e
+ assert len(calls)==73 and calls<=e,calls-e
  assert all(x.split('->')[1] in open('app/smali_classes6/explorer/TicketBridge.smali').read() for x in refs)
  print('Verified',len(refs)+len(calls),'cross-DEX method signatures and weekly labels.')
