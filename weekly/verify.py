@@ -32,16 +32,16 @@ with zipfile.ZipFile(apk) as z:
  print("Verified distance editor is isolated from the workout model and detail calls resolve.")
  m=set(methods(main))
  e=set(methods(ext))
- for cls,dex,count in [('RunAim',main,3),('Program',main,2),('Finish',main,4),('LogDay',main,4),('WeekSession',main,11),('BreakDays',main,3),('Run',model,23),('Sample',model,5),('Effort',main,9),('DayRuns',main,6),('SessionRef',model,4),('Exercise',main,3),('RepeatPair',main,3),('Circuit',main,3),('Leg',main,1)]:
+ for cls,dex,count in [('RunAim',main,3),('Program',main,2),('Finish',main,4),('LogDay',main,4),('WeekSession',main,11),('BreakDays',main,3),('Run',model,23),('Sample',model,5),('Effort',main,9),('DayRuns',main,6),('SessionRef',model,4),('Exercise',main,3),('RepeatPair',main,3),('Circuit',main,0),('Leg',main,1)]:
   used={x for x in e if x.startswith("Lexplorer/"+cls+";")}
   assert len(used)==count and used<=set(methods(dex)),used-set(methods(dex))
  assert "Landroidx/compose/runtime/snapshots/SnapshotStateList;->toList()Ljava/util/List;" in set(methods(z.read("classes.dex")))
  assert "Landroidx/compose/runtime/snapshots/SnapshotStateMap;->toMap()Ljava/util/Map;" in set(methods(z.read("classes.dex")))
  refs={x for x in e if x.startswith('Lexplorer/TicketBridge;')}
- assert len(refs)==44 and refs<=m,refs-m
+ assert len(refs)==46 and refs<=m,refs-m
  calls={x for x in m if x.startswith(('Lexplorer/Tickets;','Lexplorer/Warp;','Lexplorer/Paper;','Lexplorer/Settings;','Lexplorer/RaceWindow;','Lexplorer/Morning;','Lexplorer/BibTint;','Lexplorer/YearData;','Lexplorer/YearPicker;','Lexplorer/Expanded;','Lexplorer/Matched;','Lexplorer/Achievements;','Lexplorer/SectionTransition;','Lexplorer/DayWorkouts;','Lexplorer/Multi;','Lexplorer/Checkoff;','Lexplorer/WorkoutPages;'))}
  for dex in (main,z.read("classes2.dex"),z.read("classes4.dex")):
   calls.update(x for x in methods(dex) if x.startswith(("Lexplorer/DistanceEdit;","Lexplorer/Updates;","Lexplorer/FooterDrag;","Lexplorer/LocalWorkouts;")))
- assert len(calls)==92 and calls<=e,calls-e
+ assert len(calls)==94 and calls<=e,calls-e
  assert all(x.split('->')[1] in open('app/smali_classes6/explorer/TicketBridge.smali').read() for x in refs)
  print('Verified',len(refs)+len(calls),'cross-DEX method signatures and weekly labels.')

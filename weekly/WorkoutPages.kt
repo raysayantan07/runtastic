@@ -154,18 +154,35 @@ object WorkoutPages {
                 })
                 val box=LinearLayout(context).apply {
                     orientation=VERTICAL
-                    setPadding(dp(8),0,dp(8),dp(12))
+                    setPadding(dp(10),dp(6),dp(10),dp(12))
                 }
                 fun line(value:String,bold:Boolean=false) { box.addView(label(value,bold),LayoutParams(-1,-2)) }
-                line(w.duration().uppercase(Locale.US),true)
-                if(w.note.isNotBlank()) line(w.note)
+                fun spaced()=LayoutParams(-1,-2).apply { bottomMargin=dp(6) }
+                fun pill(text:String,notes:Boolean) {
+                    val view=label(text,true).apply {
+                        setPadding(dp(12),dp(8),dp(12),dp(8))
+                        setTextColor(if(notes) Color.WHITE else ink)
+                        background=android.graphics.drawable.GradientDrawable().apply {
+                            cornerRadius=dp(18).toFloat()
+                            setColor(if(notes) ink else 0x88ffffff.toInt())
+                        }
+                    }
+                    box.addView(view,spaced())
+                }
+                if(w.groups.isEmpty() && w.exercises.isEmpty()) line(w.duration().uppercase(Locale.US),true)
+                if(w.note.isNotBlank()) {
+                    box.addView(label("NOTES",true).apply { gravity=Gravity.START })
+                    pill(w.note,true)
+                }
                 for(pair in w.intervals.filterIsInstance<RepeatPair>())
                     line(""+pair.repeats+" × "+pair.work.label()+"   ·   Rest "+pair.rest.label())
-                fun exercise(e:Exercise)=line(e.name+"   ·   "+e.sets+" × "+e.reps)
-                w.exercises.filterIsInstance<Exercise>().forEach(::exercise)
-                for(group in w.groups.filterIsInstance<Circuit>()) {
-                    line(""+group.rounds+" rounds   ·   "+group.restSeconds+"s rest",true)
-                    group.moves.forEach(::exercise)
+                for(e in w.exercises.filterIsInstance<Exercise>())
+                    pill(e.name+"   |   "+e.reps+"     ×"+e.sets,false)
+                // Use the same composable as the single-workout poster for every circuit.
+                w.groups.filterIsInstance<Circuit>().forEachIndexed { j,group ->
+                    box.addView(strengthView(context) { composer,_ ->
+                        drawSet(j+1,group,composer)
+                    },spaced())
                 }
                 if(ref!=null) {
                     val time=ref.start.atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("HH:mm"))

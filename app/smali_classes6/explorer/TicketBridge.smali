@@ -946,3 +946,25 @@
     invoke-interface {p0,v1}, Lkotlin/jvm/functions/Function1;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
     return-void
 .end method
+
+.method public static strengthView(Landroid/content/Context;Lkotlin/jvm/functions/Function2;)Landroid/view/View;
+    .locals 1
+    new-instance v0,Landroidx/compose/ui/platform/ComposeView;
+    invoke-direct {v0,p0}, Landroidx/compose/ui/platform/ComposeView;-><init>(Landroid/content/Context;)V
+    invoke-virtual {v0,p1}, Landroidx/compose/ui/platform/ComposeView;->setContent(Lkotlin/jvm/functions/Function2;)V
+    return-object v0
+.end method
+
+.method public static drawSet(ILexplorer/Circuit;Ljava/lang/Object;)V
+    .locals 6
+    move v0,p0
+    move-object v1,p1
+    const-wide v2,0xff19171dL
+    invoke-static {v2,v3}, Landroidx/compose/ui/graphics/ColorKt;->Color(J)J
+    move-result-wide v2
+    move-object v4,p2
+    check-cast v4,Landroidx/compose/runtime/Composer;
+    const/16 v5,0x180
+    invoke-static/range {v0 .. v5}, Lexplorer/YearKt;->access$SetDetails-XO-JAsU(ILexplorer/Circuit;JLandroidx/compose/runtime/Composer;I)V
+    return-void
+.end method

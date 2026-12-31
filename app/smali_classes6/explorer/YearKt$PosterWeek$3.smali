@@ -7589,7 +7589,23 @@
 
     const/16 v38, 0x0
 
-    const/16 v39, 0x0
+    # Replace the missing notes heading with a small inset above strength sets.
+    invoke-virtual/range {v56 .. v56}, Lexplorer/WeekSession;->getNote()Ljava/lang/String;
+    move-result-object v39
+    invoke-static/range {v39 .. v39}, Lkotlin/text/StringsKt;->isBlank(Ljava/lang/CharSequence;)Z
+    move-result v39
+    if-eqz v39,:no_set_inset
+    invoke-virtual/range {v56 .. v56}, Lexplorer/WeekSession;->getGroups()Ljava/util/List;
+    move-result-object v39
+    invoke-interface/range {v39 .. v39}, Ljava/util/List;->isEmpty()Z
+    move-result v39
+    if-nez v39,:no_set_inset
+    const/high16 v39,0x41200000
+    const/16 v42,0x5
+    goto :set_inset_ready
+    :no_set_inset
+    const/16 v39,0x0
+    :set_inset_ready
 
     const/16 v40, 0x0
 

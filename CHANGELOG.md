@@ -1,5 +1,9 @@
 # Runtastic release history
 
+## 0.188
+- Remove workout 1 in Weekly Modify or the plan editor on multi-session days. The remaining workouts move up in order.
+- Swipeable workout pages now share the single-session strength set layout with exercise pills, rest times and round counts. Added spacing above the first set when there are no notes.
+
 ## 0.187
 - Show two separate workout tapes on the weekly poster and expanded day, with a small + tape for more sessions.
 - Tap the workout titles or swipe through individual workout pages beneath the fixed day image. Each page has its own targets, notes, intervals, strength details and linked Samsung workout when available.

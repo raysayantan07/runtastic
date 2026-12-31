@@ -52044,6 +52044,7 @@
 
     .end local v14    # "$this$ProgramEditor_u24lambda_u24423_u24lambda_u24422_u24lambda_u24421_u24lambda_u24420_u24lambda_u24419_u24lambda_u24418":Landroidx/compose/foundation/layout/ColumnScope;
     .local v144, "$this$ProgramEditor_u24lambda_u24423_u24lambda_u24422_u24lambda_u24421_u24lambda_u24420_u24lambda_u24419_u24lambda_u24418":Landroidx/compose/foundation/layout/ColumnScope;
+    invoke-static {v5,v0,v8,v4}, Lexplorer/Multi;->firstPlan(Lexplorer/WeekSession;ILjava/lang/Object;Ljava/lang/Object;)V
     invoke-static {v1, v14, v6, v4, v12}, Lexplorer/YearKt;->Choices(Ljava/util/List;ILkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;I)V
 
     const v1, 0x129f8e83
@@ -118252,6 +118253,9 @@
 
     invoke-interface {v5}, Landroidx/compose/runtime/Composer;->endReplaceGroup()V
 
+    invoke-static {v6}, Lexplorer/YearKt;->SingleWorkoutEditor$lambda$486(Landroidx/compose/runtime/MutableState;)Lexplorer/WeekSession;
+    move-result-object v8
+    invoke-static {v8,v6,v9,v5}, Lexplorer/Multi;->firstWeek(Lexplorer/WeekSession;Ljava/lang/Object;Ljava/util/Map;Ljava/lang/Object;)V
     const/16 v8, 0x1b0
 
     move-object/from16 v21, v9

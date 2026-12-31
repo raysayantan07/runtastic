@@ -51,3 +51,5 @@ external fun updateWeekDay(state:Any,item:WeekSession)
 external fun acceptsWorkout(type:Int,sport:String,title:String?):Boolean
 external fun dayPanel(mod:Any,composer:Any,factory:(android.content.Context)->View,update:(View)->Unit,close:()->Unit)
 external fun openSession(callback:Any,date:LocalDate,records:List<SessionRef>,left:Float,top:Float,right:Float,bottom:Float)
+external fun strengthView(context:android.content.Context,content:(Any,Int)->Unit):View
+external fun drawSet(number:Int,circuit:Circuit,composer:Any)

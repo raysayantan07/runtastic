@@ -71,6 +71,21 @@ object Multi {
             updatePlanDay(day,draft,selected,add(s))
         }
     }
+    private fun removeButton(day:WeekSession,index:Int,composer:Any,save:(WeekSession)->Unit) {
+        if(day.extraWorkouts==null) return
+        button(composer,"WORKOUT "+(index+1)+"     ·     REMOVE  ×") {
+            save(DayWorkouts.remove(day,index))
+        }
+    }
+    @JvmStatic fun firstPlan(s:WeekSession,day:Int,draft:Any,composer:Any) {
+        removeButton(s,0,composer) { updatePlanDay(day,draft,null,it) }
+    }
+    @JvmStatic fun firstWeek(s:WeekSession,state:Any,options:MutableMap<*,*>,composer:Any) {
+        removeButton(s,0,composer) {
+            options.clear()
+            updateWeekDay(state,it)
+        }
+    }
     @JvmStatic fun plan(s:WeekSession,day:Int,draft:Any,composer:Any) {
         extras(s,composer) { updatePlanDay(day,draft,null,it) }
     }
@@ -82,12 +97,12 @@ object Multi {
         val siblings=s.extraWorkouts ?: return
         val types=workoutTypes()
         for((i,w) in siblings.withIndex()) {
-            fun replace(next:WeekSession?) {
+            fun replace(next:WeekSession) {
                 val items=DayWorkouts.all(s).toMutableList()
-                if(next==null) items.removeAt(i+1) else items[i+1]=next
+                items[i+1]=next
                 save(DayWorkouts.pack(items))
             }
-            button(composer,"WORKOUT "+(i+2)+"     ·     REMOVE  ×") { replace(null) }
+            removeButton(s,i+1,composer,save)
             multiFields(composer,w,listOf("‹",types[w.type],"›"),{ j ->
                 if(j!=1) {
                     val type=1+Math.floorMod(w.type-1+j-1,types.size-1)

@@ -13,6 +13,12 @@ class WeekSession(val type:Int,val minutes:Int,val note:String,val km:Double,val
 object DayWorkouts {
     fun single(s:WeekSession,note:String=s.note)=WeekSession(s.type,s.minutes,note,s.km,s.exercises,s.custom,s.intervals,s.groups)
     fun all(s:WeekSession)=listOf(single(s))+s.extraWorkouts.orEmpty()
+    fun remove(day:WeekSession,index:Int):WeekSession {
+        val items=all(day).toMutableList()
+        require(items.size>1)
+        items.removeAt(index)
+        return pack(items)
+    }
     fun pack(items:List<WeekSession>):WeekSession {
         val active=items.filter { it.type!=0 }
         if(active.isEmpty()) return single(items.first())
