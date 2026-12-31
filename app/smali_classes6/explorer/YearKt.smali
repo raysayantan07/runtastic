@@ -142359,6 +142359,11 @@
     .end local v43    # "$i$a$-mapIndexed-YearKt$YearScreen$weekRefs$1$1":I
     .end local v48    # "i":I
     .end local v66    # "date":Ljava/time/LocalDate;
+    move-object/from16 v9,v42
+    check-cast v15, Ljava/util/List;
+    invoke-static {v9,v15,v0}, Lexplorer/Checkoff;->matches(Lexplorer/WeekSession;Ljava/util/List;Ljava/util/List;)Ljava/util/List;
+    move-result-object v0
+    move/from16 v9,v64
     invoke-interface {v2, v0}, Ljava/util/Collection;->add(Ljava/lang/Object;)Z
 
     move/from16 v23, v35
@@ -162121,6 +162126,13 @@
 
     move-result v1
 
+    move-object/from16 v9,v16
+    iget-object v9,v9,Lexplorer/WeekSession;->extraWorkouts:Ljava/util/List;
+    if-eqz v9,:history_single
+    invoke-static/range {v16 .. v17}, Lexplorer/Checkoff;->completed(Lexplorer/WeekSession;Ljava/util/List;)Z
+    move-result v9
+    goto/16 :goto_6
+    :history_single
     if-nez v1, :cond_f
 
     move-object/from16 v1, v17
@@ -170639,8 +170651,11 @@
 
     move-result v10
 
+    iget-object v6,v4,Lexplorer/WeekSession;->extraWorkouts:Ljava/util/List;
+    if-nez v6,:check_plan_records
     if-nez v10, :cond_7
 
+    :check_plan_records
     move-object v10, v8
 
     check-cast v10, Ljava/time/temporal/TemporalAccessor;
@@ -170678,111 +170693,9 @@
     move-result-object v10
 
     :cond_3
-    check-cast v10, Ljava/lang/Iterable;
-
-    .local v10, "$this$any$iv":Ljava/lang/Iterable;
-    const/4 v13, 0x0
-
-    .line 7402
-    .local v13, "$i$f$any":I
-    instance-of v14, v10, Ljava/util/Collection;
-
-    if-eqz v14, :cond_4
-
-    move-object v14, v10
-
-    check-cast v14, Ljava/util/Collection;
-
-    invoke-interface {v14}, Ljava/util/Collection;->isEmpty()Z
-
-    move-result v14
-
-    if-eqz v14, :cond_4
-
-    move/from16 v18, v0
-
-    const/4 v6, 0x0
-
-    goto :goto_4
-
-    .line 7403
-    :cond_4
-    invoke-interface {v10}, Ljava/lang/Iterable;->iterator()Ljava/util/Iterator;
-
-    move-result-object v14
-
-    :goto_3
-    invoke-interface {v14}, Ljava/util/Iterator;->hasNext()Z
-
-    move-result v15
-
-    if-eqz v15, :cond_6
-
-    invoke-interface {v14}, Ljava/util/Iterator;->next()Ljava/lang/Object;
-
-    move-result-object v15
-
-    .local v15, "element$iv":Ljava/lang/Object;
-    move-object/from16 v16, v15
-
-    check-cast v16, Lexplorer/SessionRef;
-
-    .local v16, "it":Lexplorer/SessionRef;
-    const/16 v17, 0x0
-
-    .line 2577
-    .local v17, "$i$a$-any-YearKt$planProgress$1":I
-    invoke-virtual {v4}, Lexplorer/WeekSession;->getType()I
-
+    move/from16 v18,v0
+    invoke-static {v4,v10}, Lexplorer/Checkoff;->completed(Lexplorer/WeekSession;Ljava/util/List;)Z
     move-result v6
-
-    invoke-virtual/range {v16 .. v16}, Lexplorer/SessionRef;->getType()Ljava/lang/String;
-
-    move-result-object v7
-
-    move/from16 v18, v0
-
-    .end local v0    # "total":I
-    .local v18, "total":I
-    invoke-virtual/range {v16 .. v16}, Lexplorer/SessionRef;->getTitle()Ljava/lang/String;
-
-    move-result-object v0
-
-    invoke-static {v6, v7, v0}, Lexplorer/YearKt;->matchesWeek(ILjava/lang/String;Ljava/lang/String;)Z
-
-    move-result v0
-
-    .line 7403
-    .end local v16    # "it":Lexplorer/SessionRef;
-    .end local v17    # "$i$a$-any-YearKt$planProgress$1":I
-    if-eqz v0, :cond_5
-
-    const/4 v6, 0x1
-
-    goto :goto_4
-
-    :cond_5
-    move/from16 v0, v18
-
-    const/4 v7, 0x1
-
-    goto :goto_3
-
-    .line 7404
-    .end local v15    # "element$iv":Ljava/lang/Object;
-    .end local v18    # "total":I
-    .restart local v0    # "total":I
-    :cond_6
-    move/from16 v18, v0
-
-    .end local v0    # "total":I
-    .restart local v18    # "total":I
-    const/4 v6, 0x0
-
-    .line 2576
-    .end local v10    # "$this$any$iv":Ljava/lang/Iterable;
-    .end local v13    # "$i$f$any":I
-    :goto_4
     if-eqz v6, :cond_9
 
     goto :goto_5

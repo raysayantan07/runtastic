@@ -1,5 +1,9 @@
 # Runtastic release history
 
+## 0.186
+- Weekly training shows the matched count and per-workout checklist on multi-session days. Each Samsung Health record fills at most one scheduled slot.
+- Weekly ticks, plan progress and history require all scheduled workouts on a multi-session day. Saving a reschedule rechecks each date against its own records.
+
 ## 0.185
 - Add and edit multiple workouts per day in Weekly Modify and with the new plus button in the plan editor. Tap a multi-workout day to edit its sessions.
 - Reschedule an individual workout or swap entire days. Existing single-workout days keep their preset cycling and direct swaps.

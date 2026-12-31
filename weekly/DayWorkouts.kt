@@ -49,3 +49,16 @@ object DayWorkouts {
         return result
     }
 }
+
+// The app's activity rules divide scheduled sessions into runs and strength.
+// Within either group assign the earliest eligible record to the first open slot.
+fun assignRecords(day:WeekSession,records:List<SessionRef>,
+                  accepts:(Int,String,String?)->Boolean):List<SessionRef?> {
+    val available=records.sortedBy { it.start }.distinctBy {
+        it.uid?.takeIf(String::isNotBlank) ?: it.start
+    }.toMutableList()
+    return DayWorkouts.all(day).map { workout ->
+        val i=available.indexOfFirst { accepts(workout.type,it.type,it.title) }
+        if(i<0) null else available.removeAt(i)
+    }
+}

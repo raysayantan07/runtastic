@@ -490,6 +490,9 @@
     move-object v3, p1
 
     move-object v4, p3
+    invoke-static {v4,v2}, Lexplorer/Checkoff;->done(Ljava/util/List;Z)Z
+    move-result v5
+    if-eqz v5,:open_multi
 
     check-cast v4, Ljava/util/Collection;
 
@@ -501,6 +504,7 @@
 
     if-eqz v4, :cond_2
 
+    :open_multi
     if-nez v1, :cond_1
 
     move-object/from16 v4, p6
@@ -857,7 +861,7 @@
 .end method
 
 .method public final invoke(Landroidx/compose/foundation/layout/BoxWithConstraintsScope;Landroidx/compose/runtime/Composer;I)V
-    .locals 221
+    .locals 224
     .param p1, "$this$BoxWithConstraints"    # Landroidx/compose/foundation/layout/BoxWithConstraintsScope;
     .param p2, "$composer"    # Landroidx/compose/runtime/Composer;
     .param p3, "$changed"    # I
@@ -1308,6 +1312,18 @@
     move-object v15, v7
 
     .line 5209
+    if-nez v14,:keep_day_matches
+    invoke-virtual {v13,v3}, Ljava/time/LocalDate;->isAfter(Ljava/time/chrono/ChronoLocalDate;)Z
+    move-result v7
+    if-nez v7,:keep_day_matches
+    check-cast v24, Ljava/util/List;
+    move-object/16 v221,v56
+    move-object/16 v222,v24
+    move-object/16 v223,v15
+    invoke-static/range {v221 .. v223}, Lexplorer/Checkoff;->matches(Lexplorer/WeekSession;Ljava/util/List;Ljava/util/List;)Ljava/util/List;
+    move-result-object v15
+    :keep_day_matches
+    move-object/16 v222,v15
     .local v15, "matches":Ljava/util/List;
     invoke-interface {v15},Ljava/util/List;->isEmpty()Z
     move-result v7
@@ -1525,7 +1541,8 @@
 
     move-result v8
 
-    invoke-static/range {v56 .. v56}, Lexplorer/Multi;->title(Lexplorer/WeekSession;)Ljava/lang/String;
+    move-object/16 v221,v56
+    invoke-static/range {v221 .. v222}, Lexplorer/Checkoff;->title(Lexplorer/WeekSession;Ljava/util/List;)Ljava/lang/String;
 
     move-result-object v2
 
@@ -2077,6 +2094,9 @@
     move v6, v2
 
     .line 5242
+    move/16 v223,v6
+    invoke-static/range {v222 .. v223}, Lexplorer/Checkoff;->done(Ljava/util/List;Z)Z
+    move-result v6
     .local v6, "done":Z
     invoke-virtual/range {v56 .. v56}, Lexplorer/WeekSession;->getType()I
 
@@ -7074,7 +7094,8 @@
 
     const/16 v73, 0x3f8
 
-    invoke-static/range {v56 .. v56}, Lexplorer/Multi;->notes(Lexplorer/WeekSession;)Ljava/lang/String;
+    move-object/16 v221,v56
+    invoke-static/range {v221 .. v222}, Lexplorer/Checkoff;->notes(Lexplorer/WeekSession;Ljava/util/List;)Ljava/lang/String;
     move-result-object v61
     invoke-static/range {v61 .. v61}, Lkotlin/text/StringsKt;->isBlank(Ljava/lang/CharSequence;)Z
     move-result v61
@@ -8171,7 +8192,8 @@
     invoke-interface {v0, v4}, Landroidx/compose/runtime/Composer;->startReplaceGroup(I)V
 
     .line 5317
-    invoke-static/range {v56 .. v56}, Lexplorer/Multi;->notes(Lexplorer/WeekSession;)Ljava/lang/String;
+    move-object/16 v221,v56
+    invoke-static/range {v221 .. v222}, Lexplorer/Checkoff;->notes(Lexplorer/WeekSession;Ljava/util/List;)Ljava/lang/String;
 
     move-result-object v4
 
@@ -8187,7 +8209,8 @@
 
     if-eqz v4, :cond_5b
 
-    invoke-static/range {v56 .. v56}, Lexplorer/Multi;->notes(Lexplorer/WeekSession;)Ljava/lang/String;
+    move-object/16 v221,v56
+    invoke-static/range {v221 .. v222}, Lexplorer/Checkoff;->notes(Lexplorer/WeekSession;Ljava/util/List;)Ljava/lang/String;
 
     move-result-object v61
 

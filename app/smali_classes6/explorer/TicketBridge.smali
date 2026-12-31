@@ -910,3 +910,10 @@
     invoke-interface {p0}, Landroidx/compose/runtime/Composer;->endReplaceGroup()V
     return-void
 .end method
+
+.method public static acceptsWorkout(ILjava/lang/String;Ljava/lang/String;)Z
+    .locals 1
+    invoke-static {p0,p1,p2}, Lexplorer/YearKt;->access$matchesWeek(ILjava/lang/String;Ljava/lang/String;)Z
+    move-result v0
+    return v0
+.end method

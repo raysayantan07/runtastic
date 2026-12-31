@@ -4,7 +4,7 @@ import java.time.*
 
 // Compile-only declarations for the existing model classes.
 class BreakDays(val from:LocalDate,val until:LocalDate?) { fun covers(d:LocalDate)=d>=from && (until==null || d<=until) }
-class SessionRef(val type:String,val start:Instant=Instant.EPOCH,val uid:String?=null)
+class SessionRef(val type:String,val start:Instant=Instant.EPOCH,val uid:String?=null,val title:String?=null)
 class DayRuns(val refs:List<SessionRef>, val meters:Double?, val efforts:List<Any>) {
     val runCount get()=refs.count { it.type!="OTHER" }
     val strength get()=refs.any { it.type=="OTHER" }

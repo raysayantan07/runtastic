@@ -48,3 +48,4 @@ external fun multiButton(composer:Any, factory:(android.content.Context)->View,u
 external fun multiFields(composer:Any,item:WeekSession,types:List<String>,choose:(Int)->Unit,change:(WeekSession)->Unit,note:(String)->Unit)
 external fun updatePlanDay(day:Int,draft:Any,selected:Any?,item:WeekSession)
 external fun updateWeekDay(state:Any,item:WeekSession)
+external fun acceptsWorkout(type:Int,sport:String,title:String?):Boolean

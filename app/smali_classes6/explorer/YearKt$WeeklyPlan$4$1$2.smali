@@ -2019,7 +2019,7 @@
 .end method
 
 .method public final invoke(Landroidx/compose/foundation/pager/PagerScope;ILandroidx/compose/runtime/Composer;I)V
-    .locals 273
+    .locals 276
     .param p1, "$this$HorizontalPager"    # Landroidx/compose/foundation/pager/PagerScope;
     .param p2, "page"    # I
     .param p3, "$composer"    # Landroidx/compose/runtime/Composer;
@@ -5381,6 +5381,20 @@
 
     check-cast v1, Ljava/util/List;
 
+    if-nez v10,:keep_day_matches
+    if-nez v11,:keep_day_matches
+    move-object/from16 v3,v117
+    check-cast v3, Ljava/time/chrono/ChronoLocalDate;
+    invoke-virtual {v9,v3}, Ljava/time/LocalDate;->isAfter(Ljava/time/chrono/ChronoLocalDate;)Z
+    move-result v3
+    if-nez v3,:keep_day_matches
+    move-object/16 v273,v110
+    move-object/16 v274,v116
+    move-object/16 v275,v1
+    invoke-static/range {v273 .. v275}, Lexplorer/Checkoff;->matches(Lexplorer/WeekSession;Ljava/util/List;Ljava/util/List;)Ljava/util/List;
+    move-result-object v1
+    :keep_day_matches
+    move-object/16 v274,v1
     .local v1, "matches":Ljava/util/List;
     invoke-interface {v7}, Landroidx/compose/runtime/Composer;->endReplaceGroup()V
 
@@ -5776,6 +5790,9 @@
 
     const v3, 0x4c5de2
 
+    move/16 v275,v5
+    invoke-static/range {v274 .. v275}, Lexplorer/Checkoff;->done(Ljava/util/List;Z)Z
+    move-result v5
     .local v5, "done":Z
     invoke-interface {v7, v3}, Landroidx/compose/runtime/Composer;->startReplaceGroup(I)V
 
@@ -14830,7 +14847,8 @@
 
     move-result v3
 
-    invoke-static/range {v226 .. v226}, Lexplorer/Multi;->title(Lexplorer/WeekSession;)Ljava/lang/String;
+    move-object/16 v273,v226
+    invoke-static/range {v273 .. v274}, Lexplorer/Checkoff;->title(Lexplorer/WeekSession;Ljava/util/List;)Ljava/lang/String;
 
     move-result-object v2
 
@@ -15062,7 +15080,8 @@
 
     move-result v3
 
-    invoke-static/range {v226 .. v226}, Lexplorer/Multi;->title(Lexplorer/WeekSession;)Ljava/lang/String;
+    move-object/16 v273,v226
+    invoke-static/range {v273 .. v274}, Lexplorer/Checkoff;->title(Lexplorer/WeekSession;Ljava/util/List;)Ljava/lang/String;
 
     move-result-object v0
 
@@ -20474,7 +20493,8 @@
 
     .line 2412
     :goto_c6
-    invoke-static/range {v226 .. v226}, Lexplorer/Multi;->notes(Lexplorer/WeekSession;)Ljava/lang/String;
+    move-object/16 v273,v226
+    invoke-static/range {v273 .. v274}, Lexplorer/Checkoff;->notes(Lexplorer/WeekSession;Ljava/util/List;)Ljava/lang/String;
 
     move-result-object v0
 
