@@ -504,12 +504,7 @@
     .line 2436
     iget-object v2, p0, Lexplorer/Program;->days:Ljava/util/Map;
 
-    invoke-interface {v2}, Ljava/util/Map;->entrySet()Ljava/util/Set;
-
-    move-result-object v2
-
-    invoke-interface {v2}, Ljava/util/Set;->iterator()Ljava/util/Iterator;
-
+    invoke-static {v2}, Lexplorer/DayWorkouts;->entries(Ljava/util/Map;)Ljava/util/Iterator;
     move-result-object v2
 
     :cond_0

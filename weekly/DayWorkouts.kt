@@ -1,0 +1,51 @@
+package explorer
+
+// Compile-time projection. The installed model lives in WeekSession.smali.
+class WeekSession(val type:Int,val minutes:Int,val note:String,val km:Double,val exercises:List<Any>,
+                  val custom:Boolean,val intervals:List<Any>,val groups:List<Any>) {
+    @JvmField var extraWorkouts:List<WeekSession>?=null
+    external fun duration():String
+    external fun switch(t:Int):WeekSession
+}
+
+// Keep seven calendar slots. Only the first entry owns the sibling list.
+// Never mutate sessions already held by saved plans or Compose snapshots.
+object DayWorkouts {
+    fun single(s:WeekSession,note:String=s.note)=WeekSession(s.type,s.minutes,note,s.km,s.exercises,s.custom,s.intervals,s.groups)
+    fun all(s:WeekSession)=listOf(single(s))+s.extraWorkouts.orEmpty()
+    fun pack(items:List<WeekSession>):WeekSession {
+        val active=items.filter { it.type!=0 }
+        if(active.isEmpty()) return single(items.first())
+        return single(active.first()).also { if(active.size>1) it.extraWorkouts=active.drop(1) }
+    }
+    @JvmStatic fun primary(old:WeekSession,next:WeekSession):WeekSession =
+        if(old.extraWorkouts==null && next.extraWorkouts==null) next
+        else pack(listOf(single(next))+old.extraWorkouts.orEmpty())
+    @JvmStatic fun append(days:MutableMap<Int,WeekSession>,key:Int,item:WeekSession) {
+        val prev=days[key]
+        days[key]=if(prev==null) item else pack(all(prev)+item)
+    }
+    @JvmStatic fun entries(days:Map<Int,WeekSession>):Iterator<Map.Entry<Int,WeekSession>> =
+        days.entries.asSequence().flatMap { (key,item) ->
+            sequenceOf(item).plus(item.extraWorkouts.orEmpty().asSequence()).map {
+                java.util.AbstractMap.SimpleImmutableEntry(key,it)
+            }
+        }.iterator()
+    fun swap(days:List<WeekSession>,a:Int,b:Int,left:Int,right:Int):List<WeekSession> {
+        if(a==b) return days
+        val result=days.toMutableList()
+        if(left<0 || right<0) {
+            result[a]=days[b]
+            result[b]=days[a]
+        } else {
+            val one=all(days[a]).toMutableList()
+            val two=all(days[b]).toMutableList()
+            val moved=one[left]
+            one[left]=two[right]
+            two[right]=moved
+            result[a]=pack(one)
+            result[b]=pack(two)
+        }
+        return result
+    }
+}

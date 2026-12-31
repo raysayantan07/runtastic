@@ -50728,9 +50728,10 @@
 
     check-cast v3, Landroidx/compose/ui/graphics/Shape;
 
-    invoke-static {v1, v9, v10, v3}, Landroidx/compose/foundation/BackgroundKt;->background-bw27NRU(Landroidx/compose/ui/Modifier;JLandroidx/compose/ui/graphics/Shape;)Landroidx/compose/ui/Modifier;
+    invoke-static {v1,v9,v10}, Lexplorer/Multi;->pill(Ljava/lang/Object;J)Ljava/lang/Object;
 
     move-result-object v140
+    check-cast v140, Landroidx/compose/ui/Modifier;
 
     const v1, -0x615d173a
 
@@ -50867,7 +50868,14 @@
     .line 2888
     .end local v6    # "$this$dp$iv":I
     .end local v9    # "$i$f$getDp":I
-    invoke-static {v1, v6}, Landroidx/compose/foundation/layout/PaddingKt;->padding-3ABfNKs(Landroidx/compose/ui/Modifier;F)Landroidx/compose/ui/Modifier;
+    move-object/16 v160,v1
+    move/16 v161,v6
+    const/16 v162,0
+    const/16 v163,0
+    const/16 v164,0
+    const/16 v165,0xe
+    const/16 v166,0
+    invoke-static/range {v160 .. v166}, Landroidx/compose/foundation/layout/PaddingKt;->padding-qDBjuR0$default(Landroidx/compose/ui/Modifier;FFFFILjava/lang/Object;)Landroidx/compose/ui/Modifier;
 
     move-result-object v1
 
@@ -50905,7 +50913,7 @@
     .line 8233
     sget-object v10, Landroidx/compose/ui/Alignment;->Companion:Landroidx/compose/ui/Alignment$Companion;
 
-    invoke-virtual {v10}, Landroidx/compose/ui/Alignment$Companion;->getTop()Landroidx/compose/ui/Alignment$Vertical;
+    invoke-virtual {v10}, Landroidx/compose/ui/Alignment$Companion;->getCenterVertically()Landroidx/compose/ui/Alignment$Vertical;
 
     move-result-object v10
 
@@ -51329,7 +51337,8 @@
 
     move-result-object v1
 
-    move-object/from16 v160, v1
+    invoke-static {v5}, Lexplorer/Multi;->title(Lexplorer/WeekSession;)Ljava/lang/String;
+    move-result-object v160
 
     check-cast v160, Ljava/lang/String;
 
@@ -51369,6 +51378,8 @@
     move-object/from16 v175, v113
 
     invoke-static/range {v169 .. v177}, Lexplorer/YearKt;->Label-T042LqI(Ljava/lang/String;FJLandroidx/compose/ui/Modifier;ZLandroidx/compose/runtime/Composer;II)V
+    move-object/from16 v1,v128
+    invoke-static {v5,v0,v1,v8,v4}, Lexplorer/Multi;->plus(Lexplorer/WeekSession;ILjava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)V
 
     .line 2892
     nop
@@ -52362,6 +52373,7 @@
     invoke-static {v6, v1, v14, v4, v12}, Lexplorer/YearKt;->GoalField(Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;I)V
 
     :cond_79
+    invoke-static {v5,v0,v8,v4}, Lexplorer/Multi;->plan(Lexplorer/WeekSession;ILjava/lang/Object;Ljava/lang/Object;)V
     invoke-interface {v4}, Landroidx/compose/runtime/Composer;->endReplaceGroup()V
 
     .line 2903
@@ -118524,6 +118536,9 @@
 
     .line 3204
     :goto_26
+    invoke-static {v6}, Lexplorer/YearKt;->SingleWorkoutEditor$lambda$486(Landroidx/compose/runtime/MutableState;)Lexplorer/WeekSession;
+    move-result-object v0
+    invoke-static {v0,v6,v5}, Lexplorer/Multi;->week(Lexplorer/WeekSession;Ljava/lang/Object;Ljava/lang/Object;)V
     nop
 
     .line 9206
@@ -169421,13 +169436,7 @@
 
     .end local v40    # "days":Ljava/util/Map;
     .local v7, "days":Ljava/util/Map;
-    invoke-interface {v7, v4}, Ljava/util/Map;->containsKey(Ljava/lang/Object;)Z
 
-    move-result v4
-
-    xor-int/2addr v4, v3
-
-    if-eqz v4, :cond_2e
 
     .line 2541
     new-instance v3, Lexplorer/WeekSession;
@@ -169657,7 +169666,7 @@
 
     invoke-direct/range {v21 .. v30}, Lexplorer/WeekSession;-><init>(IILjava/lang/String;DLjava/util/List;ZLjava/util/List;Ljava/util/List;)V
 
-    invoke-interface {v7, v3, v4}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    invoke-static {v7,v1,v4}, Lexplorer/DayWorkouts;->append(Ljava/util/Map;ILexplorer/WeekSession;)V
 
     move-object/from16 v2, p0
 
@@ -169704,60 +169713,6 @@
 
     .line 5558
     .end local v40    # "strength":Z
-    :cond_2e
-    const/4 v3, 0x0
-
-    .line 2540
-    .local v3, "$i$a$-require-YearKt$parseProgram$4":I
-    new-instance v4, Ljava/lang/StringBuilder;
-
-    invoke-direct {v4}, Ljava/lang/StringBuilder;-><init>()V
-
-    const-string v11, "Duplicate workout in week "
-
-    invoke-virtual {v4, v11}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v4
-
-    invoke-virtual {v4, v10}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
-
-    move-result-object v4
-
-    const-string v11, " on day "
-
-    invoke-virtual {v4, v11}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v4
-
-    invoke-virtual {v4, v13}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
-
-    move-result-object v4
-
-    const/16 v11, 0x2e
-
-    invoke-virtual {v4, v11}, Ljava/lang/StringBuilder;->append(C)Ljava/lang/StringBuilder;
-
-    move-result-object v4
-
-    invoke-virtual {v4}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object v3
-
-    .end local v3    # "$i$a$-require-YearKt$parseProgram$4":I
-    new-instance v4, Ljava/lang/IllegalArgumentException;
-
-    invoke-virtual {v3}, Ljava/lang/Object;->toString()Ljava/lang/String;
-
-    move-result-object v3
-
-    invoke-direct {v4, v3}, Ljava/lang/IllegalArgumentException;-><init>(Ljava/lang/String;)V
-
-    throw v4
-
-    .line 5558
-    .end local v1    # "d":I
-    .end local v7    # "days":Ljava/util/Map;
-    .local v40, "days":Ljava/util/Map;
     :cond_2f
     const/4 v1, 0x0
 

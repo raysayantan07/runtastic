@@ -201,6 +201,17 @@
     move-result v2
 
     rem-int/2addr v1, v2
+    if-nez v1,:type_ready
+    iget-object v3,v0,Lexplorer/YearKt$SingleWorkoutEditor$5$2$1$1$1;->$item$delegate:Landroidx/compose/runtime/MutableState;
+    invoke-static {v3}, Lexplorer/YearKt;->access$SingleWorkoutEditor$lambda$486(Landroidx/compose/runtime/MutableState;)Lexplorer/WeekSession;
+    move-result-object v3
+    iget-object v3,v3,Lexplorer/WeekSession;->extraWorkouts:Ljava/util/List;
+    if-eqz v3,:type_ready
+    move/from16 v3,p1
+    const/4 v1,1
+    if-nez v3,:type_ready
+    add-int/lit8 v1,v2,-1
+    :type_ready
 
     .line 3196
     .local v1, "t":I
@@ -285,6 +296,10 @@
 
     :cond_1
     :goto_0
+    invoke-static {v2}, Lexplorer/YearKt;->access$SingleWorkoutEditor$lambda$486(Landroidx/compose/runtime/MutableState;)Lexplorer/WeekSession;
+    move-result-object v4
+    invoke-static {v4,v3}, Lexplorer/DayWorkouts;->primary(Lexplorer/WeekSession;Lexplorer/WeekSession;)Lexplorer/WeekSession;
+    move-result-object v3
     invoke-static {v2, v3}, Lexplorer/YearKt;->access$SingleWorkoutEditor$lambda$487(Landroidx/compose/runtime/MutableState;Lexplorer/WeekSession;)V
 
     .line 3197

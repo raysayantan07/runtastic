@@ -1,6 +1,7 @@
 # Priorities
 
 ## Confirmed
+- Verify multi-session weekly and plan editing, restart persistence, individual and entire-day swaps on Samsung. Review per-session completion tracking separately.
 - Verify haptics on Samsung hardware in Settings and on drag start, slow crossings and rapid flings in both carousel modes.
 - Verify no workout plan appears on either Achievements section when holding a drag past halfway, cancelling, opening or returning from details.
 - Check upward flicks, interrupted drags, side title paths and Back during entry on Races and Milestones, plus Training and Goals footer regressions.

@@ -832,3 +832,81 @@
     invoke-static/range {v0 .. v7}, Lexplorer/YearKt;->access$YearScreen$glide(Lexplorer/PreviewState;Lkotlinx/coroutines/CoroutineScope;Landroidx/compose/runtime/MutableState;Landroidx/compose/runtime/MutableIntState;Landroidx/compose/runtime/MutableFloatState;Landroid/view/View;IF)V
     return-void
 .end method
+
+.method public static weekDraft(Ljava/lang/Object;)Ljava/util/List;
+    .locals 1
+    check-cast p0, Lexplorer/YearKt$WeeklyPlan$4$1$2;
+    iget-object v0, p0, Lexplorer/YearKt$WeeklyPlan$4$1$2;->$draft$delegate:Landroidx/compose/runtime/MutableState;
+    invoke-static {v0}, Lexplorer/YearKt;->access$WeeklyPlan$lambda$292(Landroidx/compose/runtime/MutableState;)Ljava/util/List;
+    move-result-object v0
+    return-object v0
+.end method
+
+.method public static replaceDraft(Ljava/lang/Object;Ljava/util/List;)V
+    .locals 2
+    check-cast p0, Lexplorer/YearKt$WeeklyPlan$4$1$2;
+    iget-object v0, p0, Lexplorer/YearKt$WeeklyPlan$4$1$2;->$draft$delegate:Landroidx/compose/runtime/MutableState;
+    invoke-static {v0,p1}, Lexplorer/YearKt;->access$WeeklyPlan$lambda$293(Landroidx/compose/runtime/MutableState;Ljava/util/List;)V
+    iget-object v0, p0, Lexplorer/YearKt$WeeklyPlan$4$1$2;->$source$delegate:Landroidx/compose/runtime/MutableIntState;
+    const/4 v1, -0x1
+    invoke-static {v0,v1}, Lexplorer/YearKt;->access$WeeklyPlan$lambda$302(Landroidx/compose/runtime/MutableIntState;I)V
+    return-void
+.end method
+
+.method public static workoutTypes()Ljava/util/List;
+    .locals 1
+    invoke-static {}, Lexplorer/YearKt;->access$getTraining$p()Ljava/util/List;
+    move-result-object v0
+    return-object v0
+.end method
+
+.method public static updatePlanDay(ILjava/lang/Object;Ljava/lang/Object;Lexplorer/WeekSession;)V
+    .locals 0
+    check-cast p1, Landroidx/compose/runtime/MutableState;
+    invoke-static {p0,p1,p3}, Lexplorer/YearKt;->access$ProgramEditor$lambda$423$lambda$422$lambda$421$lambda$420$update(ILandroidx/compose/runtime/MutableState;Lexplorer/WeekSession;)V
+    if-eqz p2, :done
+    check-cast p2, Landroidx/compose/runtime/MutableIntState;
+    invoke-static {p2,p0}, Lexplorer/YearKt;->access$ProgramEditor$lambda$370(Landroidx/compose/runtime/MutableIntState;I)V
+    :done
+    return-void
+.end method
+
+.method public static updateWeekDay(Ljava/lang/Object;Lexplorer/WeekSession;)V
+    .locals 0
+    check-cast p0, Landroidx/compose/runtime/MutableState;
+    invoke-static {p0,p1}, Lexplorer/YearKt;->access$SingleWorkoutEditor$lambda$487(Landroidx/compose/runtime/MutableState;Lexplorer/WeekSession;)V
+    return-void
+.end method
+
+.method public static multiButton(Ljava/lang/Object;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
+    .locals 6
+    check-cast p0, Landroidx/compose/runtime/Composer;
+    const v0, 0x5185ac1
+    invoke-interface {p0,v0}, Landroidx/compose/runtime/Composer;->startReplaceGroup(I)V
+    move-object v0,p1
+    const/4 v1,0x0
+    move-object v2,p2
+    move-object v3,p0
+    const/4 v4,0x0
+    const/4 v5,0x2
+    invoke-static/range {v0 .. v5}, Landroidx/compose/ui/viewinterop/AndroidView_androidKt;->AndroidView(Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
+    invoke-interface {p0}, Landroidx/compose/runtime/Composer;->endReplaceGroup()V
+    return-void
+.end method
+
+.method public static multiFields(Ljava/lang/Object;Lexplorer/WeekSession;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
+    .locals 3
+    check-cast p0, Landroidx/compose/runtime/Composer;
+    const v0, 0x5185ac2
+    invoke-interface {p0,v0}, Landroidx/compose/runtime/Composer;->startReplaceGroup(I)V
+    const/4 v0,1
+    const/4 v1,0
+    invoke-static {p2,v0,p3,p0,v1}, Lexplorer/YearKt;->access$Choices(Ljava/util/List;ILkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;I)V
+    invoke-static {p1,p4,p0,v1}, Lexplorer/YearKt;->access$WorkoutBlocks(Lexplorer/WeekSession;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;I)V
+    const-string v0,"NOTES"
+    invoke-virtual {p1}, Lexplorer/WeekSession;->getNote()Ljava/lang/String;
+    move-result-object v2
+    invoke-static {v0,v2,p5,p0,v1}, Lexplorer/YearKt;->access$GoalField(Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;I)V
+    invoke-interface {p0}, Landroidx/compose/runtime/Composer;->endReplaceGroup()V
+    return-void
+.end method

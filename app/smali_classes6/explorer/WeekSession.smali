@@ -87,6 +87,7 @@
 
 
 # instance fields
+.field public extraWorkouts:Ljava/util/List;
 .field private final custom:Z
 
 .field private final exercises:Ljava/util/List;
@@ -591,6 +592,9 @@
 
     invoke-direct/range {v1 .. v10}, Lexplorer/WeekSession;-><init>(IILjava/lang/String;DLjava/util/List;ZLjava/util/List;Ljava/util/List;)V
 
+    move-object/from16 v1, p0
+    iget-object v2, v1, Lexplorer/WeekSession;->extraWorkouts:Ljava/util/List;
+    iput-object v2, v0, Lexplorer/WeekSession;->extraWorkouts:Ljava/util/List;
     return-object v0
 .end method
 
@@ -945,6 +949,13 @@
     return v2
 
     :cond_8
+    iget-object v3, p0, Lexplorer/WeekSession;->extraWorkouts:Ljava/util/List;
+    iget-object v4, v1, Lexplorer/WeekSession;->extraWorkouts:Ljava/util/List;
+    invoke-static {v3,v4}, Lkotlin/jvm/internal/Intrinsics;->areEqual(Ljava/lang/Object;Ljava/lang/Object;)Z
+    move-result v3
+    if-nez v3, :siblings_equal
+    return v2
+    :siblings_equal
     iget-object v3, p0, Lexplorer/WeekSession;->groups:Ljava/util/List;
 
     iget-object v1, v1, Lexplorer/WeekSession;->groups:Ljava/util/List;
@@ -1445,6 +1456,13 @@
 
     add-int/2addr v1, v2
 
+    iget-object v2, p0, Lexplorer/WeekSession;->extraWorkouts:Ljava/util/List;
+    if-eqz v2, :done
+    invoke-virtual {v2}, Ljava/lang/Object;->hashCode()I
+    move-result v2
+    mul-int/lit8 v1,v1,0x1f
+    add-int/2addr v1,v2
+    :done
     return v1
 .end method
 

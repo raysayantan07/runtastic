@@ -128,7 +128,7 @@
 .end method
 
 .method public final invoke()V
-    .locals 17
+    .locals 19
 
     .line 3179
     move-object/from16 v0, p0
@@ -142,6 +142,17 @@
 
     move-result-object v2
 
+    move-object/from16 v17,v2
+    iget-object v2,v2,Lexplorer/WeekSession;->extraWorkouts:Ljava/util/List;
+    if-eqz v2,:start_check
+    invoke-interface {v2}, Ljava/util/List;->iterator()Ljava/util/Iterator;
+    move-result-object v2
+    :start_check
+    move-object/from16 v18,v2
+    :validate_workout
+    .line 3180
+    move-object/from16 v2,v17
+
     invoke-virtual {v2}, Lexplorer/WeekSession;->getType()I
 
     move-result v2
@@ -154,11 +165,7 @@
 
     if-ne v2, v3, :cond_1
 
-    iget-object v2, v0, Lexplorer/YearKt$SingleWorkoutEditor$5$1$2$1;->$item$delegate:Landroidx/compose/runtime/MutableState;
-
-    invoke-static {v2}, Lexplorer/YearKt;->access$SingleWorkoutEditor$lambda$486(Landroidx/compose/runtime/MutableState;)Lexplorer/WeekSession;
-
-    move-result-object v2
+    move-object/from16 v2,v17
 
     invoke-virtual {v2}, Lexplorer/WeekSession;->getIntervals()Ljava/util/List;
 
@@ -170,11 +177,7 @@
 
     if-eqz v2, :cond_1
 
-    iget-object v2, v0, Lexplorer/YearKt$SingleWorkoutEditor$5$1$2$1;->$item$delegate:Landroidx/compose/runtime/MutableState;
-
-    invoke-static {v2}, Lexplorer/YearKt;->access$SingleWorkoutEditor$lambda$486(Landroidx/compose/runtime/MutableState;)Lexplorer/WeekSession;
-
-    move-result-object v2
+    move-object/from16 v2,v17
 
     invoke-virtual {v2}, Lexplorer/WeekSession;->getKm()D
 
@@ -196,11 +199,7 @@
     :goto_0
     if-eqz v2, :cond_1
 
-    iget-object v2, v0, Lexplorer/YearKt$SingleWorkoutEditor$5$1$2$1;->$item$delegate:Landroidx/compose/runtime/MutableState;
-
-    invoke-static {v2}, Lexplorer/YearKt;->access$SingleWorkoutEditor$lambda$486(Landroidx/compose/runtime/MutableState;)Lexplorer/WeekSession;
-
-    move-result-object v2
+    move-object/from16 v2,v17
 
     invoke-virtual {v2}, Lexplorer/WeekSession;->getMinutes()I
 
@@ -214,11 +213,7 @@
 
     .line 3181
     :cond_1
-    iget-object v2, v0, Lexplorer/YearKt$SingleWorkoutEditor$5$1$2$1;->$item$delegate:Landroidx/compose/runtime/MutableState;
-
-    invoke-static {v2}, Lexplorer/YearKt;->access$SingleWorkoutEditor$lambda$486(Landroidx/compose/runtime/MutableState;)Lexplorer/WeekSession;
-
-    move-result-object v2
+    move-object/from16 v2,v17
 
     invoke-virtual {v2}, Lexplorer/WeekSession;->getGroups()Ljava/util/List;
 
@@ -414,6 +409,16 @@
 
     .line 3182
     :cond_a
+    move-object/from16 v2,v18
+    if-eqz v2,:valid_day
+    invoke-interface {v2}, Ljava/util/Iterator;->hasNext()Z
+    move-result v2
+    if-eqz v2,:valid_day
+    invoke-interface/range {v18 .. v18}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+    move-result-object v17
+    check-cast v17,Lexplorer/WeekSession;
+    goto/16 :validate_workout
+    :valid_day
     const-string v2, ""
 
     .line 3179

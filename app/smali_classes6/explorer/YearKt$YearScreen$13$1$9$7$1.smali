@@ -336,12 +336,15 @@
 
     .line 552
     :cond_2
+    iget-object v1,v14,Lexplorer/WeekSession;->extraWorkouts:Ljava/util/List;
+    if-nez v1, :full_day
     invoke-virtual {v14}, Lexplorer/WeekSession;->getDetailed()Z
 
     move-result v1
 
     if-eqz v1, :cond_3
 
+    :full_day
     new-instance v1, Lexplorer/Program;
 
     invoke-static {v8}, Lkotlin/jvm/internal/Intrinsics;->checkNotNull(Ljava/lang/Object;)V

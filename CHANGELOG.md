@@ -1,5 +1,9 @@
 # Runtastic release history
 
+## 0.185
+- Add and edit multiple workouts per day in Weekly Modify and with the new plus button in the plan editor. Tap a multi-workout day to edit its sessions.
+- Reschedule an individual workout or swap entire days. Existing single-workout days keep their preset cycling and direct swaps.
+
 ## 0.184
 - Rebuilt milestone carousel feedback. Legacy and Groove request a system key press tick at drag start and for each card crossed, spacing out rapid ticks.
 - Selecting either carousel style in Settings previews the same haptic. Groove stays silent.

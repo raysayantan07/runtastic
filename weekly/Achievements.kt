@@ -14,7 +14,6 @@ class RunAim(val sample:Boolean) {
     external fun progress(history:List<Any>):Double
 }
 
-class WeekSession(val type:Int,minutes:Int,note:String,km:Double,exercises:List<Any>,custom:Boolean,intervals:List<Any>,groups:List<Any>)
 class LogDay(val date:java.time.LocalDate,val work:WeekSession,val result:String,actual:Double)
 object Achievements {
     @JvmStatic fun raceYear(show:Boolean):Boolean {

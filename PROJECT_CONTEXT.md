@@ -1,7 +1,8 @@
 # Runtastic · Android running companion
 
-Version 0.184 (code 184), updater introduced in 0.142, migration baseline 0.141, formerly Running Explorer. The goal is an expressive, quick way to plan training, review workouts and remember races without manually copying Samsung Health data.
+Version 0.185 (code 185), updater introduced in 0.142, migration baseline 0.141, formerly Running Explorer. The goal is an expressive, quick way to plan training, review workouts and remember races without manually copying Samsung Health data.
 
+DayWorkouts groups repeated plan JSON entries under the same day index. WeekSession owns an optional extraWorkouts list. Multi adds controls to the existing editors and a slot picker to Tickets. Rest represents an empty day. Plan progress and matching remain day-based. Older releases reject repeated day indices.
 Unlocks observes loaded records and local changes. First evaluation seeds per-card counts in milestone-celebrations. The full-screen award dialog shares FoilCard.expandedTouch with the gallery and uses the selected renderer and an in-memory snapshot for the outgoing transition. The Settings preview is temporary and excluded from saved awards.
 My Achievements shares the footer departure with Races. ShelfFlight overlaps the two sections and reuses the individual milestone springs for footer navigation.
 Distance edits live in run-distances separately from Samsung cache. Match by exact start instant across record ID changes, preserve raw imports for reset and use DistanceEdit for all summary consumers. The unified ZIP exports corrections by timestamp and metres. Old distance-only imports still merge missing entries.

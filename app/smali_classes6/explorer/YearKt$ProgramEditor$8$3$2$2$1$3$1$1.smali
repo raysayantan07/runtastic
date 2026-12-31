@@ -148,6 +148,15 @@
     move-result v2
 
     rem-int/2addr v1, v2
+    if-nez v1,:type_ready
+    iget-object v3,v0,Lexplorer/YearKt$ProgramEditor$8$3$2$2$1$3$1$1;->$item:Lexplorer/WeekSession;
+    iget-object v3,v3,Lexplorer/WeekSession;->extraWorkouts:Ljava/util/List;
+    if-eqz v3,:type_ready
+    move/from16 v3,p1
+    const/4 v1,1
+    if-nez v3,:type_ready
+    add-int/lit8 v1,v2,-1
+    :type_ready
 
     .line 2896
     .local v1, "t":I
@@ -203,6 +212,9 @@
     move-result-object v4
 
     :goto_0
+    iget-object v5,v0, Lexplorer/YearKt$ProgramEditor$8$3$2$2$1$3$1$1;->$item:Lexplorer/WeekSession;
+    invoke-static {v5,v4}, Lexplorer/DayWorkouts;->primary(Lexplorer/WeekSession;Lexplorer/WeekSession;)Lexplorer/WeekSession;
+    move-result-object v4
     invoke-static {v2, v3, v4}, Lexplorer/YearKt;->access$ProgramEditor$lambda$423$lambda$422$lambda$421$lambda$420$update(ILandroidx/compose/runtime/MutableState;Lexplorer/WeekSession;)V
 
     .line 2897

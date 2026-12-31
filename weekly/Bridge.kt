@@ -40,3 +40,11 @@ external fun sectionTick(view:android.view.View)
 external fun backupState(screen:Any,context:android.content.Context):Stores
 external fun openAwards(screen:Any)
 external fun screenCards(screen:Any,context:android.content.Context):List<Medal>?
+
+external fun weekDraft(page:Any):List<WeekSession>
+external fun replaceDraft(page:Any,days:List<WeekSession>)
+external fun workoutTypes():List<String>
+external fun multiButton(composer:Any, factory:(android.content.Context)->View,update:(View)->Unit)
+external fun multiFields(composer:Any,item:WeekSession,types:List<String>,choose:(Int)->Unit,change:(WeekSession)->Unit,note:(String)->Unit)
+external fun updatePlanDay(day:Int,draft:Any,selected:Any?,item:WeekSession)
+external fun updateWeekDay(state:Any,item:WeekSession)

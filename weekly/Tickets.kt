@@ -38,8 +38,11 @@ class Tickets(val page:Any, val original:()->Unit):()->Unit {
         val measured = if(hold == null) mod else observe(mod) { centers[i] = center(it) }
         return decorate(measured, { transform(it, opacity, if(chosen) readAngle(rotation) else 0f) },chosen,{
             if(paused == null) {
-                tap(page,i)
-                if(source(page) == i) wiggle()
+                when {
+                    current != -2 -> Multi.reschedule(page,i,current) { wiggle() }
+                    weekDraft(page)[i].extraWorkouts!=null -> hold?.invoke()
+                    else -> tap(page,i)
+                }
             } else view(page).performHapticFeedback(android.view.HapticFeedbackConstants.REJECT)
         }, hold)
     }

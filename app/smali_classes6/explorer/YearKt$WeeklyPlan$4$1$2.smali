@@ -14830,7 +14830,7 @@
 
     move-result v3
 
-    invoke-interface {v2, v3}, Ljava/util/List;->get(I)Ljava/lang/Object;
+    invoke-static/range {v226 .. v226}, Lexplorer/Multi;->title(Lexplorer/WeekSession;)Ljava/lang/String;
 
     move-result-object v2
 
@@ -15062,7 +15062,7 @@
 
     move-result v3
 
-    invoke-interface {v0, v3}, Ljava/util/List;->get(I)Ljava/lang/Object;
+    invoke-static/range {v226 .. v226}, Lexplorer/Multi;->title(Lexplorer/WeekSession;)Ljava/lang/String;
 
     move-result-object v0
 
@@ -20474,7 +20474,7 @@
 
     .line 2412
     :goto_c6
-    invoke-virtual/range {v226 .. v226}, Lexplorer/WeekSession;->getNote()Ljava/lang/String;
+    invoke-static/range {v226 .. v226}, Lexplorer/Multi;->notes(Lexplorer/WeekSession;)Ljava/lang/String;
 
     move-result-object v0
 
