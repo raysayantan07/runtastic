@@ -3,6 +3,7 @@ package explorer
 // Keep the slot assignments alongside the list consumed by recorded-workout UI.
 // Rebuild from the current date's inputs so swaps never carry a completion along.
 object Checkoff {
+    fun assigned(matches:List<SessionRef>,index:Int)=(matches as? Slots)?.assigned?.getOrNull(index)
     private class Slots(val assigned:List<SessionRef?>):AbstractList<SessionRef>() {
         val records=assigned.filterNotNull()
         override val size get()=records.size

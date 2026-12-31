@@ -917,3 +917,32 @@
     move-result v0
     return v0
 .end method
+
+.method public static dayPanel(Ljava/lang/Object;Ljava/lang/Object;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;)V
+    .locals 6
+    check-cast p0,Landroidx/compose/ui/Modifier;
+    check-cast p1,Landroidx/compose/runtime/Composer;
+    const v0,0x187ac01
+    invoke-interface {p1,v0}, Landroidx/compose/runtime/Composer;->startReplaceGroup(I)V
+    move-object v0,p2
+    move-object v1,p0
+    move-object v2,p3
+    move-object v3,p1
+    const/4 v4,0
+    const/4 v5,0
+    invoke-static/range {v0 .. v5}, Landroidx/compose/ui/viewinterop/AndroidView_androidKt;->AndroidView(Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
+    invoke-static {p4,p1}, Lexplorer/TicketBridge;->closeCard(Lkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;)V
+    invoke-interface {p1}, Landroidx/compose/runtime/Composer;->endReplaceGroup()V
+    return-void
+.end method
+
+.method public static openSession(Ljava/lang/Object;Ljava/time/LocalDate;Ljava/util/List;FFFF)V
+    .locals 2
+    check-cast p0,Lkotlin/jvm/functions/Function1;
+    new-instance v0,Landroidx/compose/ui/geometry/Rect;
+    invoke-direct {v0,p3,p4,p5,p6}, Landroidx/compose/ui/geometry/Rect;-><init>(FFFF)V
+    new-instance v1,Lexplorer/WeeklyRecord;
+    invoke-direct {v1,p1,p2,v0}, Lexplorer/WeeklyRecord;-><init>(Ljava/time/LocalDate;Ljava/util/List;Landroidx/compose/ui/geometry/Rect;)V
+    invoke-interface {p0,v1}, Lkotlin/jvm/functions/Function1;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
+    return-void
+.end method

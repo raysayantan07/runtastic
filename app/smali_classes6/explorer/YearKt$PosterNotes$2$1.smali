@@ -1564,6 +1564,10 @@
 
     move-object/from16 v7, v17
 
+    iget-object v8,v0,Lexplorer/YearKt$PosterNotes$2$1;->$label:Ljava/lang/String;
+    invoke-static {v2,v7,v8,v12}, Lexplorer/WorkoutPages;->draw(Landroid/graphics/Canvas;Landroid/graphics/Paint;Ljava/lang/String;F)Z
+    move-result v8
+    if-nez v8,:cond_14
     invoke-virtual/range {v2 .. v7}, Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V
 
     .line 5533

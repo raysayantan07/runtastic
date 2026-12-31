@@ -1,7 +1,8 @@
 # Runtastic · Android running companion
 
-Version 0.186 (code 186), updater introduced in 0.142, migration baseline 0.141, formerly Running Explorer. The goal is an expressive, quick way to plan training, review workouts and remember races without manually copying Samsung Health data.
+Version 0.187 (code 187), updater introduced in 0.142, migration baseline 0.141, formerly Running Explorer. The goal is an expressive, quick way to plan training, review workouts and remember races without manually copying Samsung Health data.
 
+WorkoutPages draws up to two session labels plus an overflow tape in PosterNotes. Paper uses the same labels on the expanded poster. The multi-session detail panel uses the existing animated body modifier and close action with a native horizontal pager and vertical scrolling per workout. Its compile-only Exercise, Circuit, Leg and RepeatPair models are excluded from DEX 7.
 DayWorkouts groups repeated plan JSON entries under the same day index. WeekSession owns an optional extraWorkouts list. Multi adds controls to the existing editors and a slot picker to Tickets. Rest represents an empty day. Checkoff assigns distinct Samsung records in time order using matchesWeek. Plan progress counts a multi-workout day only after all its slots match. Single-workout days retain manual completion. Older releases reject repeated day indices.
 Unlocks observes loaded records and local changes. First evaluation seeds per-card counts in milestone-celebrations. The full-screen award dialog shares FoilCard.expandedTouch with the gallery and uses the selected renderer and an in-memory snapshot for the outgoing transition. The Settings preview is temporary and excluded from saved awards.
 My Achievements shares the footer departure with Races. ShelfFlight overlaps the two sections and reuses the individual milestone springs for footer navigation.

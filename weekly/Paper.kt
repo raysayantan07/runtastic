@@ -12,7 +12,7 @@ object Paper {
         if(progress <= .45f) return mod
         val t = ((progress-.45f)/.55f).coerceIn(0f,1f)
         val day = date.format(format).uppercase(Locale.US)
-        val parts = title.uppercase(Locale.US).split('·',limit=2).map { it.trim() }.filter { it.isNotBlank() }
+        val parts = if('\n' in title) title.lines() else title.uppercase(Locale.US).split('·',limit=2).map { it.trim() }.filter { it.isNotBlank() }
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = face
             textAlign = Paint.Align.CENTER

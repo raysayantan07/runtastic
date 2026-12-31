@@ -861,7 +861,7 @@
 .end method
 
 .method public final invoke(Landroidx/compose/foundation/layout/BoxWithConstraintsScope;Landroidx/compose/runtime/Composer;I)V
-    .locals 224
+    .locals 229
     .param p1, "$this$BoxWithConstraints"    # Landroidx/compose/foundation/layout/BoxWithConstraintsScope;
     .param p2, "$composer"    # Landroidx/compose/runtime/Composer;
     .param p3, "$changed"    # I
@@ -1033,6 +1033,10 @@
     new-instance v13,Lexplorer/DayRecord;
     invoke-direct {v13,v0}, Lexplorer/DayRecord;-><init>(Lexplorer/YearKt$PosterWeek$3;)V
     :record_ready
+    move-object/16 v224,v13
+    iget-object v13,v0,Lexplorer/YearKt$PosterWeek$3;->$selected$delegate:Landroidx/compose/runtime/MutableIntState;
+    move-object/16 v225,v13
+    move-object/from16 v13,v224
 
     const/16 v52, 0x0
 
@@ -2212,6 +2216,17 @@
     const v5, 0x4c5de2
 
     .local v36, "strip":Ljava/lang/String;
+    move-object/16 v221,v56
+    const/16 v228,0
+    if-nez v14,:strip_ready
+    move-object/from16 v2,v56
+    iget-object v2,v2,Lexplorer/WeekSession;->extraWorkouts:Ljava/util/List;
+    if-eqz v2,:strip_ready
+    const/16 v228,1
+    move-object/16 v221,v56
+    invoke-static/range {v221 .. v222}, Lexplorer/WorkoutPages;->labels(Lexplorer/WeekSession;Ljava/util/List;)Ljava/lang/String;
+    move-result-object v36
+    :strip_ready
     invoke-interface {v10, v5}, Landroidx/compose/runtime/Composer;->startReplaceGroup(I)V
 
     .line 5248
@@ -3650,6 +3665,9 @@
     move-result-object v9
 
     move-object/from16 v10, v140
+    if-eqz v228,:paper_ready
+    move-object/from16 v10,v36
+    :paper_ready
     invoke-static {v9,v13,v10,v1}, Lexplorer/Paper;->art(Ljava/lang/Object;Ljava/time/LocalDate;Ljava/lang/String;F)Ljava/lang/Object;
     move-result-object v9
     check-cast v9, Landroidx/compose/ui/Modifier;
@@ -6102,6 +6120,13 @@
     invoke-static {v1, v7}, Landroidx/compose/ui/graphics/GraphicsLayerModifierKt;->graphicsLayer(Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;)Landroidx/compose/ui/Modifier;
 
     move-result-object v1
+    if-eqz v228,:ordinary_details
+    move-object/16 v223,v13
+    move-object/16 v226,v1
+    move-object/16 v227,v9
+    invoke-static/range {v221 .. v227}, Lexplorer/WorkoutPages;->show(Lexplorer/WeekSession;Ljava/util/List;Ljava/time/LocalDate;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)V
+    goto/16 :cond_7b
+    :ordinary_details
 
     .line 5300
     const/4 v3, 0x0

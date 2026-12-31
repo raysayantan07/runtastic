@@ -1,5 +1,9 @@
 # Runtastic release history
 
+## 0.187
+- Show two separate workout tapes on the weekly poster and expanded day, with a small + tape for more sessions.
+- Tap the workout titles or swipe through individual workout pages beneath the fixed day image. Each page has its own targets, notes, intervals, strength details and linked Samsung workout when available.
+
 ## 0.186
 - Weekly training shows the matched count and per-workout checklist on multi-session days. Each Samsung Health record fills at most one scheduled slot.
 - Weekly ticks, plan progress and history require all scheduled workouts on a multi-session day. Saving a reschedule rechecks each date against its own records.

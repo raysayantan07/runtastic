@@ -62,3 +62,9 @@ fun assignRecords(day:WeekSession,records:List<SessionRef>,
         if(i<0) null else available.removeAt(i)
     }
 }
+
+fun workoutTapes(labels:List<String>):List<String> =
+    if(labels.size>2) labels.take(2)+"+" else labels
+
+fun nearestWorkout(offset:Int,width:Int,count:Int):Int =
+    ((offset+width/2)/width.coerceAtLeast(1)).coerceIn(0,count-1)
