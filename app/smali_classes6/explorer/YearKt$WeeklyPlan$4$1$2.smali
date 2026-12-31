@@ -19282,6 +19282,8 @@
     invoke-static/range {v160 .. v165}, Landroidx/compose/foundation/layout/RowScope;->weight$default(Landroidx/compose/foundation/layout/RowScope;Landroidx/compose/ui/Modifier;FZILjava/lang/Object;)Landroidx/compose/ui/Modifier;
 
     move-result-object v29
+    invoke-static/range {v29 .. v29}, Lexplorer/TicketBridge;->intervalPill(Landroidx/compose/ui/Modifier;)Landroidx/compose/ui/Modifier;
+    move-result-object v29
 
     const/16 v32, 0x30
 
@@ -19324,11 +19326,13 @@
 
     const/16 v167, 0x30
 
-    const/16 v2, 0x18
+    const/16 v2, 0x10
 
     const/high16 v161, 0x41600000    # 14.0f
 
-    const/16 v164, 0x0
+    sget-object v164, Landroidx/compose/ui/Modifier;->Companion:Landroidx/compose/ui/Modifier$Companion;
+    invoke-static/range {v164 .. v164}, Lexplorer/TicketBridge;->intervalPill(Landroidx/compose/ui/Modifier;)Landroidx/compose/ui/Modifier;
+    move-result-object v164
 
     const/16 v165, 0x0
 

@@ -12,8 +12,8 @@ packageInfo:
   forcedPackageId: 127
   renameManifestPackage: null
 versionInfo:
-  versionCode: 188
-  versionName: 0.188
+  versionCode: 189
+  versionName: 0.189
 sharedLibrary: false
 sparseResources: false
 compactEntries: false

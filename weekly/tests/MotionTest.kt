@@ -2,7 +2,7 @@ package explorer
 import kotlin.math.*
 
 fun main() {
-    for((decay,frequency) in listOf(16.5 to 19.0,13.5 to 21.0)) {
+    for((decay,frequency) in listOf(16.5 to 19.0,13.5 to 21.0,16.0 to 18.0)) {
         for(hz in listOf(60,90,120,144)) {
             // The two directions must mirror one another, including rebound.
             val opening=DaySpring(decay,frequency)

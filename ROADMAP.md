@@ -1,6 +1,7 @@
 # Priorities
 
 ## Confirmed
+- Verify interval pill fit with time and distance targets, picker dismissal during opening, long lists, named workouts and entire-day swaps on device.
 - Confirm first-session removal and promotion in both editors, plus no-notes spacing and exercise pill wrapping on single and multi-workout days.
 - Check two and three workout tapes on narrow Friday tiles and expanded days, swipe and tap between tabs, scroll long strength sets, and open the corresponding Samsung record on hardware.
 - Verify multi-session weekly and plan editing, restart persistence, individual and entire-day swaps on Samsung. Confirm partial ticks, duplicate reads, second-session sync and moving an unfinished workout to a rest day.

@@ -1,5 +1,9 @@
 # Runtastic release history
 
+## 0.189
+- Run and rest targets now appear in separate rounded pills with the repeat count visible on weekly workout details and swipeable workout tabs.
+- Reschedule uses a centered spring-animated picker with workout names, a whole-day option and Cancel. Long lists scroll while the actions stay visible.
+
 ## 0.188
 - Remove workout 1 in Weekly Modify or the plan editor on multi-session days. The remaining workouts move up in order.
 - Swipeable workout pages now share the single-session strength set layout with exercise pills, rest times and round counts. Added spacing above the first set when there are no notes.

@@ -968,3 +968,21 @@
     invoke-static/range {v0 .. v5}, Lexplorer/YearKt;->access$SetDetails-XO-JAsU(ILexplorer/Circuit;JLandroidx/compose/runtime/Composer;I)V
     return-void
 .end method
+
+.method public static intervalPill(Landroidx/compose/ui/Modifier;)Landroidx/compose/ui/Modifier;
+    .locals 4
+    const/high16 v1,0x40000000
+    const/4 v2,0
+    invoke-static {p0,v1,v2}, Landroidx/compose/foundation/layout/PaddingKt;->padding-VpY3zN4(Landroidx/compose/ui/Modifier;FF)Landroidx/compose/ui/Modifier;
+    move-result-object v0
+    invoke-static {}, Landroidx/compose/foundation/shape/RoundedCornerShapeKt;->getCircleShape()Landroidx/compose/foundation/shape/RoundedCornerShape;
+    move-result-object v3
+    const-wide v1,0x40ffffff00000000L
+    invoke-static {v0,v1,v2,v3}, Landroidx/compose/foundation/BackgroundKt;->background-bw27NRU(Landroidx/compose/ui/Modifier;JLandroidx/compose/ui/graphics/Shape;)Landroidx/compose/ui/Modifier;
+    move-result-object v0
+    const/high16 v1,0x41000000
+    const/high16 v2,0x40c00000
+    invoke-static {v0,v1,v2}, Landroidx/compose/foundation/layout/PaddingKt;->padding-VpY3zN4(Landroidx/compose/ui/Modifier;FF)Landroidx/compose/ui/Modifier;
+    move-result-object v0
+    return-object v0
+.end method

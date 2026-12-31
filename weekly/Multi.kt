@@ -1,6 +1,5 @@
 package explorer
 
-import android.app.AlertDialog
 import android.graphics.*
 import android.graphics.drawable.GradientDrawable
 import android.view.*
@@ -144,12 +143,6 @@ object Multi {
         val day=days[i]
         if(i==chosen || chosen>=0 && first<0) return commit(-1)
         if(day.extraWorkouts==null) return commit(0)
-        val options=DayWorkouts.all(day).mapIndexed { index,w ->
-            "${index+1}.  ${name(w)}  ·  ${w.duration()}"+if(w.note.isBlank()) "" else "\n"+w.note
-        }+"Swap entire days"
-        AlertDialog.Builder(host.context,android.R.style.Theme_Material_Dialog_Alert)
-            .setTitle(if(chosen<0) "What would you like to move?" else "Swap with")
-            .setItems(options.toTypedArray()) { _,n -> commit(if(n==options.lastIndex) -1 else n) }
-            .setNegativeButton("Cancel",null).show()
+        SwapPicker(host,chosen<0,DayWorkouts.all(day).map(::name),::commit).show()
     }
 }

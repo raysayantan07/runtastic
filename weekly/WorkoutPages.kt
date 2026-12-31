@@ -136,6 +136,35 @@ object WorkoutPages {
             gravity=Gravity.CENTER
             setPadding(dp(12),dp(4),dp(12),dp(4))
         }
+        private fun intervalRow(pair:RepeatPair):View {
+            val row=LinearLayout(context).apply {
+                gravity=Gravity.CENTER_VERTICAL
+                setPadding(dp(8),dp(8),dp(8),dp(8))
+                background=android.graphics.drawable.GradientDrawable().apply {
+                    cornerRadius=dp(14).toFloat()
+                    setColor(0x1419171d)
+                }
+            }
+            fun leg(name:String,value:String) {
+                val chip=label("$name  │  $value",true).apply {
+                    textSize=13f
+                    setPadding(dp(7),dp(6),dp(7),dp(6))
+                    background=android.graphics.drawable.GradientDrawable().apply {
+                        cornerRadius=dp(16).toFloat()
+                        setColor(0x9effffff.toInt())
+                    }
+                }
+                row.addView(chip,LayoutParams(0,-2,1f).apply { marginEnd=dp(5) })
+            }
+            leg("Run",pair.work.label())
+            leg("Rest",pair.rest.label())
+            row.addView(label("×"+pair.repeats,true).apply {
+                setPadding(dp(3),0,dp(3),0)
+                typeface=resources.getFont(0x7f050000)
+                textSize=22f
+            },LayoutParams(-2,-2))
+            return row
+        }
         fun bind(day:WeekSession,matches:List<SessionRef>,date:LocalDate,callback:Any) {
             open=callback
             val next=Triple(date,day,matches.toList())
@@ -175,7 +204,7 @@ object WorkoutPages {
                     pill(w.note,true)
                 }
                 for(pair in w.intervals.filterIsInstance<RepeatPair>())
-                    line(""+pair.repeats+" × "+pair.work.label()+"   ·   Rest "+pair.rest.label())
+                    box.addView(intervalRow(pair),spaced())
                 for(e in w.exercises.filterIsInstance<Exercise>())
                     pill(e.name+"   |   "+e.reps+"     ×"+e.sets,false)
                 // Use the same composable as the single-workout poster for every circuit.

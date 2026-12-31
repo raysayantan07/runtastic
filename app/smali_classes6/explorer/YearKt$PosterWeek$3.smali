@@ -10824,31 +10824,8 @@
 
     move-result-object v84
 
-    sget-object v1, Landroidx/compose/ui/Modifier;->Companion:Landroidx/compose/ui/Modifier$Companion;
-
-    move-object/from16 v85, v1
-
-    check-cast v85, Landroidx/compose/ui/Modifier;
-
-    const/16 v1, 0xa
-
-    .local v1, "$this$dp$iv":I
-    const/4 v3, 0x0
-
-    .line 6086
-    .local v3, "$i$f$getDp":I
-    int-to-float v4, v1
-
-    invoke-static {v4}, Landroidx/compose/ui/unit/Dp;->constructor-impl(F)F
-
-    move-result v86
-
-    .line 5334
-    .end local v1    # "$this$dp$iv":I
-    .end local v3    # "$i$f$getDp":I
-    invoke-static/range {v85 .. v91}, Landroidx/compose/foundation/layout/PaddingKt;->padding-qDBjuR0$default(Landroidx/compose/ui/Modifier;FFFFILjava/lang/Object;)Landroidx/compose/ui/Modifier;
-
-    move-result-object v88
+    # Run and recovery share the same rounded chip and internal padding.
+    move-object/from16 v88, v65
 
     const/16 v91, 0xdb0
 
