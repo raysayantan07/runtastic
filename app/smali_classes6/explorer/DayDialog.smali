@@ -136,9 +136,19 @@
     return-object v0
 .end method
 
-.method public static frame(Landroidx/compose/ui/Modifier;)Landroidx/compose/ui/Modifier;
-    .locals 3
+.method public static frame(Landroidx/compose/ui/Modifier;F)Landroidx/compose/ui/Modifier;
+    .locals 5
+    # Cap the paper at 80% of the usable window. The close control sits below it.
     move-object v0,p0
+    const/4 v1,0
+    const v2,0x3f4ccccd
+    mul-float/2addr v2,p1
+    const/high16 v3,0x42680000
+    add-float/2addr v2,v3
+    const/4 v3,1
+    const/4 v4,0
+    invoke-static {v0,v1,v2,v3,v4}, Landroidx/compose/foundation/layout/SizeKt;->heightIn-VpY3zN4$default(Landroidx/compose/ui/Modifier;FFILjava/lang/Object;)Landroidx/compose/ui/Modifier;
+    move-result-object v0
     const/high16 v1,0x3f800000
     invoke-static {v0,v1}, Landroidx/compose/foundation/layout/SizeKt;->fillMaxWidth(Landroidx/compose/ui/Modifier;F)Landroidx/compose/ui/Modifier;
     move-result-object v0

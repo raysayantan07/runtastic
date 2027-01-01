@@ -13,17 +13,25 @@ def number(bits):
     assert hex(bits) in card
     return struct.unpack('!f',bits.to_bytes(4,'big'))[0]
 
+panel=Path("weekly/WorkoutPages.kt").read_text()
+assert "dp(260)" not in panel and "pages.getChildAt(index)" in panel
+assert "resize.advance" in panel and "resize.finish" in panel
+assert "WorkoutPages;->posterLabels" in card and "w.distance>0" in panel
+assert "line(w.duration()" not in panel
+assert "1.5f * min(h" in Path("weekly/Paper.kt").read_text()
+assert "0x3f4ccccd" in dialog and "heightIn-" in dialog
 for width,height in [(320,480),(360,640),(405,640),(412,892),(800,360)]:
     space = height - 40
     poster = min(space*number(0x3f38f5c3),(width-44)*number(0x3f88f5c3))*number(0x3edc28f6)
-    room = space - poster - 58
+    limit = min(space,space*.8+58)
+    room = limit - poster - 58
     assert room>0
     for details in (84,120,260,480,960,2000):
         viewport=min(room,details)
         total=poster+viewport+58
-        assert total<=space+0.01
+        assert total<=limit+0.01
         if viewport<details:
-            assert abs(total-space)<0.01
+            assert abs(total-limit)<0.01
         else:
             assert total==poster+details+58
 print('Checked 30 short and overflowing layout scenarios.')

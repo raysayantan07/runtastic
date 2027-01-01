@@ -3187,7 +3187,10 @@
     invoke-static {v3,v13,v9}, Lexplorer/Expanded;->motion(Ljava/lang/Object;Ljava/time/LocalDate;F)Ljava/lang/Object;
     move-result-object v116
     check-cast v116,Landroidx/compose/ui/Modifier;
-    invoke-static/range {v116 .. v116}, Lexplorer/DayDialog;->frame(Landroidx/compose/ui/Modifier;)Landroidx/compose/ui/Modifier;
+    invoke-interface/range {p1 .. p1}, Landroidx/compose/foundation/layout/BoxWithConstraintsScope;->getMaxHeight-D9Ej5fM()F
+    move-result v9
+    move-object/from16 v3,v116
+    invoke-static {v3,v9}, Lexplorer/DayDialog;->frame(Landroidx/compose/ui/Modifier;F)Landroidx/compose/ui/Modifier;
     move-result-object v116
     invoke-static/range {v116 .. v118}, Lexplorer/Expanded;->card(Ljava/lang/Object;J)Ljava/lang/Object;
     move-result-object v3
@@ -3669,9 +3672,12 @@
 
     move-result-object v9
 
-    move-object/from16 v10, v140
-    if-eqz v228,:paper_ready
-    move-object/from16 v10,v36
+    if-nez v14,:paper_original
+    invoke-static/range {v221 .. v222}, Lexplorer/WorkoutPages;->posterLabels(Lexplorer/WeekSession;Ljava/util/List;)Ljava/lang/String;
+    move-result-object v10
+    if-nez v10,:paper_ready
+    :paper_original
+    move-object/from16 v10,v140
     :paper_ready
     invoke-static {v9,v13,v10,v1}, Lexplorer/Paper;->art(Ljava/lang/Object;Ljava/time/LocalDate;Ljava/lang/String;F)Ljava/lang/Object;
     move-result-object v9

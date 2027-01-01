@@ -24,7 +24,7 @@ object Paper {
             val w = Float.fromBits((size shr 32).toInt())
             val h = Float.fromBits(size.toInt())
             if(w > 0 && h > 0) {
-                val unit = min(h*.073f,w*.042f)
+                val unit = 1.5f * min(h*.073f,w*.042f)
                 paint.textSize = unit
                 val pad = unit*.56f
                 val gap = unit*.39f

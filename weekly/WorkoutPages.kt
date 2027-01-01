@@ -12,7 +12,7 @@ import java.util.Locale
 // Compile-only projections of the existing plan models.
 class Exercise(val name:String,val sets:Int,val reps:String)
 class Circuit(val moves:List<Exercise>,val rounds:Int,val restSeconds:Int)
-class Leg { external fun label():String }
+class Leg(val value:Int) { external fun label():String }
 class RepeatPair(val work:Leg,val rest:Leg,val repeats:Int)
 
 object WorkoutPages {
@@ -21,6 +21,24 @@ object WorkoutPages {
         return workoutTapes(DayWorkouts.all(day).mapIndexed { i,w ->
             val tick=if(Checkoff.checked(matches,i)) "✓ " else ""
             tick+types[w.type]+" · "+w.duration()
+        }).joinToString("\n").uppercase(Locale.US)
+    }
+
+    @JvmStatic fun posterLabels(day:WeekSession,matches:List<SessionRef>):String? {
+        if(day.extraWorkouts==null && day.intervals.isEmpty()) return null
+        val types=workoutTypes()
+        return workoutTapes(DayWorkouts.members(day).mapIndexed { i,w ->
+            val tick=if(day.extraWorkouts!=null && Checkoff.checked(matches,i)) "✓ " else ""
+            val amount=when {
+                w.intervals.isEmpty() -> w.duration()
+                w.distance>0 -> java.math.BigDecimal.valueOf(w.distance).setScale(3,java.math.RoundingMode.HALF_UP)
+                    .stripTrailingZeros().toPlainString()+" km"
+                else -> {
+                    val seconds=w.intervals.filterIsInstance<RepeatPair>().sumOf { (it.work.value+it.rest.value)*it.repeats }
+                    String.format(Locale.US,"%d:%02d min",seconds/60,seconds%60)
+                }
+            }
+            tick+types[w.type]+" · "+amount
         }).joinToString("\n").uppercase(Locale.US)
     }
 
@@ -96,6 +114,31 @@ object WorkoutPages {
             addView(head,LayoutParams(-1,dp(46)))
             addView(pager,LayoutParams(-1,-2))
         }
+        private val resize=DaySpring(16.0,18.0)
+        private var goal=0.0
+        private var lastFrame=0L
+        private val frame=object:Choreographer.FrameCallback {
+            override fun doFrame(time:Long) {
+                resize.advance(((time-lastFrame)*1e-9).coerceIn(0.0,.04),goal)
+                if(kotlin.math.abs(resize.position-goal)<.5 && kotlin.math.abs(resize.velocity)<8) {
+                    resize.finish(goal)
+                    lastFrame=0L
+                } else {
+                    lastFrame=time
+                    Choreographer.getInstance().postFrameCallback(this)
+                }
+                // A small tilt follows the spring velocity and reverses on rebound.
+                pager.rotation=(resize.velocity/dp(1)*.00035).coerceIn(-1.0,1.0).toFloat()
+                requestLayout()
+            }
+        }
+        override fun onDetachedFromWindow() {
+            Choreographer.getInstance().removeFrameCallback(frame)
+            lastFrame=0L
+            resize.finish(goal)
+            pager.rotation=0f
+            super.onDetachedFromWindow()
+        }
         override fun onMeasure(w:Int,h:Int) {
             val width=MeasureSpec.getSize(w)
             if(width!=pageWidth) {
@@ -106,13 +149,32 @@ object WorkoutPages {
                 }
                 post { select(index,false) }
             }
-            val cap=minOf(dp(260),if(MeasureSpec.getMode(h)==MeasureSpec.UNSPECIFIED) Int.MAX_VALUE else MeasureSpec.getSize(h))
-            super.onMeasure(MeasureSpec.makeMeasureSpec(width,MeasureSpec.EXACTLY),MeasureSpec.makeMeasureSpec(cap,MeasureSpec.AT_MOST))
+            // The weighted Compose body receives the space left after art and close.
+            // Measure just the selected content. The pager would use its tallest sibling.
+            val box=(pages.getChildAt(index) as? ScrollView)?.getChildAt(0)
+            val exact=MeasureSpec.makeMeasureSpec(width,MeasureSpec.EXACTLY)
+            box?.measure(exact,MeasureSpec.makeMeasureSpec(0,MeasureSpec.UNSPECIFIED))
+            val tabs=if(head.visibility==GONE) 0 else dp(46)
+            val room=if(MeasureSpec.getMode(h)==MeasureSpec.UNSPECIFIED) Int.MAX_VALUE
+                else (MeasureSpec.getSize(h)-tabs).coerceAtLeast(0)
+            val target=minOf(box?.measuredHeight ?: 0,room).toDouble()
+            if(goal!=target) {
+                val initial=goal==0.0 || !isLaidOut
+                goal=target
+                if(initial) resize.finish(goal)
+                else if(lastFrame==0L) {
+                    lastFrame=System.nanoTime()
+                    Choreographer.getInstance().postFrameCallback(frame)
+                }
+            }
+            pager.layoutParams.height=(resize.position+.5).toInt().coerceIn(0,room)
+            super.onMeasure(exact,h)
         }
         private fun select(n:Int,animate:Boolean=true) {
             if(pages.childCount==0) return
             val next=n.coerceIn(0,pages.childCount-1)
             if(next!=index && animate) sectionTick(this)
+            if(index!=next) requestLayout()
             index=next
             for(i in 0 until titles.childCount) {
                 val tab=titles.getChildAt(i) as TextView
@@ -272,6 +334,7 @@ object WorkoutPages {
             val types=workoutTypes()
             val workouts=DayWorkouts.members(day)
             head.visibility=if(workouts.size==1) GONE else VISIBLE
+            index=index.coerceIn(0,workouts.lastIndex)
             workouts.forEachIndexed { i,w ->
                 val number=if(workouts.count { it.type==w.type }>1) " "+(i+1) else ""
                 titles.addView(label((if(match.checked[i]) "✓ " else "")+types[w.type]+number,true).apply {
@@ -294,7 +357,6 @@ object WorkoutPages {
                     }
                     box.addView(view,spaced())
                 }
-                if(w.groups.isEmpty() && w.exercises.isEmpty()) line(w.duration().uppercase(Locale.US),true)
                 if(w.note.isNotBlank()) {
                     box.addView(label("NOTES",true).apply { gravity=Gravity.START })
                     pill(w.note,true)
@@ -319,20 +381,27 @@ object WorkoutPages {
                     line(progress(w,total),true)
                 }
                 val action=if(linked.isEmpty() && match.explicit[i].isEmpty()) "Link workouts" else "Edit linked workouts"
-                box.addView(button(action,true) {
+                val actions=LinearLayout(context)
+                actions.addView(button(action,true) {
                     editLinks(box,day,i,match,types[w.type]+number,::redraw)
-                },spaced())
+                },LayoutParams(0,-1,1f))
                 if(!date.isAfter(LocalDate.now())) {
                     val marked=match.manual[i]
-                    box.addView(button(if(marked) "Undo manual completion" else "Mark complete manually",false) {
+                    actions.addView(button(if(marked) "Undo manual completion" else "Mark complete manually",false) {
                         IdentityStore.mark(w,!marked)
                         redraw()
-                    },spaced())
+                    },LayoutParams(0,-1,1f).apply { marginStart=dp(6) })
                 }
+                box.addView(actions,spaced())
                 for(ref in linked) {
                     val time=ref.start.atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("HH:mm"))
                     box.addView(label("Samsung Health   ·   "+time+"   ↗",true).apply {
                         minimumHeight=dp(44)
+                        background=android.graphics.drawable.GradientDrawable().apply {
+                            cornerRadius=dp(24).toFloat()
+                            setColor(0x1419171d)
+                            setStroke(dp(1),0x2019171d)
+                        }
                         setOnClickListener {
                             val pos=IntArray(2)
                             getLocationInWindow(pos)
@@ -340,9 +409,12 @@ object WorkoutPages {
                             val y=pos[1].toFloat()
                             openSession(requireNotNull(open),date,listOf(ref),x,y,x+width,y+height)
                         }
-                    },LayoutParams(-1,-2))
+                    },spaced())
                 }
-                pages.addView(ScrollView(context).apply { addView(box) })
+                pages.addView(ScrollView(context).apply {
+                    overScrollMode=OVER_SCROLL_IF_CONTENT_SCROLLS
+                    addView(box)
+                })
             }
             select(index,false)
         }

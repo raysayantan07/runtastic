@@ -1,5 +1,10 @@
 # Runtastic release history
 
+## 0.193
+- Enlarge expanded date and workout tapes by 50%. Show interval distance or timed duration and remove the repeated summary above notes.
+- Fit the popup to each workout with a spring transition between tabs. Scroll longer details at 80% of usable height.
+- Place linking and manual completion side by side with a separate pill for each Samsung recording.
+
 ## 0.192
 - Match same-day planned runs by corrected distance. Short recordings stay in workout statistics.
 - Link multiple runs to one planned workout in day details, preview progress, confirm moves and reset to automatic matching. Manual checkmarks remain independent.
