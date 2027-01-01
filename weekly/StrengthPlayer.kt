@@ -46,11 +46,13 @@ internal class StrengthPlayer(private val ctx:Context,private val session:Streng
     }
     private val preview=LinearLayout(ctx).apply {
         orientation=LinearLayout.VERTICAL
-        addView(textView(21).apply { text="UP NEXT"; setTextColor(Color.BLACK) },-1,dp(40))
+        addView(textView(40).apply { text="UP NEXT"; setTextColor(Color.BLACK); setPadding(0,0,0,0) },-1,dp(64))
         addView(upcoming,LinearLayout.LayoutParams(-1,0,1f))
         setPadding(dp(12),0,dp(12),dp(12))
     }
-    private val card=FrameLayout(ctx).apply {
+    private val card:StepCard=StepCard(ctx) {
+        if(!clock.paused && current!=null) advance()
+    }.apply {
         addView(title)
         addView(preview,FrameLayout.LayoutParams(-1,-1,Gravity.BOTTOM))
     }
@@ -130,7 +132,10 @@ internal class StrengthPlayer(private val ctx:Context,private val session:Streng
     }
     private fun render() {
         val step=current
-        tint=palette.filter { it.toInt()!=tint }.random().toInt()
+        card.clearHold()
+        card.isEnabled=step!=null
+        tint=if(card.liquid==0) palette.random().toInt() else card.liquid
+        card.liquid=palette.filter { it.toInt()!=tint }.random().toInt()
         title.animate().cancel()
         title.scaleX=1f
         title.scaleY=1f
@@ -156,6 +161,7 @@ internal class StrengthPlayer(private val ctx:Context,private val session:Streng
     }
     private fun pause() {
         if(clock.paused || current==null) return
+        card.clearHold()
         clock.pause(SystemClock.elapsedRealtime())
         root.removeCallbacks(update)
         showPause()
@@ -169,7 +175,7 @@ internal class StrengthPlayer(private val ctx:Context,private val session:Streng
         super.onWindowFocusChanged(hasFocus)
         if(!hasFocus && isShowing) pause()
     }
-    override fun onStop() { root.removeCallbacks(update); super.onStop() }
+    override fun onStop() { card.clearHold(); root.removeCallbacks(update); super.onStop() }
     private fun followActivity(host:Activity) {
         val app=host.application
         val task=host.taskId

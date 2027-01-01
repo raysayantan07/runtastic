@@ -1,5 +1,9 @@
 # Runtastic release history
 
+## 0.197
+- Enlarge the Up Next heading in the strength player.
+- Hold the top card to advance one step with a rising wave, radial streaks and shaking text. Release early to cancel.
+
 ## 0.196
 - Play one Arm Circles timer per round for repeated “each way” exercises. Show set completion as the break starts.
 - Preview the first exercise five seconds into Get Ready and enlarge upcoming exercise names.

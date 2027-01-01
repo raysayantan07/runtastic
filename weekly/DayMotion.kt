@@ -31,3 +31,36 @@ fun detailOpacity(p:Float)=((p-.012f)/.11f).coerceIn(0f,1f)
 // Stretch wall time only on a missed display deadline, keeping both springs in sync.
 fun openingStep(elapsed:Double,interval:Double):Double =
     elapsed.coerceAtMost(max(1.5*interval,1.0/60))
+
+// A completion belongs to the original press, even if the step changes under a finger.
+class StepHold {
+    private var start:Long?=null
+    private val recoil=DaySpring(17.0,20.0)
+    var fill=0.0
+        private set
+    val active get()=start!=null || fill>0
+    fun begin(now:Long) {
+        reset()
+        start=now
+    }
+    fun release() {
+        start=null
+        recoil.finish(fill)
+    }
+    fun reset() { start=null; fill=0.0 }
+    fun frame(now:Long,dt:Double):Boolean {
+        val down=start
+        if(down==null) {
+            if(fill>0) {
+                recoil.advance(dt,0.0)
+                fill=recoil.position.coerceAtLeast(0.0)
+            }
+            return false
+        }
+        val p=((now-down)/820.0).coerceIn(0.0,1.0)
+        fill=p*p*(3-2*p)
+        if(p<1) return false
+        reset()
+        return true
+    }
+}
