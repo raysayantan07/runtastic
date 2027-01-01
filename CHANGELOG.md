@@ -1,5 +1,10 @@
 # Runtastic release history
 
+## 0.195
+- Start strength workouts with a 10-second countdown. Repeat all exercises in order, using the configured rest between rounds and 60 seconds between sets.
+- Shrink and lift the Rest heading after 10 seconds to preview the next exercise.
+- Center the rep count and enlarged Done button in equal columns.
+
 ## 0.194
 - Add floating Modify and Close controls in day details. Modify opens the associated plan week and highlights the day, or opens the standalone editor.
 - Play a strength workout with guided reps, countdowns, rests, rounds and a segmented set indicator. Back pauses for resume or cancellation.

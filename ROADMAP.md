@@ -1,6 +1,7 @@
 # Priorities
 
 ## Confirmed
+- On-device, check the paired rep controls and the Up next animation across an exercise rest, a round restart and a set break. Pause before the 10-second reveal and resume.
 - Verify player launch, tab-specific controls, timed rests and Back on a Samsung device. Check the deep link after a reschedule and standalone saving, then confirm finishing playback does not tick the workout.
 - Check expanded day sizing on Samsung with short and long workouts, fast tab reversals, interval distances, large fonts and multiple linked Samsung pills.
 - On Samsung, verify same-day late arrivals, split-run links, manual undo, reassignment and Plans restore in single and tabbed day details. Compare weekly totals and PBs before and after linking.
