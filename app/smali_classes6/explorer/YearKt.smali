@@ -61290,7 +61290,7 @@
     move-result v206
 
     const/16 v1, 0x180
-    invoke-virtual/range {p0 .. p0}, Lexplorer/RaceBook;->getYear()I
+    invoke-virtual/range {p0 .. p0}, Lexplorer/RaceBook;->workoutYear()I
     move-result v2
     invoke-static {v2}, Lexplorer/RaceWindow;->heading(I)Ljava/lang/String;
     move-result-object v2
@@ -61556,7 +61556,7 @@
 
     move-result-object v0
 
-    invoke-virtual/range {p0 .. p0}, Lexplorer/RaceBook;->getYear()I
+    invoke-virtual/range {p0 .. p0}, Lexplorer/RaceBook;->workoutYear()I
     move-result v8
     move/from16 v1, v206
     invoke-static {v0,v8,v1}, Lexplorer/RaceWindow;->includes(Ljava/time/ZonedDateTime;IZ)Z
@@ -91247,6 +91247,8 @@
 
     .line 3933
     .local v4, "last":I
+    move-object/from16 v0, p0
+    iput v4, v0, Lexplorer/RaceBook;->allYearsPage:I
     invoke-static {}, Landroidx/compose/ui/platform/AndroidCompositionLocals_androidKt;->getLocalView()Landroidx/compose/runtime/ProvidableCompositionLocal;
 
     move-result-object v0
@@ -95825,6 +95827,18 @@
     .end local v1    # "$this$cache$iv":Landroidx/compose/runtime/Composer;
     .end local v2    # "$i$f$cache":I
     .end local v29    # "invalid$iv":Z
+    # Measure this tile independently of any outgoing year.
+    check-cast v15, Lexplorer/YearKt$RaceShelf$2$4$3$1;
+    iget-object v0, v15, Lexplorer/YearKt$RaceShelf$2$4$3$1;->position:Lkotlin/jvm/functions/Function1;
+    move-object/from16 v1, v82
+    invoke-static {v1,v0}, Landroidx/compose/ui/layout/OnGloballyPositionedModifierKt;->onGloballyPositioned(Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;)Landroidx/compose/ui/Modifier;
+    move-result-object v82
+    invoke-static {}, Landroidx/compose/ui/platform/AndroidCompositionLocals_androidKt;->getLocalView()Landroidx/compose/runtime/ProvidableCompositionLocal;
+    move-result-object v0
+    invoke-interface {v3,v0}, Landroidx/compose/runtime/Composer;->consume(Landroidx/compose/runtime/CompositionLocal;)Ljava/lang/Object;
+    move-result-object v0
+    check-cast v0, Landroid/view/View;
+    iput-object v0,v15,Lexplorer/YearKt$RaceShelf$2$4$3$1;->view:Landroid/view/View;
     move-object/from16 v86, v15
 
     check-cast v86, Lkotlin/jvm/functions/Function0;
@@ -147218,7 +147232,7 @@
     move-result-object v2
 
     # Invalidate the Samsung sync on a race year change as well as a date change.
-    invoke-virtual/range {v70 .. v70}, Lexplorer/RaceBook;->getYear()I
+    invoke-virtual/range {v70 .. v70}, Lexplorer/RaceBook;->workoutYear()I
     move-result v3
     invoke-static {v2,v3}, Lexplorer/TicketBridge;->window(Ljava/time/LocalDate;I)Lexplorer/RaceWindow;
     move-result-object v4

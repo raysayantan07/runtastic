@@ -1,5 +1,9 @@
 # Runtastic release history
 
+## 0.191
+- Races opens on ALL, including after the calendar rolls over.
+- Empty race years keep their stripes within the rounded Add tile. Tapping it uses the race carousel’s haptic feedback and animated editor transition.
+
 ## 0.190
 - Every scheduled workout now has its own permanent ID and original date. Editing, moving or removing a workout keeps its siblings’ completion marks and eligible Samsung matches with the right workouts.
 - Existing plans and restored backups upgrade automatically. Separate imports of the same training plan start with independent IDs. No changes to training-plan files are required.

@@ -136,6 +136,9 @@
 
 .field private final summary$delegate:Landroidx/compose/runtime/MutableState;
 
+# The pager places ALL one past the latest race or current year.
+.field public allYearsPage:I
+
 .field private final year$delegate:Landroidx/compose/runtime/MutableState;
 
 
@@ -187,13 +190,8 @@
     iput-object v3, p0, Lexplorer/RaceBook;->opening$delegate:Landroidx/compose/runtime/MutableState;
 
     .line 3650
-    invoke-static {}, Ljava/time/LocalDate;->now()Ljava/time/LocalDate;
-
-    move-result-object v3
-
-    invoke-virtual {v3}, Ljava/time/LocalDate;->getYear()I
-
-    move-result v3
+    # Store ALL independently of the calendar and async album loading.
+    const/4 v3, 0x0
 
     invoke-static {v3}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 
@@ -1021,6 +1019,24 @@
     move-result v0
 
     .line 3650
+    if-nez v0, :selected
+    iget v0, p0, Lexplorer/RaceBook;->allYearsPage:I
+    :selected
+    return v0
+.end method
+
+# Samsung queries require a calendar year, never the ALL page number.
+.method public final workoutYear()I
+    .locals 2
+    invoke-virtual {p0}, Lexplorer/RaceBook;->getYear()I
+    move-result v0
+    iget v1, p0, Lexplorer/RaceBook;->allYearsPage:I
+    if-ne v0, v1, :done
+    invoke-static {}, Ljava/time/LocalDate;->now()Ljava/time/LocalDate;
+    move-result-object v0
+    invoke-virtual {v0}, Ljava/time/LocalDate;->getYear()I
+    move-result v0
+    :done
     return v0
 .end method
 
@@ -1728,6 +1744,10 @@
     .locals 4
     .param p1, "<set-?>"    # I
 
+    iget v0, p0, Lexplorer/RaceBook;->allYearsPage:I
+    if-ne p1, v0, :store
+    const/4 p1, 0x0
+    :store
     .line 3650
     iget-object v0, p0, Lexplorer/RaceBook;->year$delegate:Landroidx/compose/runtime/MutableState;
 

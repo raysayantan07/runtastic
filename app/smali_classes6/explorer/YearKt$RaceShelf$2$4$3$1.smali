@@ -45,18 +45,28 @@
 
 
 # instance fields
+.field private final bounds:Landroidx/compose/runtime/MutableState;
+.field final position:Lkotlin/jvm/functions/Function1;
+.field view:Landroid/view/View;
 .field final synthetic $book:Lexplorer/RaceBook;
 
 
 # direct methods
 .method constructor <init>(Lexplorer/RaceBook;)V
-    .locals 1
+    .locals 3
 
     iput-object p1, p0, Lexplorer/YearKt$RaceShelf$2$4$3$1;->$book:Lexplorer/RaceBook;
 
     const/4 v0, 0x0
 
     invoke-direct {p0, v0}, Lkotlin/jvm/internal/Lambda;-><init>(I)V
+    const/4 v1, 0x2
+    invoke-static {v0,v0,v1,v0}, Landroidx/compose/runtime/SnapshotStateKt;->mutableStateOf$default(Ljava/lang/Object;Landroidx/compose/runtime/SnapshotMutationPolicy;ILjava/lang/Object;)Landroidx/compose/runtime/MutableState;
+    move-result-object v2
+    iput-object v2,p0,Lexplorer/YearKt$RaceShelf$2$4$3$1;->bounds:Landroidx/compose/runtime/MutableState;
+    new-instance v0, Lexplorer/YearKt$RaceReel$4$1;
+    invoke-direct {v0,v2}, Lexplorer/YearKt$RaceReel$4$1;-><init>(Landroidx/compose/runtime/MutableState;)V
+    iput-object v0,p0,Lexplorer/YearKt$RaceShelf$2$4$3$1;->position:Lkotlin/jvm/functions/Function1;
 
     return-void
 .end method
@@ -75,12 +85,37 @@
 .end method
 
 .method public final invoke()V
-    .locals 1
+    .locals 3
 
     .line 4012
     iget-object v0, p0, Lexplorer/YearKt$RaceShelf$2$4$3$1;->$book:Lexplorer/RaceBook;
 
+    invoke-virtual {v0}, Lexplorer/RaceBook;->getOpen()Z
+    move-result v1
+    if-nez v1, :done
+    iget-object v1,p0,Lexplorer/YearKt$RaceShelf$2$4$3$1;->bounds:Landroidx/compose/runtime/MutableState;
+    invoke-interface {v1}, Landroidx/compose/runtime/State;->getValue()Ljava/lang/Object;
+    move-result-object v1
+    check-cast v1, Landroidx/compose/ui/geometry/Rect;
+    if-eqz v1, :fallback
+
+    # Supply the same face and launch inputs as RaceReel.openAdd.
+    iget-object v2,p0,Lexplorer/YearKt$RaceShelf$2$4$3$1;->view:Landroid/view/View;
+    invoke-static {v2}, Lexplorer/YearKt;->access$actionTap(Landroid/view/View;)V
+    const/4 v2, 0x0
+    invoke-virtual {v0,v2}, Lexplorer/RaceBook;->setSelected(Lexplorer/Finish;)V
+    invoke-static {}, Lexplorer/YearKt;->access$addRaceGlass()Lexplorer/RaceGlass;
+    move-result-object v2
+    invoke-virtual {v2}, Lexplorer/RaceGlass;->getPoster()Landroid/graphics/Bitmap;
+    move-result-object v2
+    invoke-virtual {v0,v2}, Lexplorer/RaceBook;->setLaunchFace(Landroid/graphics/Bitmap;)V
+    invoke-virtual {v0,v1}, Lexplorer/RaceBook;->setOrigin(Landroidx/compose/ui/geometry/Rect;)V
+    const/4 v2, 0x1
+    invoke-virtual {v0,v2}, Lexplorer/RaceBook;->setOpen(Z)V
+    goto :done
+    :fallback
     invoke-virtual {v0}, Lexplorer/RaceBook;->add()V
+    :done
 
     return-void
 .end method

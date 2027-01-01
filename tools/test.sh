@@ -28,3 +28,4 @@ for file in weekly/tests/*Test.kt; do
 done
 python3 weekly/tests/card_layout.py
 python3 weekly/tests/archive_positions.py
+python3 weekly/tests/race_shelf.py
