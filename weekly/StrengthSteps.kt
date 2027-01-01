@@ -4,8 +4,14 @@ class Exercise(val name:String,val sets:Int,val reps:String)
 class Circuit(val rounds:Int,val restSeconds:Int,val moves:List<Exercise>)
 enum class Phase { READY, EXERCISE, REST, SET_BREAK }
 data class StrengthStep(val set:Int,val name:String,val reps:String,val seconds:Int,val round:Int,val rounds:Int,val phase:Phase=Phase.EXERCISE) {
-    fun preview(leftMs:Long)=(phase==Phase.REST || phase==Phase.SET_BREAK) &&
-        leftMs>0 && seconds*1000L-leftMs>=10000L
+    fun preview(leftMs:Long):Boolean {
+        val delay=when(phase) {
+            Phase.READY -> 5000L
+            Phase.REST,Phase.SET_BREAK -> 10000L
+            Phase.EXERCISE -> return false
+        }
+        return leftMs>0 && seconds*1000L-leftMs>=delay
+    }
 }
 
 private val timed=Regex("""(?i)^\s*(\d+)\s*(s|sec(?:ond)?s?|m|min(?:ute)?s?)(?:\s+(each way|each side|per side))?\s*$""")
@@ -23,11 +29,13 @@ class StrengthSteps(w:WeekSession,title:String) {
             for(round in 1..rounds) g.moves.forEachIndexed { j,e ->
                 val duration=timed.matchEntire(e.reps)?.groupValues
                 val time=duration?.let { seconds(it[1],it[2]) } ?: 0
-                val sides=if(duration?.get(3).isNullOrEmpty()) 1 else 2
+                // A repeated circuit already supplies the two directions.
+                val direction=duration?.get(3).orEmpty()
+                val sides=if(direction.isEmpty() || (rounds>1 && direction.equals("each way",true))) 1 else 2
                 val sets=maxOf(1,e.sets)
                 for(rep in 1..sets) {
                     for(side in 1..sides) {
-                        val suffix=if(sides==1) "" else if(duration!![3].endsWith("way",true)) " · $side/2" else if(side==1) " · Left" else " · Right"
+                        val suffix=if(sides==1) "" else if(direction.endsWith("way",true)) " · $side/2" else if(side==1) " · Left" else " · Right"
                         yield(StrengthStep(i,e.name+suffix,e.reps,time,round,rounds))
                     }
                     val last=rep==sets && j==g.moves.lastIndex
@@ -51,4 +59,20 @@ class StepClock {
     fun left(now:Long)=if(paused) remaining else (remaining-(now-start)).coerceAtLeast(0)
     fun pause(now:Long) { remaining=left(now); paused=true }
     fun resume(now:Long) { start=now; paused=false }
+}
+
+
+// Only the workout cursor and clock survive a configuration change, never a View.
+class StrengthSession(val plan:StrengthSteps) {
+    private val steps=plan.steps.iterator()
+    val clock=StepClock()
+    var current:StrengthStep?=null
+        private set
+    var next:StrengthStep?=steps.next()
+        private set
+    fun advance(now:Long) {
+        current=next
+        next=if(steps.hasNext()) steps.next() else null
+        clock.reset(current?.seconds ?: 0,now)
+    }
 }

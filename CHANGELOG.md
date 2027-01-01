@@ -1,5 +1,10 @@
 # Runtastic release history
 
+## 0.196
+- Play one Arm Circles timer per round for repeated “each way” exercises. Show set completion as the break starts.
+- Preview the first exercise five seconds into Get Ready and enlarge upcoming exercise names.
+- Pause the guide on window resize and restore it paused across Android configuration changes. Keep the status bar visible above the player.
+
 ## 0.195
 - Start strength workouts with a 10-second countdown. Repeat all exercises in order, using the configured rest between rounds and 60 seconds between sets.
 - Shrink and lift the Rest heading after 10 seconds to preview the next exercise.

@@ -1,6 +1,11 @@
 package explorer
 
 import android.app.Dialog
+import android.app.Activity
+import android.app.Application
+import android.content.ContextWrapper
+import android.os.Build
+import android.os.Bundle
 import android.content.Context
 import android.graphics.*
 import android.graphics.drawable.GradientDrawable
@@ -9,11 +14,12 @@ import android.view.*
 import android.widget.*
 import java.util.Locale
 
-internal class StrengthPlayer(ctx:Context,w:WeekSession):Dialog(ctx,android.R.style.Theme_Material_NoActionBar_Fullscreen) {
-    private val plan=StrengthSteps(w,workoutTypes()[w.type])
-    private val steps=plan.steps.iterator()
-    private var next:StrengthStep?=steps.next()
-    private val clock=StepClock()
+internal class StrengthPlayer(private val ctx:Context,private val session:StrengthSession):
+    Dialog(ctx,android.R.style.Theme_Material_NoActionBar) {
+    constructor(ctx:Context,w:WeekSession):this(ctx,StrengthSession(StrengthSteps(w,workoutTypes()[w.type])))
+    private val plan=session.plan
+    private val clock=session.clock
+    private val current get()=session.current
     private val density=ctx.resources.displayMetrics.density
     private fun dp(n:Int)=(density*n+.5f).toInt()
     private val font=ctx.resources.getFont(0x7f050000)
@@ -34,13 +40,19 @@ internal class StrengthPlayer(ctx:Context,w:WeekSession):Dialog(ctx,android.R.st
         setAutoSizeTextTypeUniformWithConfiguration(10,max,1,android.util.TypedValue.COMPLEX_UNIT_SP)
     }
     private val title=textView(158).apply { setTextColor(Color.BLACK); setPadding(dp(16),dp(16),dp(16),dp(16)) }
-    private val upcoming=textView(58).apply {
+    private val upcoming=textView(110).apply {
+        setLineSpacing(0f,.95f)
         setTextColor(Color.BLACK)
-        setPadding(dp(18),dp(8),dp(18),dp(18))
+    }
+    private val preview=LinearLayout(ctx).apply {
+        orientation=LinearLayout.VERTICAL
+        addView(textView(21).apply { text="UP NEXT"; setTextColor(Color.BLACK) },-1,dp(40))
+        addView(upcoming,LinearLayout.LayoutParams(-1,0,1f))
+        setPadding(dp(12),0,dp(12),dp(12))
     }
     private val card=FrameLayout(ctx).apply {
         addView(title)
-        addView(upcoming,FrameLayout.LayoutParams(-1,-1,Gravity.BOTTOM))
+        addView(preview,FrameLayout.LayoutParams(-1,-1,Gravity.BOTTOM))
     }
     private val number=textView(120)
     private val done=textView(26).apply {
@@ -51,7 +63,6 @@ internal class StrengthPlayer(ctx:Context,w:WeekSession):Dialog(ctx,android.R.st
     }
     private val doneSlot=FrameLayout(ctx)
     private val info=textView(16)
-    private var current:StrengthStep?=null
     private val bar=object:View(ctx) {
         val paint=Paint(Paint.ANTI_ALIAS_FLAG)
         override fun onDraw(c:Canvas) {
@@ -95,16 +106,17 @@ internal class StrengthPlayer(ctx:Context,w:WeekSession):Dialog(ctx,android.R.st
         if(clock.paused || !isShowing) return
         val ms=clock.left(SystemClock.elapsedRealtime())
         if(ms==0L) { advance(); return }
-        if(current?.preview(ms)==true && upcoming.visibility==View.GONE) {
-            next?.let { exercise ->
-                title.animate().scaleX(.42f).scaleY(.42f).translationY(-card.height*.30f)
+        if(current?.phase==Phase.SET_BREAK && ms<=58000L) title.text="REST"
+        if(current?.preview(ms)==true && preview.visibility==View.GONE) {
+            session.next?.let { exercise ->
+                title.animate().scaleX(.32f).scaleY(.32f).translationY(-card.height*.34f)
                     .setDuration(420).setInterpolator(android.view.animation.DecelerateInterpolator()).start()
-                upcoming.layoutParams=FrameLayout.LayoutParams(-1,(card.height*.58f).toInt(),Gravity.BOTTOM)
-                upcoming.text="UP NEXT:\n"+exercise.name.uppercase(Locale.US)
-                upcoming.alpha=0f
-                upcoming.translationY=dp(18).toFloat()
-                upcoming.visibility=View.VISIBLE
-                upcoming.animate().alpha(1f).translationY(0f).setStartDelay(140).setDuration(320).start()
+                preview.layoutParams=FrameLayout.LayoutParams(-1,(card.height*.66f).toInt(),Gravity.BOTTOM)
+                upcoming.text=exercise.name.uppercase(Locale.US)
+                preview.alpha=0f
+                preview.translationY=dp(18).toFloat()
+                preview.visibility=View.VISIBLE
+                preview.animate().alpha(1f).translationY(0f).setStartDelay(140).setDuration(320).start()
             }
         }
         val s=(ms+999)/1000
@@ -113,18 +125,20 @@ internal class StrengthPlayer(ctx:Context,w:WeekSession):Dialog(ctx,android.R.st
     }
     private fun advance() {
         root.removeCallbacks(update)
-        val step=next
-        next=if(steps.hasNext()) steps.next() else null
-        current=step
+        session.advance(SystemClock.elapsedRealtime())
+        render()
+    }
+    private fun render() {
+        val step=current
         tint=palette.filter { it.toInt()!=tint }.random().toInt()
         title.animate().cancel()
         title.scaleX=1f
         title.scaleY=1f
         title.translationY=0f
-        upcoming.animate().cancel()
-        upcoming.visibility=View.GONE
+        preview.animate().cancel()
+        preview.visibility=View.GONE
         card.background=shape(tint,28)
-        title.text=(step?.name ?: "Workout finished").uppercase(Locale.US)
+        title.text=if(step?.phase==Phase.SET_BREAK) "SET ${step.set+1} DONE" else (step?.name ?: "Workout finished").uppercase(Locale.US)
         card.scaleX=.95f; card.scaleY=.95f; card.alpha=.55f
         card.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(260)
             .setInterpolator(android.view.animation.OvershootInterpolator(1.4f)).start()
@@ -137,13 +151,16 @@ internal class StrengthPlayer(ctx:Context,w:WeekSession):Dialog(ctx,android.R.st
             done.setOnClickListener { dismiss() }
             return
         }
-        clock.reset(step.seconds,SystemClock.elapsedRealtime())
-        if(step.seconds>0) tick() else number.text=step.reps.ifBlank { "REPS" }.uppercase(Locale.US)
+        if(step.seconds==0) number.text=step.reps.ifBlank { "REPS" }.uppercase(Locale.US)
+        if(clock.paused) showPause() else if(step.seconds>0) tick()
     }
     private fun pause() {
         if(clock.paused || current==null) return
         clock.pause(SystemClock.elapsedRealtime())
         root.removeCallbacks(update)
+        showPause()
+    }
+    private fun showPause() {
         page.importantForAccessibility=View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         pauseLayer.visibility=View.VISIBLE
     }
@@ -153,7 +170,53 @@ internal class StrengthPlayer(ctx:Context,w:WeekSession):Dialog(ctx,android.R.st
         if(!hasFocus && isShowing) pause()
     }
     override fun onStop() { root.removeCallbacks(update); super.onStop() }
+    private fun followActivity(host:Activity) {
+        val app=host.application
+        val task=host.taskId
+        val component=host.componentName
+        val listener=object:Application.ActivityLifecycleCallbacks {
+            private var waiting=false
+            override fun onActivityPaused(a:Activity) { if(a===host) pause() }
+            override fun onActivityDestroyed(a:Activity) {
+                if(a!==host) return
+                waiting=a.isChangingConfigurations && current!=null && isShowing
+                if(waiting) {
+                    pause()
+                    setOnDismissListener(null)
+                } else app.unregisterActivityLifecycleCallbacks(this)
+                dismiss()
+            }
+            override fun onActivityResumed(a:Activity) {
+                if(!waiting || a.taskId!=task || a.componentName!=component) return
+                waiting=false
+                app.unregisterActivityLifecycleCallbacks(this)
+                StrengthPlayer(a,session).launch()
+            }
+            override fun onActivityCreated(a:Activity,b:Bundle?) {}
+            override fun onActivityStarted(a:Activity) {}
+            override fun onActivityStopped(a:Activity) {}
+            override fun onActivitySaveInstanceState(a:Activity,b:Bundle) {}
+        }
+        app.registerActivityLifecycleCallbacks(listener)
+        setOnDismissListener { app.unregisterActivityLifecycleCallbacks(listener) }
+    }
     fun launch() {
+        val host=generateSequence(ctx) { (it as? ContextWrapper)?.baseContext }.filterIsInstance<Activity>().firstOrNull()
+        if(host!=null) followActivity(host)
+        if(Build.VERSION.SDK_INT>=30) {
+            window!!.setDecorFitsSystemWindows(false)
+            root.setOnApplyWindowInsetsListener { view,insets ->
+                val safe=insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+                view.setPadding(safe.left,safe.top,safe.right,safe.bottom)
+                insets
+            }
+        }
+        root.addOnLayoutChangeListener { _,l,t,r,b,ol,ot,or,ob ->
+            if(or>ol && ob>ot && (r-l!=or-ol || b-t!=ob-ot)) {
+                pause()
+                preview.visibility=View.GONE
+            }
+        }
         window!!.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         root.setBackgroundColor(Color.BLACK)
         root.addView(page)
@@ -172,6 +235,7 @@ internal class StrengthPlayer(ctx:Context,w:WeekSession):Dialog(ctx,android.R.st
         setContentView(root)
         show()
         window!!.setLayout(-1,-1)
-        advance()
+        if(Build.VERSION.SDK_INT>=30) window!!.insetsController?.show(WindowInsets.Type.statusBars())
+        if(current==null) advance() else render()
     }
 }
