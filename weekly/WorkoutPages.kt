@@ -81,7 +81,16 @@ object WorkoutPages {
         },controls)
     }
 
-    private class Panel(ctx:Context):LinearLayout(ctx) {
+    @JvmStatic fun modern(day:WeekSession,matches:List<SessionRef>,date:LocalDate,record:Any,selected:Any,
+                          composer:Any,route:Any,index:Int,host:View):Boolean {
+        if(!host.context.getSharedPreferences("card-theme",Context.MODE_PRIVATE).getBoolean("modernDay",true)) return false
+        val controls=DayActions(route,date,day) { Expanded.dismiss(selected) }
+        multiButton(composer,{ ModernDay(it,date,index) },{ (it as ModernDay).bind(day,controls,matches,record) })
+        return true
+    }
+
+    internal class Panel(ctx:Context,private val rail:SetRail?=null):LinearLayout(ctx) {
+        private val blocks=mutableListOf<SetBlock>()
         private fun dp(n:Int)=(n*resources.displayMetrics.density+.5f).toInt()
         private val ink=0xff18161b.toInt()
         private val titles=LinearLayout(ctx)
@@ -153,6 +162,11 @@ object WorkoutPages {
                 }
                 post { select(index,false) }
             }
+            if(rail!=null) {
+                pager.layoutParams.height=(MeasureSpec.getSize(h)-(if(head.visibility==GONE) 0 else dp(46))).coerceAtLeast(0)
+                super.onMeasure(MeasureSpec.makeMeasureSpec(width,MeasureSpec.EXACTLY),h)
+                return
+            }
             // The weighted Compose body receives the space left after art and close.
             // Measure just the selected content. The pager would use its tallest sibling.
             val box=(pages.getChildAt(index) as? ScrollView)?.getChildAt(0)
@@ -181,6 +195,7 @@ object WorkoutPages {
             if(index!=next) requestLayout()
             index=next
             controls.select(workouts[index])
+            rail?.bind(blocks.getOrNull(index)?.takeIf { it.parent!=null })
             for(i in 0 until titles.childCount) {
                 val tab=titles.getChildAt(i) as TextView
                 tab.isSelected=i==index
@@ -236,7 +251,7 @@ object WorkoutPages {
             minimumHeight=dp(44)
             background=android.graphics.drawable.GradientDrawable().apply {
                 cornerRadius=dp(24).toFloat()
-                setColor(if(primary) ink else 0x99ffffff.toInt())
+                setColor(if(primary) ink else if(rail!=null) 0xffe9eff2.toInt() else 0x99ffffff.toInt())
             }
             setTextColor(if(primary) Color.WHITE else ink)
             setOnClickListener { sectionTick(this); click() }
@@ -259,6 +274,7 @@ object WorkoutPages {
             val options=match.available.filter { acceptsWorkout(w.type,it.type,it.title) }
             val selected=match.links[i].mapTo(linkedSetOf(),::recordToken)
             val checks=mutableListOf<CheckBox>()
+            rail?.bind(null)
             box.removeAllViews()
             (box.parent as? ScrollView)?.scrollTo(0,0)
             box.addView(label(name+"   ·   "+w.duration(),true),LayoutParams(-1,-2))
@@ -329,10 +345,38 @@ object WorkoutPages {
 
         fun bind(day:WeekSession,matches:List<SessionRef>,date:LocalDate,callback:Any) {
             open=callback
+            if(day.type==0 && rail!=null) {
+                if(key==(date to matches)) return
+                key=date to matches
+                pages.removeAllViews()
+                head.visibility=GONE
+                rail.bind(null)
+                val rest=LinearLayout(context).apply { orientation=VERTICAL; setPadding(dp(16),0,dp(16),dp(18)) }
+                rest.addView(label("Rest day",true).apply { textSize=30f })
+                if(day.note.isNotBlank()) rest.addView(label(day.note))
+                matches.forEach { ref ->
+                    val time=ref.start.atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("HH:mm"))
+                    rest.addView(button("Samsung Health   ·   $time   ↗",true) {
+                        val pos=IntArray(2)
+                        rest.getLocationInWindow(pos)
+                        val x=pos[0].toFloat()
+                        val y=pos[1].toFloat()
+                        openSession(requireNotNull(open),date,listOf(ref),x,y,x+rest.width,y+rest.height)
+                    },LayoutParams(-1,-2).apply { topMargin=dp(6) })
+                }
+                titles.removeAllViews()
+                titles.addView(label("Rest"))
+                workouts=listOf(day)
+                pageWidth=0
+                pages.addView(ScrollView(context).apply { addView(rest) })
+                return
+            }
             val match=Checkoff.snapshot(day,matches)
             val next=Triple(date,day,match)
             if(next==key) return
             key=next
+            val selectedSets=blocks.map { it.selected }
+            blocks.clear()
             titles.removeAllViews()
             pages.removeAllViews()
             pageWidth=0
@@ -354,13 +398,20 @@ object WorkoutPages {
                 fun pill(text:String,notes:Boolean) {
                     val view=label(text,true).apply {
                         setPadding(dp(12),dp(8),dp(12),dp(8))
-                        setTextColor(if(notes) Color.WHITE else ink)
+                        setTextColor(if(notes && rail==null) Color.WHITE else ink)
                         background=android.graphics.drawable.GradientDrawable().apply {
                             cornerRadius=dp(18).toFloat()
-                            setColor(if(notes) ink else 0x88ffffff.toInt())
+                            setColor(if(rail!=null) 0xffeef4f6.toInt() else if(notes) ink else 0x88ffffff.toInt())
                         }
                     }
                     box.addView(view,spaced())
+                }
+                if(rail!=null) {
+                    val block=SetBlock(context,w)
+                    val saved=selectedSets.getOrNull(i) ?: 0
+                    if(saved>0 && saved<block.groups.size) block.show(saved,false)
+                    blocks.add(block)
+                    box.addView(block,spaced())
                 }
                 if(w.note.isNotBlank()) {
                     box.addView(label("NOTES",true).apply { gravity=Gravity.START })
@@ -368,10 +419,10 @@ object WorkoutPages {
                 }
                 for(pair in w.intervals.filterIsInstance<RepeatPair>())
                     box.addView(intervalRow(pair),spaced())
-                for(e in w.exercises.filterIsInstance<Exercise>())
+                if(rail==null) for(e in w.exercises.filterIsInstance<Exercise>())
                     pill(e.name+"   |   "+e.reps+"     ×"+e.sets,false)
                 // Use the same composable as the single-workout poster for every circuit.
-                w.groups.filterIsInstance<Circuit>().forEachIndexed { j,group ->
+                if(rail==null) w.groups.filterIsInstance<Circuit>().forEachIndexed { j,group ->
                     box.addView(strengthView(context) { composer,_ ->
                         drawSet(j+1,group,composer)
                     },spaced())

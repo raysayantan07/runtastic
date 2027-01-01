@@ -55,3 +55,5 @@ external fun strengthView(context:android.content.Context,content:(Any,Int)->Uni
 external fun drawSet(number:Int,circuit:Circuit,composer:Any)
 external fun openDayPlan(state:Any,slot:Int)
 external fun editStandalone(page:Any,index:Int,date:LocalDate,days:List<WeekSession>)
+external fun dayColor(index:Int):Int
+external fun drawDay(index:Int,press:Any,composer:Any)

@@ -46,10 +46,10 @@ with zipfile.ZipFile(apk) as z:
  assert "Landroidx/compose/runtime/snapshots/SnapshotStateList;->toList()Ljava/util/List;" in set(methods(z.read("classes.dex")))
  assert "Landroidx/compose/runtime/snapshots/SnapshotStateMap;->toMap()Ljava/util/Map;" in set(methods(z.read("classes.dex")))
  refs={x for x in e if x.startswith('Lexplorer/TicketBridge;')}
- assert len(refs)==48 and refs<=m,refs-m
+ assert len(refs)==50 and refs<=m,refs-m
  calls={x for x in m if x.startswith(('Lexplorer/DayActions;','Lexplorer/DayRoute;','Lexplorer/Tickets;','Lexplorer/Warp;','Lexplorer/Paper;','Lexplorer/Settings;','Lexplorer/RaceWindow;','Lexplorer/Morning;','Lexplorer/BibTint;','Lexplorer/YearData;','Lexplorer/YearPicker;','Lexplorer/Expanded;','Lexplorer/Matched;','Lexplorer/Achievements;','Lexplorer/SectionTransition;','Lexplorer/DayWorkouts;','Lexplorer/Multi;','Lexplorer/PlanRecords;','Lexplorer/Checkoff;','Lexplorer/WorkoutPages;'))}
  for dex in (main,z.read("classes2.dex"),z.read("classes4.dex")):
   calls.update(x for x in methods(dex) if x.startswith(("Lexplorer/Identity;","Lexplorer/IdentityStore;","Lexplorer/DistanceEdit;","Lexplorer/Updates;","Lexplorer/FooterDrag;","Lexplorer/LocalWorkouts;")))
- assert len(calls)==113 and calls<=e,(len(calls), calls-e)
+ assert len(calls)==114 and calls<=e,(len(calls), calls-e)
  assert all(x.split('->')[1] in open('app/smali_classes6/explorer/TicketBridge.smali').read() for x in refs)
  print('Verified',len(refs)+len(calls),'cross-DEX method signatures and weekly labels.')

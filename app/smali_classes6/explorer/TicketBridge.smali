@@ -1026,3 +1026,27 @@
     invoke-static/range {v0 .. v8}, Lexplorer/YearKt$WeeklyPlan$4$1$2;->access$invoke$lambda$96$lambda$95$lambda$94$showEditor(Landroid/view/View;Lkotlin/jvm/functions/Function1;Ljava/time/LocalDate;Lexplorer/WeekSession;Ljava/util/List;ZLkotlin/jvm/functions/Function1;ILandroidx/compose/runtime/MutableState;)V
     return-void
 .end method
+
+.method public static dayColor(I)I
+    .locals 3
+    invoke-static {}, Lexplorer/YearKt;->access$getPosterPaper$p()Ljava/util/List;
+    move-result-object v0
+    invoke-interface {v0,p0}, Ljava/util/List;->get(I)Ljava/lang/Object;
+    move-result-object v0
+    check-cast v0,Landroidx/compose/ui/graphics/Color;
+    invoke-virtual {v0}, Landroidx/compose/ui/graphics/Color;->unbox-impl()J
+    move-result-wide v0
+    const/16 v2,32
+    ushr-long/2addr v0,v2
+    long-to-int v2,v0
+    return v2
+.end method
+
+.method public static drawDay(ILjava/lang/Object;Ljava/lang/Object;)V
+    .locals 1
+    check-cast p1,Landroidx/compose/runtime/State;
+    check-cast p2,Landroidx/compose/runtime/Composer;
+    const/4 v0,0
+    invoke-static {p0,p1,p2,v0}, Lexplorer/YearKt;->access$PosterWord(ILandroidx/compose/runtime/State;Landroidx/compose/runtime/Composer;I)V
+    return-void
+.end method

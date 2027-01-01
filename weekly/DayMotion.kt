@@ -19,6 +19,7 @@ class DaySpring(private val decay:Double, private val frequency:Double) {
     }
     fun settled(goal:Double)=abs(position-goal)<.0002 && abs(velocity)<.006
     fun finish(goal:Double) { position=goal; velocity=0.0 }
+    fun launch(speed:Double) { velocity=speed }
 }
 
 fun unfold(p:Float):Float {
@@ -64,3 +65,6 @@ class StepHold {
         return true
     }
 }
+
+fun setDestination(position:Double,speed:Double,count:Int):Int =
+    (position+speed.coerceIn(-7.0,7.0)*.19).roundToInt().coerceIn(0,max(0,count-1))

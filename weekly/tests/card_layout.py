@@ -47,3 +47,12 @@ assert 'controls.select(workouts[index])' in panel
 player=Path('weekly/StrengthPlayer.kt').read_text()
 assert 'IdentityStore' not in player and 'Checkoff' not in player
 print('Verified day editor routing, active workout controls and player isolation')
+
+modern=Path("weekly/ModernDay.kt").read_text()
+assert 'if-eqz v214,:classic_day' in card and 'WorkoutPages;->modern(' in card
+assert 'WorkoutPages;->show(' in card and 'if-nez v14,:classic_day' in card
+assert 'selector("modernDay","MODERN","LEGACY",true' in Path("weekly/Settings.kt").read_text()
+assert 'getBoolean("modernDay",true)' in panel
+assert 'drawDay(index,press,composer)' in modern and 'access$PosterWord(' in bridge
+assert 'actions.bind(edit,play,exit)' in modern and 'Expanded.mount(this,date,anchor)' in modern
+print("Verified Modern and Legacy routing, poster reuse and shared day controls")

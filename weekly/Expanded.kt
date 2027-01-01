@@ -45,6 +45,7 @@ object Expanded {
         var started=false
         var target=RectF()
         var header=0f
+        var modern:java.lang.ref.WeakReference<ModernDay>?=null
         private var recorded=false
         fun measured(box:RectF) {
             target=box
@@ -89,6 +90,7 @@ object Expanded {
                 neighbors.finish(goal)
             }
             writeAngle(progress,poster.position.toFloat())
+            modern?.get()?.travel(poster.position.toFloat(),neighbors.position.toFloat())
             writeAngle(spread,neighbors.position.toFloat())
             if(running) clock.postFrameCallback(this)
             else pending?.let { pending=null; finishDay(it) }
@@ -98,6 +100,15 @@ object Expanded {
     @JvmStatic fun begin() {
         flight.cancel()
         flight=Flight()
+    }
+    internal fun mount(day:ModernDay,date:java.time.LocalDate,pill:RectF) {
+        val f=flight
+        f.modern=java.lang.ref.WeakReference(day)
+        day.home=slots[date]
+        f.header=pill.height()
+        f.measured(pill)
+        f.recorded()
+        day.travel(readAngle(f.progress),readAngle(f.spread))
     }
     @JvmStatic fun dismiss(state:Any) {
         if(!flight.started) finishDay(state) else flight.travel(state)
@@ -115,9 +126,23 @@ object Expanded {
     }
     @JvmStatic fun backdrop(mod:Any):Any {
         val f=flight
+        val sky=Paint()
+        var lastSize=0L
         return overlay(mod) { scope ->
-            val dim=(readAngle(f.progress).coerceIn(0f,1f)*140).toInt()
-            surface(scope).drawColor(dim shl 24)
+            val progress=readAngle(f.progress).coerceIn(0f,1f)
+            val size=extent(scope)
+            if(f.modern?.get()!=null && size!=0L) {
+                if(lastSize!=size) {
+                    lastSize=size
+                    val width=Float.fromBits((size shr 32).toInt())
+                    val height=Float.fromBits(size.toInt())
+                    sky.shader=RadialGradient(width*.7f,height*.86f,maxOf(width,height,1f)*.86f,
+                        intArrayOf(0xff6283a3.toInt(),0xff2c4060.toInt(),0xff0b1421.toInt()),
+                        floatArrayOf(0f,.44f,1f),Shader.TileMode.CLAMP)
+                }
+                sky.alpha=(progress*250).toInt()
+                surface(scope).drawPaint(sky)
+            } else surface(scope).drawColor((progress*140).toInt() shl 24)
             content(scope)
         }
     }

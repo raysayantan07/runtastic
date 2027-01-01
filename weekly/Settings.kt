@@ -168,7 +168,7 @@ class Settings : Activity() {
         val appearance=panel()
         appearance.add(label("MILESTONE CARDS",23,Color.WHITE,true))
         val themes=getSharedPreferences("card-theme",MODE_PRIVATE)
-        fun selector(key:String,first:String,second:String,defaultFirst:Boolean) {
+        fun selector(key:String,first:String,second:String,defaultFirst:Boolean,container:LinearLayout=appearance) {
             val row=LinearLayout(this).apply {
                 background=shape(0xff0b0b0d.toInt(),30)
                 setPadding(dp(4),dp(4),dp(4),dp(4))
@@ -192,8 +192,12 @@ class Settings : Activity() {
                 row.addView(v,LinearLayout.LayoutParams(dp(100),dp(48)))
             }
             select(themes.getBoolean(key,defaultFirst))
-            appearance.add(row,14,false)
+            container.add(row,14,false)
         }
+        val dayView=panel()
+        dayView.add(label("DAY VIEW",23,Color.WHITE,true))
+        selector("modernDay","MODERN","LEGACY",true,dayView)
+        page.add(dayView,16)
         appearance.add(label("Card theme",16,Color.WHITE),14)
         selector("arcane","ARCANE","LEGACY",true)
         appearance.add(label("Carousel",16,Color.WHITE),18)

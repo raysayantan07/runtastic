@@ -1,5 +1,10 @@
 # Runtastic release history
 
+## 0.198
+- Switch between Modern and Legacy in Settings → Day view. Modern opens by default.
+- Follow the weekday artwork into a pill beside the strength Play button. Review each set in the white panel and swipe the teal carousel or tap a side arrow to switch sets.
+- Keep workout tabs, notes, Samsung links, completion and editing in the new view.
+
 ## 0.197
 - Enlarge the Up Next heading in the strength player.
 - Hold the top card to advance one step with a rising wave, radial streaks and shaking text. Release early to cancel.

@@ -861,7 +861,7 @@
 .end method
 
 .method public final invoke(Landroidx/compose/foundation/layout/BoxWithConstraintsScope;Landroidx/compose/runtime/Composer;I)V
-    .locals 235
+    .locals 239
     .param p1, "$this$BoxWithConstraints"    # Landroidx/compose/foundation/layout/BoxWithConstraintsScope;
     .param p2, "$composer"    # Landroidx/compose/runtime/Composer;
     .param p3, "$changed"    # I
@@ -3182,6 +3182,23 @@
     const/16 v119, 0x0
 
     if-eqz v139, :flat_card
+    # Only the focused dialog renderer can substitute the Modern layout.
+    if-eqz v214,:classic_day
+    if-nez v14,:classic_day
+    move-object/16 v230,v221
+    move-object/16 v231,v222
+    move-object/16 v232,v13
+    move-object/16 v233,v224
+    move-object/16 v234,v225
+    move-object/16 v235,p2
+    move-object/16 v236,v229
+    move/16 v237,v0
+    move-object/16 v238,v50
+    invoke-static/range {v230 .. v238}, Lexplorer/WorkoutPages;->modern(Lexplorer/WeekSession;Ljava/util/List;Ljava/time/LocalDate;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;ILandroid/view/View;)Z
+    move-result v3
+    if-eqz v3,:classic_day
+    goto/32 :modern_done
+    :classic_day
     sget-object v116,Landroidx/compose/ui/Modifier;->Companion:Landroidx/compose/ui/Modifier$Companion;
     move-object/from16 v3,v116
     move/from16 v9,v131
@@ -12040,6 +12057,7 @@
     .end local v16    # "index$iv":I
     .end local v52    # "$i$f$forEachIndexed":I
     .restart local v57    # "h":F
+    :modern_done
     invoke-static {}, Landroidx/compose/runtime/ComposerKt;->isTraceInProgress()Z
 
     move-result v0

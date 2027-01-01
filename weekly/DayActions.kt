@@ -54,14 +54,17 @@ class DayActions(val route:Any,val date:LocalDate,var item:WeekSession,val close
         play?.visibility=if(w.type!=0 && !w.run) View.VISIBLE else View.GONE
     }
     fun bind(row:LinearLayout) {
-        play=row.getChildAt(1)
+        bind(row.getChildAt(0),row.getChildAt(1),row.getChildAt(2))
+    }
+    fun bind(modify:View,player:View,exit:View) {
+        play=player
         select(item)
-        row.getChildAt(0).setOnClickListener {
+        modify.setOnClickListener {
             sectionTick(it)
             if((route as? DayRoute)?.modify(date,item)==true) close()
             else Toast.makeText(it.context,"Reopen this day to edit it",Toast.LENGTH_SHORT).show()
         }
-        row.getChildAt(2).setOnClickListener { close() }
+        exit.setOnClickListener { close() }
         play!!.setOnClickListener { button ->
             val workout=item
             sectionTick(button)

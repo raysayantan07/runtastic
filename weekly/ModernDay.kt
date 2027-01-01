@@ -1,0 +1,336 @@
+package explorer
+
+import android.content.Context
+import android.graphics.*
+import android.graphics.drawable.GradientDrawable
+import android.view.*
+import android.widget.*
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+import kotlin.math.*
+
+private val navy=0xff102035.toInt()
+private val mint=0xff50f3d7.toInt()
+private fun View.dp(n:Int)=(resources.displayMetrics.density*n).roundToInt()
+private fun View.rounded(color:Int,r:Int)=GradientDrawable().apply {
+    cornerRadius=dp(r).toFloat()
+    setColor(color)
+}
+private fun View.type(value:String,size:Int,bold:Boolean=false)=TextView(context).apply {
+    text=value
+    textSize=size.toFloat()
+    typeface=Typeface.create("sans-serif",if(bold) Typeface.BOLD else Typeface.NORMAL)
+    letterSpacing=-.025f
+    setTextColor(navy)
+    includeFontPadding=false
+}
+
+internal class ModernDay(ctx:Context,val date:LocalDate,index:Int):FrameLayout(ctx) {
+    var home:RectF?=null
+    private val anchor=RectF()
+    private val stack=LinearLayout(ctx).apply { orientation=LinearLayout.VERTICAL; clipChildren=false }
+    private val paper=LinearLayout(ctx).apply {
+        orientation=LinearLayout.VERTICAL
+        background=rounded(Color.WHITE,30)
+        clipToOutline=true
+        elevation=dp(5).toFloat()
+    }
+    private val play=object:View(ctx) {
+        val icon=Paint(Paint.ANTI_ALIAS_FLAG).apply { color=Color.WHITE }
+        val path=Path()
+        init {
+            contentDescription="Play workout"
+            background=rounded(0xff255af7.toInt(),50)
+            elevation=dp(3).toFloat()
+        }
+        override fun onDraw(c:Canvas) {
+            val r=width*.19f
+            c.translate(width*.54f,height*.5f)
+            path.rewind()
+            path.moveTo(-r,-1.2f*r); path.lineTo(r,0f); path.lineTo(-r,1.2f*r); path.close()
+            icon.pathEffect=CornerPathEffect(r*.25f)
+            c.drawPath(path,icon)
+        }
+    }
+    private val pill=FrameLayout(ctx).apply {
+        val press=angle()
+        background=rounded(dayColor(index),80)
+        clipToOutline=true
+        contentDescription=date.dayOfWeek.toString()
+        addView(strengthView(ctx) { composer,_ -> drawDay(index,press,composer) },-1,-1)
+    }
+    private val rail=SetRail(ctx)
+    private val footer=LinearLayout(ctx).apply { gravity=Gravity.CENTER }
+    private val edit=type("Modify   ↗",16,true).apply {
+        gravity=Gravity.CENTER
+        setTextColor(Color.WHITE)
+        background=rounded(0x33283f63,40).apply { setStroke(dp(1),0x66ffffff) }
+    }
+    private val exit=type("×",30).apply {
+        gravity=Gravity.CENTER
+        contentDescription="Close workout"
+        background=rounded(Color.WHITE,32)
+    }
+    private val panel=WorkoutPages.Panel(ctx,rail)
+    private val small=resources.configuration.screenHeightDp<530
+    private val headerHeight=if(small) 64 else 90
+    private val header=FrameLayout(ctx).apply {
+        addView(type(date.format(DateTimeFormatter.ofPattern("MMM d",Locale.US)).uppercase(),13,true).apply {
+            gravity=Gravity.CENTER
+            setAutoSizeTextTypeUniformWithConfiguration(9,14,1,android.util.TypedValue.COMPLEX_UNIT_SP)
+        },LayoutParams(dp(60),-1,Gravity.END).apply { rightMargin=dp(if(small) 64 else 74) })
+        val size=dp(if(small) 46 else 56)
+        addView(play,LayoutParams(size,size,Gravity.END or Gravity.CENTER_VERTICAL).apply { rightMargin=dp(16) })
+    }
+    init {
+        clipChildren=false
+        paper.isClickable=true
+        addView(stack,-1,-1)
+        paper.addView(header,-1,dp(headerHeight))
+        paper.addView(panel,LinearLayout.LayoutParams(-1,0,1f))
+        stack.addView(paper,LinearLayout.LayoutParams(-1,0,1f))
+        stack.addView(rail,-1,dp(if(small) 92 else 150))
+        footer.addView(edit,LinearLayout.LayoutParams(0,dp(48),1f).apply { rightMargin=dp(10) })
+        footer.addView(exit,dp(48),dp(48))
+        stack.addView(footer,-1,dp(52))
+        addView(pill)
+    }
+    fun bind(day:WeekSession,actions:DayActions,matches:List<SessionRef>,record:Any) {
+        actions.bind(edit,play,exit)
+        panel.controls=actions
+        panel.bind(day,matches,date,record)
+        actions.select(DayWorkouts.members(day)[panel.index])
+    }
+    override fun onMeasure(w:Int,h:Int) {
+        val width=minOf(MeasureSpec.getSize(w),dp(560))
+        val height=minOf((MeasureSpec.getSize(h)*.94f).roundToInt(),dp(820))
+        pill.layoutParams.width=(width*.44f).toInt()
+        pill.layoutParams.height=dp(headerHeight-26)
+        super.onMeasure(MeasureSpec.makeMeasureSpec(width,MeasureSpec.EXACTLY),MeasureSpec.makeMeasureSpec(height,MeasureSpec.EXACTLY))
+    }
+    override fun onLayout(changed:Boolean,l:Int,t:Int,r:Int,b:Int) {
+        super.onLayout(changed,l,t,r,b)
+        val pos=IntArray(2)
+        getLocationOnScreen(pos)
+        val x=pos[0]+dp(14).toFloat()
+        val y=pos[1]+dp(13).toFloat()
+        anchor.set(x,y,x+pill.width,y+pill.height)
+        Expanded.mount(this,date,anchor)
+    }
+    fun travel(p:Float,s:Float) {
+        val q=1-p
+        val box=home ?: anchor
+        val bend=sin(p*PI).toFloat()
+        pill.translationX=dp(14)+q*(box.centerX()-anchor.centerX())+dp(24)*bend
+        pill.translationY=dp(13)+q*(box.centerY()-anchor.centerY())-dp(18)*bend
+        pill.scaleX=1+q*(box.width()/anchor.width().coerceAtLeast(1f)-1)
+        pill.scaleY=1+q*(box.height()/anchor.height().coerceAtLeast(1f)-1)
+        pill.rotation=-6*bend
+        paper.alpha=unfold(p)
+        paper.translationY=dp(72)*q
+        paper.scaleX=.89f+.11f*p
+        paper.scaleY=paper.scaleX
+        play.scaleX=s.coerceAtLeast(0f)
+        play.scaleY=play.scaleX
+        rail.alpha=unfold(s)
+        rail.translationX=(1-s)*width*.6f
+        rail.rotation=5*(1-s)
+        footer.alpha=rail.alpha
+        footer.translationY=dp(100)*(1-s)
+    }
+}
+
+// The selected set owns one block in the same scrollable workout details as notes and links.
+internal class SetBlock(ctx:Context,val workout:WeekSession):LinearLayout(ctx) {
+    val groups=workout.groups.filterIsInstance<Circuit>()+
+        workout.exercises.filterIsInstance<Exercise>().map { Circuit(1,0,listOf(it)) }
+    var selected=0
+    init { orientation=VERTICAL; setPadding(dp(10),0,dp(10),dp(6)); show(0,false) }
+    fun show(i:Int,animate:Boolean) {
+        selected=i
+        removeAllViews()
+        val g=groups.getOrNull(i)
+        addView(type(workoutTypes()[workout.type],30,true).apply { letterSpacing=-.05f })
+        val detail=if(g==null || i>=workout.groups.size) workout.duration() else
+            "${g.rounds} "+(if(g.rounds==1) "round" else "rounds")+"   ·   ${g.restSeconds}s between exercises"
+        addView(type(detail,14).apply { setTextColor(0xff526475.toInt()); setPadding(0,dp(4),0,dp(14)) })
+        for((k,e) in g?.moves.orEmpty().withIndex()) {
+            addView(View(context).apply { setBackgroundColor(0xffe2e9ed.toInt()) },-1,dp(1))
+            val row=LinearLayout(context).apply { gravity=Gravity.CENTER_VERTICAL; minimumHeight=dp(53) }
+            row.addView(type((k+1).toString().padStart(2,'0'),12,true).apply { setTextColor(0xff56717d.toInt()) },dp(30),-2)
+            row.addView(type(e.name,17,true).apply { setPadding(0,dp(6),dp(6),dp(6)) },LayoutParams(0,-2,1f))
+            val amount=(if(e.sets>1) "${e.sets} × " else "")+e.reps
+            row.addView(type(amount,14,true).apply {
+                maxWidth=dp(124)
+                gravity=Gravity.CENTER
+                setPadding(dp(10),dp(7),dp(10),dp(7))
+                background=rounded(0xffdefaf5.toInt(),18)
+            })
+            addView(row,-1,-2)
+            if(animate) {
+                row.translationY=dp(14).toFloat()
+                row.alpha=0f
+                row.animate().translationY(0f).alpha(1f).setStartDelay(minOf(5,k)*28L)
+                    .setDuration(320).setInterpolator(android.view.animation.OvershootInterpolator(1.55f)).start()
+            }
+        }
+    }
+}
+
+internal class SetRail(ctx:Context):View(ctx),Choreographer.FrameCallback {
+    private val spring=DaySpring(13.5,21.0)
+    private var block:SetBlock?=null
+    private var count=1
+    private var goal=0
+    private var last=0L
+    private val paint=Paint(Paint.ANTI_ALIAS_FLAG)
+    private val path=Path()
+    private val bold=Typeface.create("sans-serif",Typeface.BOLD)
+    private val pitch get()=width*.76f
+    private var tracker:VelocityTracker?=null
+    private var down=0f
+    private var start=0.0
+    private var dragged=false
+    init { visibility=GONE; isFocusable=true; isClickable=true }
+    fun bind(view:SetBlock?) {
+        if(block===view) return
+        stop()
+        block=view
+        count=max(1,view?.groups?.size ?: 0)
+        visibility=if(view?.groups.isNullOrEmpty()) GONE else VISIBLE
+        goal=view?.selected ?: 0
+        spring.finish(goal.toDouble())
+        describe()
+        invalidate()
+    }
+    private fun describe() {
+        contentDescription="Set ${goal+1} of $count"
+        importantForAccessibility=IMPORTANT_FOR_ACCESSIBILITY_YES
+    }
+    override fun onInitializeAccessibilityNodeInfo(info:android.view.accessibility.AccessibilityNodeInfo) {
+        super.onInitializeAccessibilityNodeInfo(info)
+        info.isScrollable=count>1
+        if(goal>0) info.addAction(android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_BACKWARD)
+        if(goal<count-1) info.addAction(android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_FORWARD)
+    }
+    override fun performAccessibilityAction(action:Int,args:android.os.Bundle?):Boolean {
+        when(action) {
+            android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_FORWARD -> settle(goal+1,0.0)
+            android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD -> settle(goal-1,0.0)
+            else -> return super.performAccessibilityAction(action,args)
+        }
+        return true
+    }
+    private fun stop() {
+        Choreographer.getInstance().removeFrameCallback(this)
+        last=0L
+        tracker?.recycle()
+        tracker=null
+    }
+    override fun onDetachedFromWindow() { stop(); super.onDetachedFromWindow() }
+    private fun settle(n:Int,speed:Double) {
+        stop()
+        val dest=n.coerceIn(0,count-1)
+        if(dest!=goal) {
+            goal=dest
+            sectionTick(this)
+            describe()
+            block?.let {
+                (it.parent.parent as? ScrollView)?.scrollTo(0,0)
+                it.show(goal,true)
+            }
+        }
+        spring.launch(speed.coerceIn(-5.0,5.0))
+        Choreographer.getInstance().postFrameCallback(this)
+    }
+    override fun doFrame(time:Long) {
+        if(last!=0L) spring.advance(((time-last)*1e-9).coerceIn(0.0,.04),goal.toDouble())
+        last=time
+        if(!spring.settled(goal.toDouble()) && android.animation.ValueAnimator.areAnimatorsEnabled())
+            Choreographer.getInstance().postFrameCallback(this)
+        else spring.finish(goal.toDouble())
+        invalidate()
+    }
+    override fun onTouchEvent(e:MotionEvent):Boolean {
+        if(count<=1 || pitch<=0) return false
+        when(e.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                stop()
+                tracker=VelocityTracker.obtain().also { it.addMovement(e) }
+                start=spring.position
+                down=e.x
+                dragged=false
+                parent.requestDisallowInterceptTouchEvent(true)
+            }
+            MotionEvent.ACTION_MOVE -> {
+                tracker?.addMovement(e)
+                val delta=down-e.x
+                if(abs(delta)>ViewConfiguration.get(context).scaledTouchSlop) dragged=true
+                val pos=start+delta/pitch
+                val bound=pos.coerceIn(0.0,count-1.0)
+                spring.finish(bound+(pos-bound)*.22)
+                invalidate()
+            }
+            MotionEvent.ACTION_UP -> {
+                tracker?.addMovement(e)
+                tracker?.computeCurrentVelocity(1000)
+                val speed=-(tracker?.xVelocity ?: 0f).toDouble()/pitch
+                if(dragged) settle(setDestination(spring.position,speed,count),speed)
+                else settle(goal+when { e.x<width*.23f -> -1; e.x>width*.77f -> 1; else -> 0 },0.0)
+            }
+            MotionEvent.ACTION_CANCEL -> settle(goal,0.0)
+        }
+        return true
+    }
+    override fun onDraw(c:Canvas) {
+        val w=width.toFloat()
+        val h=height.toFloat()
+        val cy=h*.47f
+        val rh=h*.37f
+        val rw=w*.352f
+        val r=min(dp(26).toFloat(),rh*.58f)
+        val pos=spring.position.toFloat()
+        for(i in max(0,pos.toInt()-2)..min(count-1,pos.toInt()+2)) {
+            val diff=i-pos
+            val scale=1-.075f*abs(diff).coerceAtMost(1f)
+            val save=c.save()
+            c.translate(w/2+diff*pitch,cy+abs(diff)*h*.035f)
+            c.scale(scale,scale)
+            c.rotate(diff*3f+(spring.velocity*.38).toFloat().coerceIn(-4f,4f))
+            paint.shader=LinearGradient(-rw,-rh,rw,rh,0xff80ffdf.toInt(),0xff34e6d4.toInt(),Shader.TileMode.CLAMP)
+            c.drawRoundRect(-rw,-rh,rw,rh,r,r,paint)
+            paint.shader=null
+            paint.color=navy
+            paint.style=Paint.Style.STROKE
+            paint.strokeWidth=dp(2).toFloat()
+            paint.strokeJoin=Paint.Join.ROUND
+            val a=rh*.36f
+            val top=-rh*.77f
+            path.rewind()
+            path.moveTo(0f,top); path.lineTo(a,top+a*.68f); path.lineTo(0f,top+a*1.36f); path.lineTo(-a,top+a*.68f); path.close()
+            path.moveTo(-a,top+a*1.22f); path.lineTo(0f,top+a*1.9f); path.lineTo(a,top+a*1.22f)
+            c.drawPath(path,paint)
+            paint.style=Paint.Style.FILL
+            paint.typeface=bold
+            paint.textAlign=Paint.Align.CENTER
+            paint.textSize=min(dp(25).toFloat(),rh*.56f)
+            c.drawText("Set ${i+1}",0f,rh*.62f,paint)
+            c.restoreToCount(save)
+        }
+        for(dir in listOf(-1,1)) {
+            if(goal+dir !in 0 until count) continue
+            val x=w*.5f+dir*w*.405f
+            paint.color=0xd51c3246.toInt()
+            c.drawRoundRect(x-w*.047f,cy-rh,x+w*.047f,cy+rh,r,r,paint)
+            paint.color=Color.WHITE
+            paint.textSize=dp(20).toFloat()
+            c.drawText(if(dir<0) "‹" else "›",x,cy-(paint.ascent()+paint.descent())/2,paint)
+        }
+        val gap=min(dp(12).toFloat(),w/(count+1))
+        for(i in 0 until count) {
+            paint.color=if(i==goal) mint else 0x66ffffff
+            c.drawCircle(w*.5f+(i-(count-1)*.5f)*gap,h*.925f,dp(2).toFloat(),paint)
+        }
+    }
+}
