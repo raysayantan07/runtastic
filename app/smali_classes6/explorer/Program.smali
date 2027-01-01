@@ -114,6 +114,8 @@
 
     iput p3, p0, Lexplorer/Program;->months:I
 
+    invoke-static {p2,p4}, Lexplorer/Identity;->prepare(Ljava/time/LocalDate;Ljava/util/Map;)Ljava/util/Map;
+    move-result-object p4
     iput-object p4, p0, Lexplorer/Program;->days:Ljava/util/Map;
 
     return-void
@@ -428,6 +430,15 @@
 .end method
 
 .method public final json()Ljava/lang/String;
+    .locals 1
+    invoke-virtual {p0}, Lexplorer/Program;->bareJson()Ljava/lang/String;
+    move-result-object v0
+    invoke-static {p0,v0}, Lexplorer/Identity;->serialize(Lexplorer/Program;Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v0
+    return-object v0
+.end method
+
+.method public final bareJson()Ljava/lang/String;
     .locals 15
 
     .line 2433

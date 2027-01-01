@@ -1,6 +1,7 @@
 # Priorities
 
 ## Confirmed
+- Verify an upgrade with manual ticks and two similar Samsung workouts on hardware. Delete a middle workout, swap the remaining sessions, restart and restore a Plans-only ZIP. Confirm the right workout details open and the original dates survive.
 - Verify interval pill fit with time and distance targets, picker dismissal during opening, long lists, named workouts and entire-day swaps on device.
 - Confirm first-session removal and promotion in both editors, plus no-notes spacing and exercise pill wrapping on single and multi-workout days.
 - Check two and three workout tapes on narrow Friday tiles and expanded days, swipe and tap between tabs, scroll long strength sets, and open the corresponding Samsung record on hardware.

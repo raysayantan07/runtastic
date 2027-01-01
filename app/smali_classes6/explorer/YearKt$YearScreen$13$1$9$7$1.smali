@@ -307,6 +307,7 @@
 
     if-nez v13, :cond_4
 
+    invoke-static {v14,v8,v10}, Lexplorer/Identity;->schedule(Lexplorer/WeekSession;Ljava/time/LocalDate;I)V
     .line 550
     if-eqz v6, :cond_2
 
@@ -336,6 +337,9 @@
 
     .line 552
     :cond_2
+    invoke-virtual {v14}, Lexplorer/WeekSession;->getType()I
+    move-result v1
+    if-nez v1, :full_day
     iget-object v1,v14,Lexplorer/WeekSession;->extraWorkouts:Ljava/util/List;
     if-nez v1, :full_day
     invoke-virtual {v14}, Lexplorer/WeekSession;->getDetailed()Z

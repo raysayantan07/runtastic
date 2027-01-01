@@ -98,7 +98,7 @@ object Multi {
         for((i,w) in siblings.withIndex()) {
             fun replace(next:WeekSession) {
                 val items=DayWorkouts.all(s).toMutableList()
-                items[i+1]=next
+                items[i+1]=next.also { Identity.inherit(w,it) }
                 save(DayWorkouts.pack(items))
             }
             removeButton(s,i+1,composer,save)

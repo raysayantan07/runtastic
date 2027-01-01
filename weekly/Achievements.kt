@@ -8,7 +8,6 @@ import kotlin.math.*
 
 // Compile-only projections of existing models.
 class Finish(val day:String?,val start:java.time.Instant?,val category:String?,val km:Double)
-class Program(val start:java.time.LocalDate,val length:Int)
 class RunAim(val sample:Boolean) {
     external fun measure(runs:List<Effort>):List<Any>
     external fun progress(history:List<Any>):Double

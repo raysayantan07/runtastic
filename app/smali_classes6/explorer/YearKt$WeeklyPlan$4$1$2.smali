@@ -5645,10 +5645,13 @@
     const v3, 0x4c5de2
 
     .local v5, "stamp":Ljava/lang/String;
+    move-object/from16 v4,v110
+    invoke-static {v4,v5}, Lexplorer/Identity;->key(Lexplorer/WeekSession;Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v5
     invoke-interface {v7, v3}, Landroidx/compose/runtime/Composer;->startReplaceGroup(I)V
 
     .line 2098
-    invoke-interface {v7, v9}, Landroidx/compose/runtime/Composer;->changed(Ljava/lang/Object;)Z
+    invoke-interface {v7, v5}, Landroidx/compose/runtime/Composer;->changed(Ljava/lang/Object;)Z
 
     move-result v3
 

@@ -1350,12 +1350,15 @@
     move-object v9, v7
 
     .local v9, "stamp":Ljava/lang/String;
+    move-object/from16 v7,v56
+    invoke-static {v7,v9}, Lexplorer/Identity;->key(Lexplorer/WeekSession;Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v9
     const v8, 0x4c5de2
 
     invoke-interface {v10, v8}, Landroidx/compose/runtime/Composer;->startReplaceGroup(I)V
 
     .line 5210
-    invoke-interface {v10, v13}, Landroidx/compose/runtime/Composer;->changed(Ljava/lang/Object;)Z
+    invoke-interface {v10, v9}, Landroidx/compose/runtime/Composer;->changed(Ljava/lang/Object;)Z
 
     move-result v7
 

@@ -88,6 +88,7 @@
 
 # instance fields
 .field public extraWorkouts:Ljava/util/List;
+.field public identity:Lexplorer/PlannedId;
 .field private final custom:Z
 
 .field private final exercises:Ljava/util/List;
@@ -223,6 +224,9 @@
     iput-object p8, p0, Lexplorer/WeekSession;->intervals:Ljava/util/List;
 
     iput-object p9, p0, Lexplorer/WeekSession;->groups:Ljava/util/List;
+    invoke-static {p1}, Lexplorer/Identity;->create(I)Lexplorer/PlannedId;
+    move-result-object v0
+    iput-object v0, p0, Lexplorer/WeekSession;->identity:Lexplorer/PlannedId;
 
     .line 1740
     return-void
@@ -595,6 +599,7 @@
     move-object/from16 v1, p0
     iget-object v2, v1, Lexplorer/WeekSession;->extraWorkouts:Ljava/util/List;
     iput-object v2, v0, Lexplorer/WeekSession;->extraWorkouts:Ljava/util/List;
+    invoke-static {v1,v0}, Lexplorer/Identity;->inherit(Lexplorer/WeekSession;Lexplorer/WeekSession;)V
     return-object v0
 .end method
 
@@ -949,6 +954,13 @@
     return v2
 
     :cond_8
+    iget-object v3, p0, Lexplorer/WeekSession;->identity:Lexplorer/PlannedId;
+    iget-object v4, v1, Lexplorer/WeekSession;->identity:Lexplorer/PlannedId;
+    invoke-static {v3,v4}, Lkotlin/jvm/internal/Intrinsics;->areEqual(Ljava/lang/Object;Ljava/lang/Object;)Z
+    move-result v3
+    if-nez v3, :same_identity
+    return v2
+    :same_identity
     iget-object v3, p0, Lexplorer/WeekSession;->extraWorkouts:Ljava/util/List;
     iget-object v4, v1, Lexplorer/WeekSession;->extraWorkouts:Ljava/util/List;
     invoke-static {v3,v4}, Lkotlin/jvm/internal/Intrinsics;->areEqual(Ljava/lang/Object;Ljava/lang/Object;)Z
@@ -1743,6 +1755,7 @@
 
     .line 1757
     :goto_2
+    invoke-static {p0,v0}, Lexplorer/Identity;->inherit(Lexplorer/WeekSession;Lexplorer/WeekSession;)V
     return-object v0
 .end method
 

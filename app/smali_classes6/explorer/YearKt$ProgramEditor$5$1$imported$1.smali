@@ -334,6 +334,8 @@
 
     iget-object v2, p0, Lexplorer/YearKt$ProgramEditor$5$1$imported$1;->$monday:Ljava/time/LocalDate;
 
+    invoke-static {v1}, Lexplorer/Identity;->strip(Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v1
     invoke-static {v1, v2}, Lexplorer/YearKt;->access$parseProgram(Ljava/lang/String;Ljava/time/LocalDate;)Lexplorer/Program;
 
     move-result-object v1

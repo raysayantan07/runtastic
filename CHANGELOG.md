@@ -1,5 +1,9 @@
 # Runtastic release history
 
+## 0.190
+- Every scheduled workout now has its own permanent ID and original date. Editing, moving or removing a workout keeps its siblings’ completion marks and eligible Samsung matches with the right workouts.
+- Existing plans and restored backups upgrade automatically. Separate imports of the same training plan start with independent IDs. No changes to training-plan files are required.
+
 ## 0.189
 - Run and rest targets now appear in separate rounded pills with the repeat count visible on weekly workout details and swipeable workout tabs.
 - Reschedule uses a centered spring-animated picker with workout names, a whole-day option and Cancel. Long lists scroll while the actions stay visible.

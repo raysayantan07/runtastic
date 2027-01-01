@@ -152840,6 +152840,7 @@
 
     move-result-object v9
 
+    invoke-static {v9,v8}, Lexplorer/IdentityStore;->compact(Lexplorer/WeekSession;Ljava/lang/String;)V
     .line 175
     .end local v11    # "raw":Ljava/lang/String;
     :goto_3
@@ -158602,7 +158603,9 @@
 
     move-result-object v8
 
-    invoke-static {v7, v8}, Lkotlin/jvm/internal/Intrinsics;->areEqual(Ljava/lang/Object;Ljava/lang/Object;)Z
+    check-cast v7, Lexplorer/WeekSession;
+    check-cast v8, Lexplorer/WeekSession;
+    invoke-static {v7, v8}, Lexplorer/Identity;->samePrescription(Lexplorer/WeekSession;Lexplorer/WeekSession;)Z
 
     move-result v7
 
@@ -161421,7 +161424,7 @@
 
     move-result-object v0
 
-    invoke-virtual/range {p1 .. p1}, Lexplorer/Program;->json()Ljava/lang/String;
+    invoke-virtual/range {p1 .. p1}, Lexplorer/Program;->bareJson()Ljava/lang/String;
 
     move-result-object v1
 
@@ -162114,6 +162117,9 @@
 
     move-result-object v1
 
+    move-object/from16 v2,v16
+    invoke-static {v2,v1}, Lexplorer/Identity;->key(Lexplorer/WeekSession;Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v1
     move-object/from16 v2, p3
 
     invoke-interface {v2, v1}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
@@ -167698,6 +167704,16 @@
 .end method
 
 .method private static final parseProgram(Ljava/lang/String;Ljava/time/LocalDate;)Lexplorer/Program;
+    .locals 1
+    invoke-static {p0}, Lexplorer/Identity;->strip(Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v0
+    invoke-static {v0,p1}, Lexplorer/YearKt;->parseBare(Ljava/lang/String;Ljava/time/LocalDate;)Lexplorer/Program;
+    move-result-object v0
+    invoke-static {v0,p0}, Lexplorer/Identity;->restore(Lexplorer/Program;Ljava/lang/String;)V
+    return-object v0
+.end method
+
+.method private static final parseBare(Ljava/lang/String;Ljava/time/LocalDate;)Lexplorer/Program;
     .locals 42
     .param p0, "raw"    # Ljava/lang/String;
     .param p1, "monday"    # Ljava/time/LocalDate;
@@ -170642,6 +170658,8 @@
     move-result-object v10
 
     move-object/from16 v11, p2
+    invoke-static {v4,v10}, Lexplorer/Identity;->key(Lexplorer/WeekSession;Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v10
 
     invoke-interface {v11, v10}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
 

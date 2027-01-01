@@ -19,7 +19,7 @@ object WorkoutPages {
     @JvmStatic fun labels(day:WeekSession,matches:List<SessionRef>):String {
         val types=workoutTypes()
         return workoutTapes(DayWorkouts.all(day).mapIndexed { i,w ->
-            val tick=if(Checkoff.assigned(matches,i)!=null) "✓ " else ""
+            val tick=if(Checkoff.checked(matches,i)) "✓ " else ""
             tick+types[w.type]+" · "+w.duration()
         }).joinToString("\n").uppercase(Locale.US)
     }
@@ -178,7 +178,7 @@ object WorkoutPages {
             workouts.forEachIndexed { i,w ->
                 val ref=Checkoff.assigned(matches,i)
                 val number=if(workouts.count { it.type==w.type }>1) " "+(i+1) else ""
-                titles.addView(label((if(ref!=null) "✓ " else "")+types[w.type]+number,true).apply {
+                titles.addView(label((if(Checkoff.checked(matches,i)) "✓ " else "")+types[w.type]+number,true).apply {
                     setOnClickListener { select(i) }
                 })
                 val box=LinearLayout(context).apply {

@@ -601,7 +601,14 @@ class Settings : Activity() {
             }
         }.start()
     }
-    private fun saveStores(next:Stores) {
+    private fun saveStores(incoming:Stores) {
+        val next=incoming.toMutableMap()
+        incoming["week-plan"]?.let { plans ->
+            val marks=incoming["weekly-completion"].orEmpty()
+            val (changes,ticks)=Identity.migrate(plans,marks)
+            next["week-plan"]=plans+changes
+            if(ticks.isNotEmpty()) next["weekly-completion"]=marks+ticks
+        }
         val before=next.keys.associateWith { getSharedPreferences(it,MODE_PRIVATE).all }
         fun write(name:String,values:Map<String,*>) {
             val edit=getSharedPreferences(name,MODE_PRIVATE).edit().clear()
