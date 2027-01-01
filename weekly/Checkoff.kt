@@ -1,39 +1,35 @@
 package explorer
 
-// Keep the slot assignments alongside the list consumed by recorded-workout UI.
-// Slot positions are transient UI projections of ID-based matches.
 object Checkoff {
-    fun checked(matches:List<SessionRef>,index:Int)=(matches as? Slots)?.checked?.getOrNull(index)==true
-    fun assigned(matches:List<SessionRef>,index:Int)=(matches as? Slots)?.assigned?.getOrNull(index)
-    private class Slots(day:WeekSession,refs:List<SessionRef>):AbstractList<SessionRef>() {
-        val assigned=IdentityStore.assign(day,refs)
-        val checked=DayWorkouts.members(day).mapIndexed { i,w -> assigned[i]!=null || IdentityStore.manual(w) }
-        val records=assigned.filterNotNull()
+    fun checked(matches:List<SessionRef>,index:Int)=(matches as? Slots)?.match?.checked?.getOrNull(index)==true
+    fun snapshot(day:WeekSession,matches:List<SessionRef>)=(matches as? Slots)?.match ?: IdentityStore.assign(day,matches)
+
+    // Retain all candidate records for the inline editor, including short runs.
+    // Only the actual linked records are exposed to existing record navigation.
+    private class Slots(val match:DayMatch):AbstractList<SessionRef>() {
+        val records=match.links.flatten()
         override val size get()=records.size
         override fun get(index:Int)=records[index]
     }
 
-    @JvmStatic fun matches(day:WeekSession,refs:List<SessionRef>?,original:List<SessionRef>):List<SessionRef> {
-        if(day.type==0) return original
-        val slots=Slots(day,refs.orEmpty())
-        return if(day.extraWorkouts==null) original else slots
-    }
+    @JvmStatic fun matches(day:WeekSession,refs:List<SessionRef>?,original:List<SessionRef>):List<SessionRef> =
+        if(day.type==0) original else Slots(IdentityStore.assign(day,refs.orEmpty()))
 
     @JvmStatic fun done(records:List<SessionRef>,original:Boolean):Boolean =
-        if(records is Slots) records.checked.all { it } else original
+        if(records is Slots) records.match.checked.all { it } else original
 
     @JvmStatic fun completed(day:WeekSession,refs:List<SessionRef>):Boolean =
-        day.type!=0 && Slots(day,refs).checked.all { it }
+        day.type!=0 && IdentityStore.assign(day,refs).checked.all { it }
 
     @JvmStatic fun title(day:WeekSession,records:List<SessionRef>):String =
-        if(records is Slots) workoutTypes()[day.type]+"  "+records.checked.count { it }+"/"+records.assigned.size
+        if(records is Slots && day.extraWorkouts!=null) workoutTypes()[day.type]+"  "+records.match.checked.count { it }+"/"+records.match.links.size
         else Multi.title(day)
 
     @JvmStatic fun notes(day:WeekSession,records:List<SessionRef>):String {
-        if(records !is Slots) return Multi.notes(day)
+        if(records !is Slots || day.extraWorkouts==null) return Multi.notes(day)
         val types=workoutTypes()
-        return DayWorkouts.all(day).mapIndexed { i,w ->
-            val status=if(records.checked[i]) "✓" else "○"
+        return DayWorkouts.members(day).mapIndexed { i,w ->
+            val status=if(records.match.checked[i]) "✓" else "○"
             "$status  "+types[w.type]+"  ·  "+w.duration()+if(w.note.isBlank()) "" else "\n"+w.note
         }.joinToString("\n")
     }

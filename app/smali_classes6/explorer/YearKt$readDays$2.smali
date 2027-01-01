@@ -1716,6 +1716,13 @@
 
     .line 99
     .end local v5    # "$i$f$mapValues":I
+    # Supply the plan matcher from the background summary reader.
+    move-object/from16 v1,p0
+    iget-object v2,v1,Lexplorer/YearKt$readDays$2;->$cache:Lexplorer/WorkoutCache;
+    iget-object v3,v1,Lexplorer/YearKt$readDays$2;->$index:Lexplorer/MonthIndex;
+    invoke-virtual {v3}, Lexplorer/MonthIndex;->getSessions()Ljava/util/List;
+    move-result-object v3
+    invoke-static {v2,v3,v6}, Lexplorer/PlanRecords;->publish(Lexplorer/WorkoutCache;Ljava/util/List;Ljava/util/Map;)V
     return-object v6
 
     nop

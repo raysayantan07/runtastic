@@ -142042,6 +142042,11 @@
 
     .line 5690
     .local v2, "$i$f$cache":I
+    invoke-static {}, Lexplorer/TicketBridge;->epoch()I
+    move-result v6
+    invoke-interface {v13,v6}, Landroidx/compose/runtime/Composer;->changed(I)Z
+    move-result v6
+    or-int/2addr v0,v6
     invoke-interface {v1}, Landroidx/compose/runtime/Composer;->rememberedValue()Ljava/lang/Object;
 
     move-result-object v6
@@ -142377,9 +142382,9 @@
     .end local v43    # "$i$a$-mapIndexed-YearKt$YearScreen$weekRefs$1$1":I
     .end local v48    # "i":I
     .end local v66    # "date":Ljava/time/LocalDate;
-    move-object/from16 v9,v42
+    # Weekly statistics include short and unassigned recordings independently.
     check-cast v15, Ljava/util/List;
-    invoke-static {v9,v15,v0}, Lexplorer/Checkoff;->matches(Lexplorer/WeekSession;Ljava/util/List;Ljava/util/List;)Ljava/util/List;
+    invoke-static {v15}, Lexplorer/LocalWorkouts;->visible(Ljava/util/List;)Ljava/util/List;
     move-result-object v0
     move/from16 v9,v64
     invoke-interface {v2, v0}, Ljava/util/Collection;->add(Ljava/lang/Object;)Z
@@ -145008,6 +145013,11 @@
 
     .line 5799
     .local v3, "$i$f$cache":I
+    invoke-static {}, Lexplorer/TicketBridge;->epoch()I
+    move-result v4
+    invoke-interface {v13,v4}, Landroidx/compose/runtime/Composer;->changed(I)Z
+    move-result v4
+    or-int/2addr v1,v4
     invoke-interface {v2}, Landroidx/compose/runtime/Composer;->rememberedValue()Ljava/lang/Object;
 
     move-result-object v4
@@ -162127,144 +162137,8 @@
 
     .line 3224
     :cond_9
-    invoke-virtual {v14}, Ljava/time/LocalDate;->toString()Ljava/lang/String;
-
-    move-result-object v1
-
-    move-object/from16 v2,v16
-    invoke-static {v2,v1}, Lexplorer/Identity;->key(Lexplorer/WeekSession;Ljava/lang/String;)Ljava/lang/String;
-    move-result-object v1
-    move-object/from16 v2, p3
-
-    invoke-interface {v2, v1}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
-
-    move-result-object v1
-
-    const/4 v8, 0x1
-
-    invoke-static {v8}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
-
-    move-result-object v9
-
-    invoke-static {v1, v9}, Lkotlin/jvm/internal/Intrinsics;->areEqual(Ljava/lang/Object;Ljava/lang/Object;)Z
-
-    move-result v1
-
-    move-object/from16 v9,v16
-    iget-object v9,v9,Lexplorer/WeekSession;->extraWorkouts:Ljava/util/List;
-    if-eqz v9,:history_single
     invoke-static/range {v16 .. v17}, Lexplorer/Checkoff;->completed(Lexplorer/WeekSession;Ljava/util/List;)Z
     move-result v9
-    goto/16 :goto_6
-    :history_single
-    if-nez v1, :cond_f
-
-    move-object/from16 v1, v17
-
-    check-cast v1, Ljava/lang/Iterable;
-
-    .local v1, "$this$any$iv":Ljava/lang/Iterable;
-    const/4 v9, 0x0
-
-    .line 9279
-    .local v9, "$i$f$any":I
-    instance-of v8, v1, Ljava/util/Collection;
-
-    if-eqz v8, :cond_a
-
-    move-object v8, v1
-
-    check-cast v8, Ljava/util/Collection;
-
-    invoke-interface {v8}, Ljava/util/Collection;->isEmpty()Z
-
-    move-result v8
-
-    if-eqz v8, :cond_a
-
-    move v9, v11
-
-    goto :goto_6
-
-    .line 9280
-    :cond_a
-    invoke-interface {v1}, Ljava/lang/Iterable;->iterator()Ljava/util/Iterator;
-
-    move-result-object v8
-
-    :goto_5
-    invoke-interface {v8}, Ljava/util/Iterator;->hasNext()Z
-
-    move-result v18
-
-    if-eqz v18, :cond_c
-
-    invoke-interface {v8}, Ljava/util/Iterator;->next()Ljava/lang/Object;
-
-    move-result-object v18
-
-    .local v18, "element$iv":Ljava/lang/Object;
-    move-object/from16 v20, v18
-
-    check-cast v20, Lexplorer/SessionRef;
-
-    .local v20, "it":Lexplorer/SessionRef;
-    const/16 v21, 0x0
-
-    .line 3224
-    .local v21, "$i$a$-any-YearKt$history$1$result$2":I
-    invoke-virtual/range {v16 .. v16}, Lexplorer/WeekSession;->getType()I
-
-    move-result v11
-
-    move-object/from16 v25, v1
-
-    .end local v1    # "$this$any$iv":Ljava/lang/Iterable;
-    .local v25, "$this$any$iv":Ljava/lang/Iterable;
-    invoke-virtual/range {v20 .. v20}, Lexplorer/SessionRef;->getType()Ljava/lang/String;
-
-    move-result-object v1
-
-    invoke-virtual/range {v20 .. v20}, Lexplorer/SessionRef;->getTitle()Ljava/lang/String;
-
-    move-result-object v2
-
-    invoke-static {v11, v1, v2}, Lexplorer/YearKt;->matchesWeek(ILjava/lang/String;Ljava/lang/String;)Z
-
-    move-result v1
-
-    .line 9280
-    .end local v20    # "it":Lexplorer/SessionRef;
-    .end local v21    # "$i$a$-any-YearKt$history$1$result$2":I
-    if-eqz v1, :cond_b
-
-    const/4 v9, 0x1
-
-    goto :goto_6
-
-    :cond_b
-    move-object/from16 v2, p3
-
-    move-object/from16 v1, v25
-
-    const/4 v11, 0x0
-
-    goto :goto_5
-
-    .line 9281
-    .end local v18    # "element$iv":Ljava/lang/Object;
-    .end local v25    # "$this$any$iv":Ljava/lang/Iterable;
-    .restart local v1    # "$this$any$iv":Ljava/lang/Iterable;
-    :cond_c
-    move-object/from16 v25, v1
-
-    .end local v1    # "$this$any$iv":Ljava/lang/Iterable;
-    .restart local v25    # "$this$any$iv":Ljava/lang/Iterable;
-    const/4 v9, 0x0
-
-    .line 3224
-    .end local v9    # "$i$f$any":I
-    .end local v25    # "$this$any$iv":Ljava/lang/Iterable;
     :goto_6
     if-eqz v9, :cond_d
 

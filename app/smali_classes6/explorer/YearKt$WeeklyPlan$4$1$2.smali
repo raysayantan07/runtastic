@@ -5651,7 +5651,9 @@
     invoke-interface {v7, v3}, Landroidx/compose/runtime/Composer;->startReplaceGroup(I)V
 
     .line 2098
-    invoke-interface {v7, v5}, Landroidx/compose/runtime/Composer;->changed(Ljava/lang/Object;)Z
+    invoke-static {v5}, Lexplorer/TicketBridge;->weeklyKey(Ljava/lang/Object;)Ljava/lang/Object;
+    move-result-object v3
+    invoke-interface {v7, v3}, Landroidx/compose/runtime/Composer;->changed(Ljava/lang/Object;)Z
 
     move-result v3
 

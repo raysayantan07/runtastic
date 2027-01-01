@@ -1,5 +1,10 @@
 # Runtastic release history
 
+## 0.192
+- Match same-day planned runs by corrected distance. Short recordings stay in workout statistics.
+- Link multiple runs to one planned workout in day details, preview progress, confirm moves and reset to automatic matching. Manual checkmarks remain independent.
+- Keep explicit links in plan backups without combining the underlying Samsung records.
+
 ## 0.191
 - Races opens on ALL, including after the calendar rolls over.
 - Empty race years keep their stripes within the rounded Add tile. Tapping it uses the race carousel’s haptic feedback and animated editor transition.

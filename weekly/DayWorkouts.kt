@@ -8,6 +8,8 @@ class WeekSession(val type:Int,val minutes:Int,val note:String,val km:Double,val
                   val custom:Boolean,val intervals:List<Any>,val groups:List<Any>) {
     @JvmField var identity=Identity.create(type)
     @JvmField var extraWorkouts:List<WeekSession>?=null
+    val run get()=type !in listOf(0,5,6,9)
+    val distance get()=km // Native getDistance also sums distance-based interval legs.
     external fun duration():String
     external fun switch(t:Int):WeekSession
 }
@@ -67,26 +69,6 @@ object DayWorkouts {
 }
 
 fun recordToken(record:SessionRef)="${record.start}|${record.type}|${record.uid.orEmpty()}"
-
-// Reserve still-eligible associations before filling gaps in chronological order.
-// A manually completed workout should not consume another workout's only record.
-fun assignRecords(day:WeekSession,records:List<SessionRef>,
-                  saved:List<String?> = emptyList(),manual:List<Boolean> = emptyList(),
-                  accepts:(Int,String,String?)->Boolean):List<SessionRef?> {
-    val available=records.sortedBy { it.start }.distinctBy {
-        it.uid?.takeIf(String::isNotBlank) ?: it.start
-    }.toMutableList()
-    val items=DayWorkouts.members(day)
-    val result=MutableList<SessionRef?>(items.size) { null }
-    for(reserve in listOf(true,false)) for((i,w) in items.withIndex()) {
-        if(result[i]!=null || (!reserve && manual.getOrNull(i)==true)) continue
-        val index=available.indexOfFirst {
-            (!reserve || saved.getOrNull(i)==recordToken(it)) && accepts(w.type,it.type,it.title)
-        }
-        if(index>=0) result[i]=available.removeAt(index)
-    }
-    return result
-}
 
 fun workoutTapes(labels:List<String>):List<String> =
     if(labels.size>2) labels.take(2)+"+" else labels

@@ -1358,7 +1358,9 @@
     invoke-interface {v10, v8}, Landroidx/compose/runtime/Composer;->startReplaceGroup(I)V
 
     .line 5210
-    invoke-interface {v10, v9}, Landroidx/compose/runtime/Composer;->changed(Ljava/lang/Object;)Z
+    invoke-static {v9}, Lexplorer/TicketBridge;->weeklyKey(Ljava/lang/Object;)Ljava/lang/Object;
+    move-result-object v7
+    invoke-interface {v10, v7}, Landroidx/compose/runtime/Composer;->changed(Ljava/lang/Object;)Z
 
     move-result v7
 
@@ -6123,7 +6125,12 @@
     invoke-static {v1, v7}, Landroidx/compose/ui/graphics/GraphicsLayerModifierKt;->graphicsLayer(Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;)Landroidx/compose/ui/Modifier;
 
     move-result-object v1
-    if-eqz v228,:ordinary_details
+    if-nez v228,:workout_details
+    invoke-virtual/range {v221 .. v221}, Lexplorer/WeekSession;->getType()I
+    move-result v4
+    if-eqz v4,:ordinary_details
+    if-nez v33,:ordinary_details
+    :workout_details
     move-object/16 v223,v13
     move-object/16 v226,v1
     move-object/16 v227,v9

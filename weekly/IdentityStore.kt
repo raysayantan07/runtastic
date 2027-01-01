@@ -32,18 +32,50 @@ object IdentityStore {
 
     fun manual(w:WeekSession)=marks.getBoolean(Identity.key(w,""),false)
 
-    @Synchronized fun assign(day:WeekSession,refs:List<SessionRef>):List<SessionRef?> {
+    private fun linkKey(w:WeekSession)="linked:"+requireNotNull(w.identity).id
+    private fun pins(w:WeekSession)=PlanMatching.decode(plans.getString(linkKey(w),null))
+
+    @Synchronized fun assign(day:WeekSession,refs:List<SessionRef>):DayMatch {
+        distanceRevision(false)
         val items=DayWorkouts.members(day)
         val keys=items.map { "match:"+it.identity!!.id }
         val saved=keys.map { plans.getString(it,null) }
-        val assigned=assignRecords(day,refs,saved,items.map(::manual),::acceptsWorkout)
+        val available=LocalWorkouts.visible(refs)
+        val result=PlanMatching.match(day,available,available.associate { recordToken(it) to PlanRecords.measure(it) },
+            items.map(::pins),items.map(::manual),saved,::acceptsWorkout)
         var edit:SharedPreferences.Editor?=null
-        for((i,record) in assigned.withIndex()) {
-            // A cache miss during sync cannot erase a link or count as evidence.
-            val token=record?.let(::recordToken) ?: continue
+        for((i,records) in result.links.withIndex()) {
+            if(result.explicit[i].isNotEmpty()) continue
+            val token=records.singleOrNull()?.let(::recordToken) ?: continue
             if(token!=saved[i]) edit=(edit ?: plans.edit()).putString(keys[i],token)
         }
         edit?.apply()
-        return assigned
+        return result
+    }
+
+    @Synchronized fun link(day:WeekSession,slot:Int,snapshot:DayMatch,selection:Set<String>):Boolean {
+        val items=DayWorkouts.members(day)
+        val w=items[slot]
+        if(!w.run && selection.size>1) return false
+        val eligible=LocalWorkouts.visible(snapshot.available).filter { acceptsWorkout(w.type,it.type,it.title) }
+        if(!eligible.map(::recordToken).containsAll(selection)) return false
+        val current=items.map(::pins)
+        if(current!=snapshot.explicit) return false
+        val changed=PlanMatching.change(current,slot,selection)
+        val edit=plans.edit()
+        for((i,item) in items.withIndex()) {
+            if(i!=slot && current[i]==changed[i]) continue
+            if(changed[i].isEmpty()) edit.remove(linkKey(item))
+            else edit.putString(linkKey(item),PlanMatching.encode(changed[i]))
+            edit.remove("match:"+item.identity!!.id)
+        }
+        edit.apply()
+        distanceRevision(true)
+        return true
+    }
+
+    fun mark(w:WeekSession,value:Boolean) {
+        marks.edit().putBoolean(Identity.key(w,""),value).apply()
+        distanceRevision(true)
     }
 }

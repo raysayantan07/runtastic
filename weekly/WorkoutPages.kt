@@ -165,20 +165,116 @@ object WorkoutPages {
             },LayoutParams(-2,-2))
             return row
         }
+        private fun button(title:String,primary:Boolean,click:()->Unit)=label(title,true).apply {
+            minimumHeight=dp(44)
+            background=android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius=dp(24).toFloat()
+                setColor(if(primary) ink else 0x99ffffff.toInt())
+            }
+            setTextColor(if(primary) Color.WHITE else ink)
+            setOnClickListener { sectionTick(this); click() }
+        }
+        private fun km(m:Double)=String.format(Locale.US,"%.2f",m/1000)
+        private fun progress(w:WeekSession,m:Double):String {
+            val target=PlanMatching.target(w)
+            if(target<=0) return km(m)+" km"
+            val left=target-m
+            return km(m)+" / "+km(target)+" km"+when {
+                PlanMatching.qualifies(w,m) -> ""
+                left<10 -> "  ·  <0.01 km remaining"
+                else -> "  ·  "+km(left)+" km remaining"
+            }
+        }
+
+        private fun editLinks(box:LinearLayout,day:WeekSession,i:Int,match:DayMatch,name:String,redraw:()->Unit) {
+            val items=DayWorkouts.members(day)
+            val w=items[i]
+            val options=match.available.filter { acceptsWorkout(w.type,it.type,it.title) }
+            val selected=match.links[i].mapTo(linkedSetOf(),::recordToken)
+            val checks=mutableListOf<CheckBox>()
+            box.removeAllViews()
+            (box.parent as? ScrollView)?.scrollTo(0,0)
+            box.addView(label(name+"   ·   "+w.duration(),true),LayoutParams(-1,-2))
+            val summary=label("",true)
+            box.addView(summary,LayoutParams(-1,-2))
+            val warning=label("")
+            var confirming=false
+            lateinit var apply:TextView
+            apply=button("Apply",true) {
+                val conflict=selected.any { match.owner(it).let { owner->owner>=0 && owner!=i } }
+                if(conflict && !confirming) {
+                    confirming=true
+                    warning.text="Move the selected records from their current workouts?"
+                    apply.text="Confirm move"
+                } else if(IdentityStore.link(day,i,match,selected)) redraw()
+                else warning.text="Workouts changed. Cancel and reopen to review."
+            }
+            fun update() {
+                confirming=false
+                apply.text="Apply"
+                apply.isEnabled=selected.isNotEmpty()
+                apply.alpha=if(apply.isEnabled) 1f else .4f
+                val count=selected.size
+                summary.text=if(w.run) "$count "+(if(count==1) "run" else "runs")+" selected\n"+
+                    progress(w,options.filter { recordToken(it) in selected }.sumOf(match::meters))
+                    else "$count selected"
+                warning.text=if(match.explicit[i].any { token->options.none { recordToken(it)==token } })
+                    "Some linked records are unavailable. Applying replaces the saved selection." else ""
+                options.forEachIndexed { j,ref-> checks[j].isChecked=recordToken(ref) in selected }
+            }
+            for(ref in options) {
+                val token=recordToken(ref)
+                val metric=match.data[token]
+                val time=ref.start.atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("HH:mm"))
+                val duration=metric?.seconds?.let { String.format(Locale.US,"%d:%02d:%02d",it/3600,it/60%60,it%60) } ?: "—"
+                val distance=metric?.meters?.let { km(it)+" km" } ?: "— km"
+                val owner=match.owner(token)
+                val assigned=if(owner<0 || owner==i) "" else "\nLinked to #"+(owner+1)+" · "+workoutTypes()[items[owner].type]
+                val check=CheckBox(context).apply {
+                    text="$time   ·   $distance   ·   $duration"+assigned
+                    typeface=Typeface.create("sans-serif-condensed",Typeface.BOLD)
+                    setTextColor(ink)
+                    buttonTintList=android.content.res.ColorStateList.valueOf(ink)
+                    minimumHeight=dp(48)
+                    setOnClickListener {
+                        if(isChecked) {
+                            if(!w.run) selected.clear()
+                            selected.add(token)
+                        } else selected.remove(token)
+                        update()
+                    }
+                }
+                checks.add(check)
+                box.addView(check,LayoutParams(-1,-2))
+            }
+            if(options.isEmpty()) box.addView(label("No compatible Samsung workouts for this day."),LayoutParams(-1,-2))
+            box.addView(warning,LayoutParams(-1,-2))
+            val actions=LinearLayout(context)
+            actions.addView(button("Cancel",false,redraw),LayoutParams(0,-2,1f).apply { marginEnd=dp(6) })
+            actions.addView(apply,LayoutParams(0,-2,1f))
+            box.addView(actions,LayoutParams(-1,-2))
+            box.addView(button("Unlink · Reset to automatic",false) {
+                if(IdentityStore.link(day,i,match,emptySet())) redraw()
+                else warning.text="Workouts changed. Cancel and reopen to review."
+            },LayoutParams(-1,-2).apply { topMargin=dp(6) })
+            update()
+        }
+
         fun bind(day:WeekSession,matches:List<SessionRef>,date:LocalDate,callback:Any) {
             open=callback
-            val next=Triple(date,day,matches.toList())
+            val match=Checkoff.snapshot(day,matches)
+            val next=Triple(date,day,match)
             if(next==key) return
             key=next
             titles.removeAllViews()
             pages.removeAllViews()
             pageWidth=0
             val types=workoutTypes()
-            val workouts=DayWorkouts.all(day)
+            val workouts=DayWorkouts.members(day)
+            head.visibility=if(workouts.size==1) GONE else VISIBLE
             workouts.forEachIndexed { i,w ->
-                val ref=Checkoff.assigned(matches,i)
                 val number=if(workouts.count { it.type==w.type }>1) " "+(i+1) else ""
-                titles.addView(label((if(Checkoff.checked(matches,i)) "✓ " else "")+types[w.type]+number,true).apply {
+                titles.addView(label((if(match.checked[i]) "✓ " else "")+types[w.type]+number,true).apply {
                     setOnClickListener { select(i) }
                 })
                 val box=LinearLayout(context).apply {
@@ -213,9 +309,29 @@ object WorkoutPages {
                         drawSet(j+1,group,composer)
                     },spaced())
                 }
-                if(ref!=null) {
+                fun redraw() {
+                    key=null
+                    bind(day,Checkoff.matches(day,match.available,emptyList()),date,callback)
+                }
+                val linked=match.links[i]
+                val total=linked.sumOf(match::meters)
+                if(linked.isNotEmpty() && PlanMatching.target(w)>0) {
+                    line(progress(w,total),true)
+                }
+                val action=if(linked.isEmpty() && match.explicit[i].isEmpty()) "Link workouts" else "Edit linked workouts"
+                box.addView(button(action,true) {
+                    editLinks(box,day,i,match,types[w.type]+number,::redraw)
+                },spaced())
+                if(!date.isAfter(LocalDate.now())) {
+                    val marked=match.manual[i]
+                    box.addView(button(if(marked) "Undo manual completion" else "Mark complete manually",false) {
+                        IdentityStore.mark(w,!marked)
+                        redraw()
+                    },spaced())
+                }
+                for(ref in linked) {
                     val time=ref.start.atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("HH:mm"))
-                    box.addView(label("✓   Samsung Health   ·   "+time+"   ↗",true).apply {
+                    box.addView(label("Samsung Health   ·   "+time+"   ↗",true).apply {
                         minimumHeight=dp(44)
                         setOnClickListener {
                             val pos=IntArray(2)
