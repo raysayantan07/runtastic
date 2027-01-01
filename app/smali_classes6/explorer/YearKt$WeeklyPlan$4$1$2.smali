@@ -2489,7 +2489,12 @@
     iget-object v10, v0, Lexplorer/YearKt$WeeklyPlan$4$1$2;->$marked:Lkotlin/jvm/functions/Function0;
     if-eqz v13, :plain_week
     iget-boolean v3, v0, Lexplorer/YearKt$WeeklyPlan$4$1$2;->$editing:Z
-    if-eqz v3, :plain_week
+    if-nez v3, :tickets_editing
+    iget-object v3,v0,Lexplorer/YearKt$WeeklyPlan$4$1$2;->$running:Lexplorer/Program;
+    invoke-static {v0,v12,v8,v3,v10}, Lexplorer/TicketBridge;->dayRoute(Ljava/lang/Object;Ljava/time/LocalDate;Ljava/util/List;Lexplorer/Program;Lkotlin/jvm/functions/Function0;)Lkotlin/jvm/functions/Function0;
+    move-result-object v10
+    goto :plain_week
+    :tickets_editing
     new-instance v3, Lexplorer/Tickets;
     invoke-direct {v3,v0,v10}, Lexplorer/Tickets;-><init>(Ljava/lang/Object;Lkotlin/jvm/functions/Function0;)V
     move-object v10, v3

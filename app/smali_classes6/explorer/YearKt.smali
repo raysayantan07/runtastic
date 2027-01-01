@@ -42077,7 +42077,8 @@
 
     .line 2745
     .local v1, "$i$a$-cache-YearKt$ProgramEditor$week$2":I
-    const/16 v17, 0x0
+    invoke-static {}, Lexplorer/DayRoute;->week()I
+    move-result v17
 
     invoke-static/range {v17 .. v17}, Landroidx/compose/runtime/SnapshotIntStateKt;->mutableIntStateOf(I)Landroidx/compose/runtime/MutableIntState;
 
@@ -46900,7 +46901,9 @@
 
     const/4 v0, 0x0
 
-    invoke-static {v0, v12, v0, v3}, Landroidx/compose/foundation/ScrollKt;->rememberScrollState(ILandroidx/compose/runtime/Composer;II)Landroidx/compose/foundation/ScrollState;
+    invoke-static {}, Lexplorer/DayRoute;->scroll()I
+    move-result v1
+    invoke-static {v1, v12, v0, v0}, Landroidx/compose/foundation/ScrollKt;->rememberScrollState(ILandroidx/compose/runtime/Composer;II)Landroidx/compose/foundation/ScrollState;
 
     move-result-object v52
 
@@ -50728,7 +50731,7 @@
 
     check-cast v3, Landroidx/compose/ui/graphics/Shape;
 
-    invoke-static {v1,v9,v10}, Lexplorer/Multi;->pill(Ljava/lang/Object;J)Ljava/lang/Object;
+    invoke-static {v1,v9,v10,v0}, Lexplorer/Multi;->pill(Ljava/lang/Object;JI)Ljava/lang/Object;
 
     move-result-object v140
     check-cast v140, Landroidx/compose/ui/Modifier;
@@ -148897,6 +148900,8 @@
     invoke-interface {v3, v0}, Landroidx/compose/runtime/Composer;->startReplaceGroup(I)V
 
     .line 722
+    invoke-static/range {v69 .. v69}, Lexplorer/DayRoute;->plans(Ljava/util/List;)V
+    invoke-static/range {v56 .. v56}, Lexplorer/TicketBridge;->daySlot(Landroidx/compose/runtime/MutableIntState;)V
     invoke-static/range {v56 .. v56}, Lexplorer/YearKt;->YearScreen$lambda$24(Landroidx/compose/runtime/MutableIntState;)I
 
     move-result v0

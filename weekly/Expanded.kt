@@ -198,25 +198,50 @@ object Expanded {
     @JvmStatic fun factory():(Context)->View = { ctx ->
         val d=ctx.resources.displayMetrics.density
         val size=(48*d+.5f).toInt()
-        FrameLayout(ctx).apply {
-            addView(object:View(ctx) {
-                val paint=Paint(Paint.ANTI_ALIAS_FLAG)
-                init { contentDescription="Close workout" }
-                override fun onDraw(c:Canvas) {
-                    c.translate(width*.5f,height*.5f)
-                    paint.color=0xfff8f6f2.toInt()
-                    c.drawCircle(0f,0f,20*d,paint)
-                    paint.color=0xff171719.toInt()
-                    paint.strokeCap=Paint.Cap.ROUND
-                    paint.strokeWidth=2.6f*d
-                    val r=5.4f*d
-                    c.drawLine(-r,-r,r,r,paint)
-                    c.drawLine(-r,r,r,-r,paint)
+        LinearLayout(ctx).apply {
+            gravity=Gravity.CENTER
+            setPadding(0,(10*d+.5f).toInt(),0,0)
+            for(i in 0..2) {
+                val icon=object:View(ctx) {
+                    val paint=Paint(Paint.ANTI_ALIAS_FLAG)
+                    init { contentDescription=listOf("Modify workout","Play workout","Close workout")[i] }
+                    override fun onDraw(c:Canvas) {
+                        c.translate(width*.5f,height*.5f)
+                        c.scale(d,d)
+                        paint.color=when(i) { 0->0xff42df88.toInt(); 1->0xffff404b.toInt(); else->0xff3485ff.toInt() }
+                        c.drawCircle(0f,0f,if(i==1) 24f else 21f,paint)
+                        paint.color=if(i==0) Color.BLACK else Color.WHITE
+                        paint.strokeCap=Paint.Cap.ROUND
+                        paint.strokeWidth=2.7f
+                        when(i) {
+                            0 -> {
+                                c.rotate(-45f)
+                                c.drawRect(-7f,-2.8f,7f,2.8f,paint)
+                                c.drawRoundRect(8f,-2.8f,11f,2.8f,1f,1f,paint)
+                                c.drawPath(Path().apply { moveTo(-8f,-2.8f); lineTo(-12f,0f); lineTo(-8f,2.8f); close() },paint)
+                            }
+                            1 -> c.drawPath(Path().apply { moveTo(-6f,-10f); lineTo(10f,0f); lineTo(-6f,10f); close() },paint)
+                            else -> {
+                                c.drawLine(-6f,-6f,6f,6f,paint)
+                                c.drawLine(-6f,6f,6f,-6f,paint)
+                            }
+                        }
+                    }
                 }
-            },FrameLayout.LayoutParams(size,size,Gravity.CENTER_HORIZONTAL).apply { topMargin=(10*d+.5f).toInt() })
+                addView(icon,LinearLayout.LayoutParams(size,size).apply {
+                    leftMargin=(10*d).toInt()
+                    rightMargin=leftMargin
+                })
+            }
         }
     }
     @JvmStatic fun bind(action:()->Unit):(View)->Unit = { v ->
-        (v as FrameLayout).getChildAt(0).setOnClickListener { action() }
+        val row=v as LinearLayout
+        if(action is DayActions) action.bind(row)
+        else {
+            row.getChildAt(0).visibility=View.GONE
+            row.getChildAt(1).visibility=View.GONE
+            row.getChildAt(2).setOnClickListener { action() }
+        }
     }
 }

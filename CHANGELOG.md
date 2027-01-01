@@ -1,5 +1,10 @@
 # Runtastic release history
 
+## 0.194
+- Add floating Modify and Close controls in day details. Modify opens the associated plan week and highlights the day, or opens the standalone editor.
+- Play a strength workout with guided reps, countdowns, rests, rounds and a segmented set indicator. Back pauses for resume or cancellation.
+- Finishing the guide leaves completion to Samsung Health or manual checkoff.
+
 ## 0.193
 - Enlarge expanded date and workout tapes by 50%. Show interval distance or timed duration and remove the repeated summary above notes.
 - Fit the popup to each workout with a spring transition between tabs. Scroll longer details at 80% of usable height.

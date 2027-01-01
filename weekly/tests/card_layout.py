@@ -35,3 +35,15 @@ for width,height in [(320,480),(360,640),(405,640),(412,892),(800,360)]:
         else:
             assert total==poster+details+58
 print('Checked 30 short and overflowing layout scenarios.')
+
+# A day shortcut must save via the displayed week, not the Modify-mode draft.
+bridge=(base/'TicketBridge.smali').read_text()
+shortcut=bridge.split('.method public static editStandalone(')[1].split('.end method')[0]
+assert 'move-object v4,p3' in shortcut and 'const/4 v5, 0' in shortcut and 'showEditor' in shortcut
+assert '->dayRoute(' in (base/'YearKt$WeeklyPlan$4$1$2.smali').read_text()
+year=(base/'YearKt.smali').read_text()
+assert 'DayRoute;->week()I' in year and 'DayRoute;->scroll()I' in year
+assert 'controls.select(workouts[index])' in panel
+player=Path('weekly/StrengthPlayer.kt').read_text()
+assert 'IdentityStore' not in player and 'Checkoff' not in player
+print('Verified day editor routing, active workout controls and player isolation')

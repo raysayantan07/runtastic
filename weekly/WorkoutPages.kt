@@ -10,8 +10,6 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 // Compile-only projections of the existing plan models.
-class Exercise(val name:String,val sets:Int,val reps:String)
-class Circuit(val moves:List<Exercise>,val rounds:Int,val restSeconds:Int)
 class Leg(val value:Int) { external fun label():String }
 class RepeatPair(val work:Leg,val rest:Leg,val repeats:Int)
 
@@ -73,10 +71,14 @@ object WorkoutPages {
         return true
     }
 
-    @JvmStatic fun show(day:WeekSession,matches:List<SessionRef>,date:LocalDate,record:Any,selected:Any,mod:Any,composer:Any) {
-        dayPanel(mod,composer,{ Panel(it) },{ (it as Panel).bind(day,matches,date,record) }) {
-            Expanded.dismiss(selected)
-        }
+    @JvmStatic fun show(day:WeekSession,matches:List<SessionRef>,date:LocalDate,record:Any,selected:Any,mod:Any,composer:Any,route:Any) {
+        val controls=DayActions(route,date,day) { Expanded.dismiss(selected) }
+        dayPanel(mod,composer,{ Panel(it) },{
+            val panel=it as Panel
+            panel.controls=controls
+            panel.bind(day,matches,date,record)
+            controls.select(DayWorkouts.members(day)[panel.index])
+        },controls)
     }
 
     private class Panel(ctx:Context):LinearLayout(ctx) {
@@ -88,7 +90,9 @@ object WorkoutPages {
             addView(titles)
         }
         private val pages=LinearLayout(ctx)
-        private var index=0
+        lateinit var controls:DayActions
+        var index=0
+        private var workouts=listOf<WeekSession>()
         private var pageWidth=0
         private var key:Any?=null
         private var open:Any?=null
@@ -176,6 +180,7 @@ object WorkoutPages {
             if(next!=index && animate) sectionTick(this)
             if(index!=next) requestLayout()
             index=next
+            controls.select(workouts[index])
             for(i in 0 until titles.childCount) {
                 val tab=titles.getChildAt(i) as TextView
                 tab.isSelected=i==index
@@ -332,7 +337,7 @@ object WorkoutPages {
             pages.removeAllViews()
             pageWidth=0
             val types=workoutTypes()
-            val workouts=DayWorkouts.members(day)
+            workouts=DayWorkouts.members(day)
             head.visibility=if(workouts.size==1) GONE else VISIBLE
             index=index.coerceIn(0,workouts.lastIndex)
             workouts.forEachIndexed { i,w ->

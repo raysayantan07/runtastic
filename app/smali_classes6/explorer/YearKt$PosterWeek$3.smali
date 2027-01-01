@@ -861,7 +861,7 @@
 .end method
 
 .method public final invoke(Landroidx/compose/foundation/layout/BoxWithConstraintsScope;Landroidx/compose/runtime/Composer;I)V
-    .locals 229
+    .locals 235
     .param p1, "$this$BoxWithConstraints"    # Landroidx/compose/foundation/layout/BoxWithConstraintsScope;
     .param p2, "$composer"    # Landroidx/compose/runtime/Composer;
     .param p3, "$changed"    # I
@@ -1027,6 +1027,7 @@
     iget-object v13, v0, Lexplorer/YearKt$PosterWeek$3;->$marked:Lkotlin/jvm/functions/Function0;
 
     move-object/from16 v51, v13
+    move-object/16 v229,v13
 
     iget-object v13, v0, Lexplorer/YearKt$PosterWeek$3;->$openRecord:Lkotlin/jvm/functions/Function1;
     if-eqz v214,:record_ready
@@ -6131,6 +6132,7 @@
     invoke-static {v1, v7}, Landroidx/compose/ui/graphics/GraphicsLayerModifierKt;->graphicsLayer(Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;)Landroidx/compose/ui/Modifier;
 
     move-result-object v1
+    move-object/16 v223,v13
     if-nez v228,:workout_details
     invoke-virtual/range {v221 .. v221}, Lexplorer/WeekSession;->getType()I
     move-result v4
@@ -6140,7 +6142,8 @@
     move-object/16 v223,v13
     move-object/16 v226,v1
     move-object/16 v227,v9
-    invoke-static/range {v221 .. v227}, Lexplorer/WorkoutPages;->show(Lexplorer/WeekSession;Ljava/util/List;Ljava/time/LocalDate;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)V
+    move-object/16 v228,v229
+    invoke-static/range {v221 .. v228}, Lexplorer/WorkoutPages;->show(Lexplorer/WeekSession;Ljava/util/List;Ljava/time/LocalDate;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)V
     goto/16 :cond_7b
     :ordinary_details
 
@@ -11798,6 +11801,13 @@
 
     .line 6128
     if-eqz v139, :skip_close
+    move-object/16 v231,v229
+    move-object/16 v232,v223
+    move-object/16 v233,v221
+    move-object/16 v234,v212
+    new-instance v212,Lexplorer/DayActions;
+    move-object/16 v230,v212
+    invoke-direct/range {v230 .. v234}, Lexplorer/DayActions;-><init>(Ljava/lang/Object;Ljava/time/LocalDate;Lexplorer/WeekSession;Lkotlin/jvm/functions/Function0;)V
     move-object/from16 v213, v182
     invoke-static/range {v212 .. v213}, Lexplorer/TicketBridge;->closeCard(Lkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;)V
     :skip_close

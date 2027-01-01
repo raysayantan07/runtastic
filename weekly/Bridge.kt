@@ -53,3 +53,5 @@ external fun dayPanel(mod:Any,composer:Any,factory:(android.content.Context)->Vi
 external fun openSession(callback:Any,date:LocalDate,records:List<SessionRef>,left:Float,top:Float,right:Float,bottom:Float)
 external fun strengthView(context:android.content.Context,content:(Any,Int)->Unit):View
 external fun drawSet(number:Int,circuit:Circuit,composer:Any)
+external fun openDayPlan(state:Any,slot:Int)
+external fun editStandalone(page:Any,index:Int,date:LocalDate,days:List<WeekSession>)

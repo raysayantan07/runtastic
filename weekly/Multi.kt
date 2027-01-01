@@ -19,7 +19,7 @@ object Multi {
     }.joinToString("\n")
 
     // Reserve a separate round control at the end of the original day row.
-    @JvmStatic fun pill(mod:Any,color:Long):Any {
+    @JvmStatic fun pill(mod:Any,color:Long,index:Int):Any {
         val paint=Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color=(color ushr 32).toInt() }
         return overlay(mod) { scope ->
             val size=extent(scope)
@@ -27,6 +27,15 @@ object Multi {
             val height=Float.fromBits(size.toInt())
             val r=height/2
             surface(scope).drawRoundRect(0f,0f,width-54*density(scope),height,r,r,paint)
+            if(DayRoute.focused(index)) {
+                val stroke=Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    style=Paint.Style.STROKE
+                    strokeWidth=3*density(scope)
+                    this.color=Color.WHITE
+                }
+                val inset=stroke.strokeWidth/2
+                surface(scope).drawRoundRect(inset,inset,width-54*density(scope)-inset,height-inset,r,r,stroke)
+            }
             content(scope)
         }
     }

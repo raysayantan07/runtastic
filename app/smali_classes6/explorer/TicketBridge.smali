@@ -986,3 +986,43 @@
     move-result-object v0
     return-object v0
 .end method
+
+.method public static openDayPlan(Ljava/lang/Object;I)V
+    .locals 0
+    check-cast p0,Landroidx/compose/runtime/MutableIntState;
+    invoke-interface {p0,p1}, Landroidx/compose/runtime/MutableIntState;->setIntValue(I)V
+    return-void
+.end method
+
+.method public static dayRoute(Ljava/lang/Object;Ljava/time/LocalDate;Ljava/util/List;Lexplorer/Program;Lkotlin/jvm/functions/Function0;)Lkotlin/jvm/functions/Function0;
+    .locals 1
+    new-instance v0,Lexplorer/DayRoute;
+    invoke-direct/range {v0 .. p4}, Lexplorer/DayRoute;-><init>(Ljava/lang/Object;Ljava/time/LocalDate;Ljava/util/List;Lexplorer/Program;Lkotlin/jvm/functions/Function0;)V
+    return-object v0
+.end method
+
+.method public static daySlot(Landroidx/compose/runtime/MutableIntState;)V
+    .locals 1
+    invoke-interface {p0}, Landroidx/compose/runtime/IntState;->getIntValue()I
+    move-result v0
+    invoke-static {p0,v0}, Lexplorer/DayRoute;->state(Ljava/lang/Object;I)V
+    return-void
+.end method
+
+.method public static editStandalone(Ljava/lang/Object;ILjava/time/LocalDate;Ljava/util/List;)V
+    .locals 9
+    check-cast p0, Lexplorer/YearKt$WeeklyPlan$4$1$2;
+    iget-object v0, p0, Lexplorer/YearKt$WeeklyPlan$4$1$2;->$view:Landroid/view/View;
+    iget-object v1, p0, Lexplorer/YearKt$WeeklyPlan$4$1$2;->$detail:Lkotlin/jvm/functions/Function1;
+    move-object v2, p2
+    iget-object v8, p0, Lexplorer/YearKt$WeeklyPlan$4$1$2;->$draft$delegate:Landroidx/compose/runtime/MutableState;
+    move-object v4,p3
+    invoke-interface {v4, p1}, Ljava/util/List;->get(I)Ljava/lang/Object;
+    move-result-object v3
+    check-cast v3, Lexplorer/WeekSession;
+    const/4 v5, 0
+    iget-object v6, p0, Lexplorer/YearKt$WeeklyPlan$4$1$2;->$save:Lkotlin/jvm/functions/Function1;
+    move v7, p1
+    invoke-static/range {v0 .. v8}, Lexplorer/YearKt$WeeklyPlan$4$1$2;->access$invoke$lambda$96$lambda$95$lambda$94$showEditor(Landroid/view/View;Lkotlin/jvm/functions/Function1;Ljava/time/LocalDate;Lexplorer/WeekSession;Ljava/util/List;ZLkotlin/jvm/functions/Function1;ILandroidx/compose/runtime/MutableState;)V
+    return-void
+.end method
