@@ -38,11 +38,11 @@ internal class ModernDay(ctx:Context,val date:LocalDate,index:Int):FrameLayout(c
         elevation=dp(5).toFloat()
     }
     private val play=object:View(ctx) {
-        val icon=Paint(Paint.ANTI_ALIAS_FLAG).apply { color=Color.WHITE }
+        val icon=Paint(Paint.ANTI_ALIAS_FLAG).apply { color=Color.BLACK }
         val path=Path()
         init {
             contentDescription="Play workout"
-            background=rounded(0xff255af7.toInt(),50)
+            background=rounded(orange,50)
             elevation=dp(3).toFloat()
         }
         override fun onDraw(c:Canvas) {
@@ -67,10 +67,14 @@ internal class ModernDay(ctx:Context,val date:LocalDate,index:Int):FrameLayout(c
     }
     private val rail=SetRail(ctx)
     private val footer=LinearLayout(ctx).apply { gravity=Gravity.CENTER }
-    private val edit=type("Modify   ↗",16,true).apply {
-        gravity=Gravity.CENTER
-        setTextColor(Color.WHITE)
-        background=rounded(0x33283f63,40).apply { setStroke(dp(1),0x66ffffff) }
+    private val edit=ImageView(ctx).apply {
+        contentDescription="Modify workout"
+        background=rounded(Color.BLACK,15)
+        setImageResource(android.R.drawable.ic_menu_edit)
+        setColorFilter(orange)
+        scaleType=ImageView.ScaleType.FIT_CENTER
+        setPadding(dp(11),dp(11),dp(11),dp(11))
+        elevation=dp(3).toFloat()
     }
     private val exit=type("×",30).apply {
         gravity=Gravity.CENTER
@@ -80,17 +84,20 @@ internal class ModernDay(ctx:Context,val date:LocalDate,index:Int):FrameLayout(c
     private val panel=WorkoutPages.Panel(ctx,rail)
     private val small=resources.configuration.screenHeightDp<530
     private val header=FrameLayout(ctx).apply {
-        val size=dp(if(small) 44 else 48)
+        val size=dp(48)
         addView(type(date.format(DateTimeFormatter.ofPattern("MMM d",Locale.US)).uppercase(),13,true).apply {
             gravity=Gravity.CENTER
             letterSpacing=.04f
             background=rounded(0xf5ffffff.toInt(),22)
             setAutoSizeTextTypeUniformWithConfiguration(10,13,1,android.util.TypedValue.COMPLEX_UNIT_SP)
-        },LayoutParams(dp(70),dp(32),Gravity.START or Gravity.BOTTOM).apply {
-            marginStart=dp(16); bottomMargin=dp(9)
+        },LayoutParams(dp(70),dp(32),Gravity.END or Gravity.BOTTOM).apply {
+            marginEnd=dp(16); bottomMargin=dp(9)
         })
-        addView(play,LayoutParams(size,size,Gravity.END or Gravity.BOTTOM).apply {
-            marginEnd=dp(16); bottomMargin=dp(6)
+        addView(edit,LayoutParams(size,size,Gravity.START or Gravity.TOP).apply {
+            marginStart=dp(14); topMargin=dp(if(small) 6 else 10)
+        })
+        addView(play,LayoutParams(size,size,Gravity.START or Gravity.TOP).apply {
+            marginStart=dp(24)+size; topMargin=dp(if(small) 6 else 10)
         })
     }
     init {
@@ -101,7 +108,6 @@ internal class ModernDay(ctx:Context,val date:LocalDate,index:Int):FrameLayout(c
         paper.addView(panel,LinearLayout.LayoutParams(-1,0,1f))
         stack.addView(paper,LinearLayout.LayoutParams(-1,0,1f).apply { gravity=Gravity.CENTER_HORIZONTAL })
         stack.addView(rail,-1,dp(if(small) 92 else 150))
-        footer.addView(edit,LinearLayout.LayoutParams(0,dp(48),1f).apply { rightMargin=dp(10) })
         footer.addView(exit,dp(48),dp(48))
         stack.addView(footer,-1,dp(52))
         addView(artwork,LayoutParams(-1,-1,Gravity.CENTER_HORIZONTAL or Gravity.TOP))

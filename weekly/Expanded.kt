@@ -118,7 +118,7 @@ object Expanded {
         val f=flight
         return { layer ->
             base(layer)
-            val p=readAngle(f.spread)
+            val p=if(f.modern?.get()!=null) 0f else readAngle(f.spread)
             val pixels=p*density(layer)
             translateLayer(layer,dx*pixels,dy*pixels)
             transform(layer,1f-.66f*p.coerceIn(0f,1f),if(index%2==0) 3*p else -3*p)
@@ -126,23 +126,10 @@ object Expanded {
     }
     @JvmStatic fun backdrop(mod:Any):Any {
         val f=flight
-        val sky=Paint()
-        var lastSize=0L
         return overlay(mod) { scope ->
             val progress=readAngle(f.progress).coerceIn(0f,1f)
-            val size=extent(scope)
-            if(f.modern?.get()!=null && size!=0L) {
-                if(lastSize!=size) {
-                    lastSize=size
-                    val width=Float.fromBits((size shr 32).toInt())
-                    val height=Float.fromBits(size.toInt())
-                    sky.shader=RadialGradient(width*.7f,height*.86f,maxOf(width,height,1f)*.86f,
-                        intArrayOf(0xff6283a3.toInt(),0xff2c4060.toInt(),0xff0b1421.toInt()),
-                        floatArrayOf(0f,.44f,1f),Shader.TileMode.CLAMP)
-                }
-                sky.alpha=(progress*250).toInt()
-                surface(scope).drawPaint(sky)
-            } else surface(scope).drawColor((progress*140).toInt() shl 24)
+            val dim=if(f.modern?.get()!=null) 100 else 140
+            surface(scope).drawColor((progress*dim).toInt() shl 24)
             content(scope)
         }
     }
@@ -152,10 +139,10 @@ object Expanded {
             val home=slots[date]
             return dayLayer(mod) { layer ->
                 val p=readAngle(f.progress)
-                val opacity=1f-detailOpacity(p)
+                val opacity=if(f.modern?.get()!=null) 1f else 1f-detailOpacity(p)
                 transform(layer,opacity,0f)
                 val dest=f.target
-                if(home!=null && !dest.isEmpty && opacity>0f && f.header>0f) {
+                if(f.modern?.get()==null && home!=null && !dest.isEmpty && opacity>0f && f.header>0f) {
                     val dw=dest.width()-home.width()
                     val dh=f.header-home.height()
                     translateLayer(layer,p*(dest.left-home.left+dw*.5f),p*(dest.top-home.top+dh*.5f))

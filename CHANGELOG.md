@@ -1,5 +1,9 @@
 # Runtastic release history
 
+## 0.200
+- Modern Day view keeps the weekly grid visible under a light dim layer and removes the blue glow.
+- Find the black Modify button and orange strength Play button together at the top left.
+
 ## 0.199
 - Modern Day view now has a slimmer white card with inset workout details and weekday artwork that fades into the card.
 - Browse sets with a taller, narrower orange selector and updated typography. Legacy remains unchanged.

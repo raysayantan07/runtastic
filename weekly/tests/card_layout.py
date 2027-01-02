@@ -63,3 +63,8 @@ for width,height in [(280,400),(320,480),(380,600),(516,760),(560,820)]:
     assert 244<=card_w-2*inset<=card_w<=width
     rail_h=min(int(width*.39)+36,int(height*.265))
     assert height-rail_h-52-min(164,max(60,round(height*.205)))>=80
+expanded=Path("weekly/Expanded.kt").read_text()
+assert "RadialGradient" not in expanded and "surface(scope).drawColor" in expanded
+assert "footer.addView(edit" not in modern
+for action in ("edit","play"):
+    assert f"addView({action},LayoutParams(size,size,Gravity.START or Gravity.TOP)" in modern
