@@ -68,3 +68,10 @@ assert "RadialGradient" not in expanded and "surface(scope).drawColor" in expand
 assert "footer.addView(edit" not in modern
 for action in ("edit","play"):
     assert f"addView({action},LayoutParams(size,size,Gravity.START or Gravity.TOP)" in modern
+assert Path("app/assets/GridBreak.ttf").read_bytes()[:4]==b"\x00\x01\x00\x00"
+assert 'panel.fullHeight(cardWidth-2*inset)' in modern and 'groups.indices.maxOfOrNull' in modern
+for content in (260,400,480,660):
+    room=720-52-content-16
+    selector=min(180,max(80,room-148))
+    art=min(148,max(60,room-selector))
+    assert selector+art<=room or (selector,art)==(80,60)

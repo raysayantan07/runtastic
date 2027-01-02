@@ -88,7 +88,10 @@ internal class ModernDay(ctx:Context,val date:LocalDate,index:Int):FrameLayout(c
         addView(type(date.format(DateTimeFormatter.ofPattern("MMM d",Locale.US)).uppercase(),13,true).apply {
             gravity=Gravity.CENTER
             letterSpacing=.04f
-            background=rounded(0xf5ffffff.toInt(),22)
+            setBackgroundColor(Color.BLACK)
+            setTextColor(Color.WHITE)
+            rotation=-4f
+            typeface=Typeface.create("sans-serif-condensed",Typeface.BOLD)
             setAutoSizeTextTypeUniformWithConfiguration(10,13,1,android.util.TypedValue.COMPLEX_UNIT_SP)
         },LayoutParams(dp(70),dp(32),Gravity.END or Gravity.BOTTOM).apply {
             marginEnd=dp(16); bottomMargin=dp(9)
@@ -123,12 +126,20 @@ internal class ModernDay(ctx:Context,val date:LocalDate,index:Int):FrameLayout(c
         val height=minOf((MeasureSpec.getSize(h)*.94f).roundToInt(),dp(820))
         val cardWidth=maxOf((width*.83f).roundToInt(),minOf(width,dp(268)))
         val inset=minOf((cardWidth*.09f).roundToInt(),maxOf(0,(cardWidth-dp(244))/2))
-        val artHeight=(height*.205f).roundToInt().coerceIn(dp(60),dp(164))
+        var artHeight=(height*.205f).roundToInt().coerceIn(dp(60),dp(164))
+        val bottom=dp(if(small) 6 else 16)
+        var railHeight=minOf((width*.39f).toInt()+dp(36),(height*.265f).toInt())
+        if(rail.visibility==VISIBLE) {
+            val desired=panel.fullHeight(cardWidth-2*inset)+bottom
+            val room=height-dp(52)-desired
+            railHeight=(room-artHeight).coerceIn(minOf(dp(80),railHeight),railHeight)
+            artHeight=(room-railHeight).coerceIn(dp(60),artHeight)
+        }
         paper.layoutParams.width=cardWidth
         artwork.layoutParams.width=cardWidth
         artwork.layoutParams.height=artHeight
-        paper.setPadding(inset,artHeight,inset,dp(if(small) 6 else 16))
-        rail.layoutParams.height=minOf((width*.78f/2).toInt()+dp(36),(height*.265f).toInt())
+        paper.setPadding(inset,artHeight,inset,bottom)
+        rail.layoutParams.height=railHeight
         super.onMeasure(MeasureSpec.makeMeasureSpec(width,MeasureSpec.EXACTLY),MeasureSpec.makeMeasureSpec(height,MeasureSpec.EXACTLY))
     }
     override fun onLayout(changed:Boolean,l:Int,t:Int,r:Int,b:Int) {
@@ -168,15 +179,34 @@ internal class ModernDay(ctx:Context,val date:LocalDate,index:Int):FrameLayout(c
 internal class SetBlock(ctx:Context,val workout:WeekSession):LinearLayout(ctx) {
     val groups=workout.groups.filterIsInstance<Circuit>()+
         workout.exercises.filterIsInstance<Exercise>().map { Circuit(1,0,listOf(it)) }
+    private val titleFace by lazy { Typeface.createFromAsset(context.assets,"GridBreak.ttf") }
+    private var measuredFor=-1
+    private var tallest=0
+    fun tallestHeight(width:Int):Int {
+        if(width!=measuredFor) {
+            val probe=SetBlock(context,workout)
+            tallest=groups.indices.maxOfOrNull {
+                if(it!=0) probe.show(it,false)
+                probe.measure(MeasureSpec.makeMeasureSpec(width,MeasureSpec.EXACTLY),0)
+                probe.measuredHeight
+            } ?: measuredHeight
+            measuredFor=width
+        }
+        return tallest
+    }
     var selected=0
     init { orientation=VERTICAL; setPadding(0,0,0,dp(6)); show(0,false) }
     fun show(i:Int,animate:Boolean) {
         selected=i
         removeAllViews()
         val g=groups.getOrNull(i)
-        addView(type(workoutTypes()[workout.type],27,true).apply { letterSpacing=-.045f; typeface=modernFace(650) })
-        val detail=if(g==null || i>=workout.groups.size) workout.duration() else
-            "${g.rounds} "+(if(g.rounds==1) "round" else "rounds")+"   ·   ${g.restSeconds}s between exercises"
+        addView(type(workoutTypes()[workout.type].uppercase(Locale.US),34,true).apply {
+            letterSpacing=0f
+            typeface=titleFace
+        })
+        val detail=if(g==null) workout.duration() else
+            "${i+1}/${groups.size} sets  •  ${g.rounds} "+(if(g.rounds==1) "round" else "rounds")+
+                (if(g.restSeconds>0) "  •  ${g.restSeconds}s rest" else "")
         addView(type(detail,13).apply { setTextColor(0xff526475.toInt()); setPadding(0,dp(4),0,dp(10)) })
         for((k,e) in g?.moves.orEmpty().withIndex()) {
             addView(View(context).apply { setBackgroundColor(0xffe2e9ed.toInt()) },-1,dp(1))
@@ -185,7 +215,7 @@ internal class SetBlock(ctx:Context,val workout:WeekSession):LinearLayout(ctx) {
             row.addView(type(e.name,15,true).apply { setPadding(0,dp(6),dp(6),dp(6)) },LayoutParams(0,-2,1f))
             val amount=(if(e.sets>1) "${e.sets} × " else "")+e.reps
             row.addView(type(amount,13,true).apply {
-                maxWidth=dp(98)
+                maxWidth=dp(152)
                 gravity=Gravity.CENTER
                 setPadding(dp(10),dp(7),dp(10),dp(7))
                 background=rounded(0xffffefe4.toInt(),18)
@@ -209,7 +239,7 @@ internal class SetRail(ctx:Context):View(ctx),Choreographer.FrameCallback {
     private var last=0L
     private val paint=Paint(Paint.ANTI_ALIAS_FLAG)
     private val path=Path()
-    private val bold=modernFace(600)
+    private val bold=modernFace(850)
     private val pitch get()=width*.63f
     private var tracker:VelocityTracker?=null
     private var down=0f
@@ -336,8 +366,9 @@ internal class SetRail(ctx:Context):View(ctx),Choreographer.FrameCallback {
             c.drawPath(path,paint)
             paint.style=Paint.Style.FILL
             paint.typeface=bold
+            paint.letterSpacing=-.045f
             paint.textAlign=Paint.Align.CENTER
-            paint.textSize=min(dp(25).toFloat(),rh*.56f)
+            paint.textSize=min(dp(25).toFloat(),rh*.64f)
             c.drawText("Set ${i+1}",0f,rh*.62f,paint)
             c.restoreToCount(save)
         }

@@ -1,5 +1,9 @@
 # Runtastic release history
 
+## 0.201
+- Modern Day view adds custom poster lettering, a black date tape, wider exercise pills and bold set labels.
+- See the current set and its rounds. The tallest set determines how much space the white card borrows from the selector and artwork.
+
 ## 0.200
 - Modern Day view keeps the weekly grid visible under a light dim layer and removes the blue glow.
 - Find the black Modify button and orange strength Play button together at the top left.

@@ -152,6 +152,14 @@ object WorkoutPages {
             pager.rotation=0f
             super.onDetachedFromWindow()
         }
+        // Reserve the tallest set plus the active workout's notes, links and controls.
+        fun fullHeight(width:Int):Int {
+            val box=(pages.getChildAt(index) as? ScrollView)?.getChildAt(0) ?: return 0
+            box.measure(MeasureSpec.makeMeasureSpec(width,MeasureSpec.EXACTLY),0)
+            val block=blocks.getOrNull(index)
+            val extra=if(block!=null && block.parent===box) (block.tallestHeight(width)-block.measuredHeight).coerceAtLeast(0) else 0
+            return box.measuredHeight+extra+if(head.visibility==GONE) 0 else dp(46)
+        }
         override fun onMeasure(w:Int,h:Int) {
             val width=MeasureSpec.getSize(w)
             if(width!=pageWidth) {
