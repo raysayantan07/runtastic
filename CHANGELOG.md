@@ -1,5 +1,8 @@
 # Runtastic release history
 
+## 0.204
+- Modern Day view removes the header fade as soon as you close it, keeping the original day colors throughout the return to Week view.
+
 ## 0.203
 - Restored the Modern Day view opening and return animations. The selected tile moves into the header as nearby days move aside, then all tiles spring back on close. The dim background remains.
 

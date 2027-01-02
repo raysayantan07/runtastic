@@ -42,6 +42,9 @@ object Expanded {
         private var last=0L
         private var running=false
         private var pending:Any?=null
+        // Keep the poster unfaded through the final layout before the week takes over.
+        var returning=false
+            private set
         var started=false
         var target=RectF()
         var header=0f
@@ -64,6 +67,8 @@ object Expanded {
             if(pending!=null) return
             started=true
             pending=state
+            returning=state!=null
+            modern?.get()?.setReturning(returning)
             if(!running) {
                 last=0L
                 running=true
@@ -104,6 +109,7 @@ object Expanded {
     internal fun mount(day:ModernDay,date:java.time.LocalDate,pill:RectF) {
         val f=flight
         f.modern=java.lang.ref.WeakReference(day)
+        day.setReturning(f.returning)
         day.home=slots[date]
         f.header=pill.height()
         f.measured(pill)

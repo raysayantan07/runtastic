@@ -1,7 +1,7 @@
 # Priorities
 
 ## Confirmed
-- On phone and Fold screens, verify both Day view themes, dimmed week tiles moving aside and springing back on Close and Back, Modern header actions and fade, long exercise names, per-tab Complete tape, moving Samsung glow, centered Notes tape, tallest set sizing, Grid Break titles and duration pill wrapping, poster landing and return, rapid set swipes, mixed workout tabs, inline linking, Play and Modify.
+- On phone and Fold screens, verify both Day view themes, dimmed week tiles moving aside and springing back on Close and Back, Modern header actions and fade, long exercise names, per-tab Complete tape, moving Samsung glow, centered Notes tape, tallest set sizing, Grid Break titles and duration pill wrapping, poster landing and full-color return even on immediate dismissal, rapid set swipes, mixed workout tabs, inline linking, Play and Modify.
 - Check strength player holds on both Fold displays. Try a release just before the fill completes and hold through a natural timer expiry to confirm single-step progression.
 - On Fold 8, fold and unfold during Get Ready, rest, a timed move and a rep step. Confirm paused restoration, the same remaining time, and status bar clearance on both displays.
 - On-device, check the paired rep controls and the Up next animation across an exercise rest, a round restart and a set break. Pause before the 10-second reveal and resume.

@@ -54,16 +54,20 @@ internal class ModernDay(ctx:Context,val date:LocalDate,index:Int):FrameLayout(c
             c.drawPath(path,icon)
         }
     }
+    private val headerFade=View(ctx).apply {
+        background=GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(0x00ffffff,0x14ffffff,0x99ffffff.toInt(),Color.WHITE))
+    }
+    fun setReturning(returning:Boolean) {
+        headerFade.visibility=if(returning) INVISIBLE else VISIBLE
+    }
     private val artwork=FrameLayout(ctx).apply {
         val press=angle()
         background=rounded(dayColor(index),30)
         clipToOutline=true
         contentDescription=date.dayOfWeek.toString()
         addView(strengthView(ctx) { composer,_ -> drawDay(index,press,composer) },-1,-1)
-        addView(View(ctx).apply {
-            background=GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(0x00ffffff,0x14ffffff,0x99ffffff.toInt(),Color.WHITE))
-        },-1,-1)
+        addView(headerFade,-1,-1)
     }
     private val rail=SetRail(ctx)
     private val footer=LinearLayout(ctx).apply { gravity=Gravity.CENTER }

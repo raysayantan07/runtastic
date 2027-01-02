@@ -84,3 +84,8 @@ tile=expanded.split('fun tile(')[1].split('fun motion(')[0]
 assert 'val p=readAngle(f.spread)' in shift and 'translateLayer(' in shift
 assert 'val opacity=1f-detailOpacity(p)' in tile and 'dayScale(' in tile
 assert 'f.modern' not in shift+tile
+# Dismissal must drop the header gradient before scheduling motion, even during opening.
+travel=expanded.split('fun travel(state:')[1].split('override fun doFrame')[0]
+assert travel.index('returning=state!=null') < travel.index('setReturning(returning)') < travel.index('if(!running)')
+assert 'day.setReturning(f.returning)' in expanded
+assert 'headerFade.visibility=if(returning) INVISIBLE else VISIBLE' in modern
