@@ -170,7 +170,7 @@ internal class ModernDay(ctx:Context,val date:LocalDate,index:Int):FrameLayout(c
         anchor.set(x,y,x+artwork.width,y+artwork.height)
         Expanded.mount(this,date,anchor)
     }
-    fun travel(p:Float,s:Float) {
+    fun travel(p:Float,reveal:DayReveal) {
         val q=1-p
         val box=home ?: anchor
         val bend=sin(p*PI).toFloat()
@@ -179,24 +179,40 @@ internal class ModernDay(ctx:Context,val date:LocalDate,index:Int):FrameLayout(c
         artwork.scaleX=1+q*(box.width()/anchor.width().coerceAtLeast(1f)-1)
         artwork.scaleY=1+q*(box.height()/anchor.height().coerceAtLeast(1f)-1)
         artwork.rotation=-6*bend
-        header.alpha=unfold(p)
-        paper.alpha=unfold(p)
-        paper.translationY=dp(72)*q
-        paper.scaleX=.89f+.11f*p
-        paper.scaleY=paper.scaleX
-        sheet.alpha=paper.alpha
-        sheet.translationY=paper.translationY
-        sheet.scaleX=paper.scaleX
-        sheet.scaleY=paper.scaleY
-        play.scaleX=s.coerceAtLeast(0f)
-        play.scaleY=play.scaleX
-        footer.alpha=unfold(s)
-        footer.translationY=dp(100)*(1-s)
+        val expansion=reveal.expansion
+        val details=reveal.details
+        headerFade.alpha=unfold(expansion)
+        header.alpha=unfold(expansion)
+        play.scaleX=expansion
+        play.scaleY=expansion
+
+        // Pin the top edge to the moving poster. The sheet grows downwards
+        // from the poster height and can overshoot its resting height.
+        val extension=(sheet.height-artwork.height)*expansion
+        sheet.pivotY=0f
+        sheet.translationX=artwork.translationX
+        sheet.translationY=artwork.translationY
+        sheet.scaleX=artwork.scaleX
+        sheet.scaleY=(artwork.height*artwork.scaleY+extension)/sheet.height.coerceAtLeast(1)
+        sheet.alpha=(expansion*8).coerceIn(0f,1f)
+        paper.alpha=details.coerceIn(0f,1f)
+        paper.clipBounds=if(expansion>=1f) null else Rect(0,0,paper.width,
+            (artwork.height+extension).roundToInt())
+        panel.animateDetails(details)
+        footer.alpha=unfold(details)
+        footer.translationY=extension-(sheet.height-artwork.height)+dp(12)*(1-details)
+        footer.scaleX=details
+        footer.scaleY=details
     }
 }
 
 internal fun TextView.tapeSurface(color:Int) {
-    background=rounded(color,1)
+    // Keep transparent texels outside the strip. Otherwise the rotated
+    // texture ends exactly at the opaque edge and filtering cannot smooth it.
+    val rim=dp(2)
+    val pads=intArrayOf(paddingLeft,paddingTop,paddingRight,paddingBottom)
+    background=android.graphics.drawable.InsetDrawable(rounded(color,1),rim)
+    setPadding(pads[0],pads[1],pads[2],pads[3])
     elevation=dp(2).toFloat()
     paint.isSubpixelText=true
     setLayerType(View.LAYER_TYPE_HARDWARE,Paint(Paint.FILTER_BITMAP_FLAG))

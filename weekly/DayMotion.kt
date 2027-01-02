@@ -68,3 +68,26 @@ class StepHold {
 
 fun setDestination(position:Double,speed:Double,count:Int):Int =
     (position+speed.coerceIn(-7.0,7.0)*.19).roundToInt().coerceIn(0,max(0,count-1))
+
+// Let the details retreat before the sheet contracts. Only release the tile
+// once the sheet has reached the poster, including mid-opening reversals.
+class DayReveal {
+    private val sheet=DaySpring(13.0,15.0)
+    private val rows=DaySpring(15.0,21.0)
+    val expansion get()=sheet.position.toFloat()
+    val details get()=rows.position.toFloat()
+    fun step(dt:Double,poster:Double,closing:Boolean):Boolean {
+        if(closing) {
+            rows.advance(dt,0.0)
+            if(rows.position<=0.0) rows.finish(0.0)
+            if(rows.position<.45) sheet.advance(dt,0.0)
+            if(sheet.position<=.002) sheet.finish(0.0)
+            return sheet.position==0.0
+        }
+        if(poster>.82) sheet.advance(dt,1.0)
+        if(sheet.position>.42) rows.advance(dt,1.0)
+        return true
+    }
+    fun settled(goal:Double)=sheet.settled(goal) && rows.settled(goal)
+    fun finish(goal:Double) { sheet.finish(goal); rows.finish(goal) }
+}

@@ -2,6 +2,33 @@ package explorer
 import kotlin.math.*
 
 fun main() {
+    for(hz in listOf(60,90,120,144)) {
+        val dt=1.0/hz
+        for(frames in listOf(1,hz/8,hz/5,hz)) {
+            val tile=DaySpring(16.5,19.0)
+            val reveal=DayReveal()
+            var bounced=false
+            repeat(frames) {
+                reveal.step(dt,tile.position,false)
+                if(reveal.expansion>1.02f) bounced=true
+                tile.advance(dt,1.0)
+            }
+            if(frames==hz) {
+                check(bounced && reveal.settled(1.0))
+                check(!reveal.step(dt,tile.position,true))
+                check(reveal.details<1f && reveal.expansion>.99f)
+            }
+            repeat(hz*2) {
+                if(reveal.step(dt,tile.position,true)) {
+                    check(reveal.expansion==0f)
+                    tile.advance(dt,0.0)
+                }
+            }
+            check(reveal.settled(0.0) && tile.settled(0.0))
+        }
+    }
+    println("Day expansion, rebound and interrupted dismissal passed")
+
     for((decay,frequency) in listOf(16.5 to 19.0,13.5 to 21.0,16.0 to 18.0)) {
         for(hz in listOf(60,90,120,144)) {
             // The two directions must mirror one another, including rebound.

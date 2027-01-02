@@ -36,6 +36,7 @@ object Expanded {
     private class Flight:Choreographer.FrameCallback {
         val progress=angle()
         val spread=angle()
+        val reveal=DayReveal()
         private val poster=DaySpring(16.5,19.0)
         private val neighbors=DaySpring(13.5,21.0)
         private val clock=Choreographer.getInstance()
@@ -80,22 +81,27 @@ object Expanded {
             val scale=if(android.os.Build.VERSION.SDK_INT>=33)
                 android.animation.ValueAnimator.getDurationScale().toDouble() else 1.0
             if(scale<=0 || !android.animation.ValueAnimator.areAnimatorsEnabled()) {
+                reveal.finish(goal)
                 poster.finish(goal)
                 neighbors.finish(goal)
             } else if(last!=0L) {
                 val elapsed=(time-last).coerceAtLeast(0L)*1e-9
                 val dt=(if(pending==null) openingStep(elapsed,interval) else elapsed)/scale
-                poster.advance(dt,goal)
-                neighbors.advance(dt,goal)
+                if(modern?.get()==null || reveal.step(dt,poster.position,returning)) {
+                    poster.advance(dt,goal)
+                    neighbors.advance(dt,goal)
+                }
             }
             last=time
-            running=!(poster.settled(goal) && neighbors.settled(goal))
+            running=!(poster.settled(goal) && neighbors.settled(goal) &&
+                (modern?.get()==null || reveal.settled(goal)))
             if(!running) {
+                reveal.finish(goal)
                 poster.finish(goal)
                 neighbors.finish(goal)
             }
             writeAngle(progress,poster.position.toFloat())
-            modern?.get()?.travel(poster.position.toFloat(),neighbors.position.toFloat())
+            modern?.get()?.travel(poster.position.toFloat(),reveal)
             writeAngle(spread,neighbors.position.toFloat())
             if(running) clock.postFrameCallback(this)
             else pending?.let { pending=null; finishDay(it) }
@@ -114,7 +120,7 @@ object Expanded {
         f.header=pill.height()
         f.measured(pill)
         f.recorded()
-        day.travel(readAngle(f.progress),readAngle(f.spread))
+        day.travel(readAngle(f.progress),f.reveal)
     }
     @JvmStatic fun dismiss(state:Any) {
         if(!flight.started) finishDay(state) else flight.travel(state)

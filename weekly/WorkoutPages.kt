@@ -154,6 +154,25 @@ object WorkoutPages {
             pager.rotation=0f
             super.onDetachedFromWindow()
         }
+        fun animateDetails(progress:Float) {
+            val box=(pages.getChildAt(index) as? ScrollView)?.getChildAt(0) as? LinearLayout ?: return
+            val remaining=1f-progress
+            head.translationY=-dp(14)*remaining
+            for(i in 0 until box.childCount) {
+                val row=box.getChildAt(i)
+                val delay=minOf(i,5)*.055f
+                val p=((progress-delay)/(1f-delay)).coerceAtLeast(0f)
+                row.alpha=p.coerceAtMost(1f)
+                when(i%3) {
+                    0 -> row.translationX=-dp(42)*(1-p)
+                    1 -> {
+                        row.scaleX=.72f+.28f*p
+                        row.scaleY=row.scaleX
+                    }
+                    else -> row.translationY=dp(28)*(1-p)
+                }
+            }
+        }
         // Reserve the tallest set plus the active workout's notes, links and controls.
         fun fullHeight(width:Int):Int {
             val box=(pages.getChildAt(index) as? ScrollView)?.getChildAt(0) ?: return 0

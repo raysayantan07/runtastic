@@ -1,5 +1,9 @@
 # Runtastic release history
 
+## 0.209
+- Modern Day view springs open from the day image. Details slide and pop away on dismissal before the sheet contracts and the image returns to the week.
+- Smoothed rotated tape edges by extending the filtered layer past the colored strip.
+
 ## 0.208
 - Tightened the duration and workout title tapes, raised the set cards with soft shadows and added space to each exercise row.
 - Balanced the visible gaps between notes, actions and linked Samsung workouts.
