@@ -213,10 +213,17 @@ object WorkoutPages {
         private fun label(value:String,bold:Boolean=false)=TextView(context).apply {
             text=value
             setTextColor(ink)
-            textSize=if(bold) 15f else 14f
-            typeface=Typeface.create("sans-serif-condensed",if(bold) Typeface.BOLD else Typeface.NORMAL)
             gravity=Gravity.CENTER
-            setPadding(dp(12),dp(4),dp(12),dp(4))
+            if(rail!=null) {
+                textSize=13f
+                typeface=modernFace(if(bold) 550 else 450)
+                letterSpacing=-.015f
+                setPadding(dp(6),dp(5),dp(6),dp(5))
+            } else {
+                textSize=if(bold) 15f else 14f
+                typeface=Typeface.create("sans-serif-condensed",if(bold) Typeface.BOLD else Typeface.NORMAL)
+                setPadding(dp(12),dp(4),dp(12),dp(4))
+            }
         }
         private fun intervalRow(pair:RepeatPair):View {
             val row=LinearLayout(context).apply {
@@ -315,7 +322,7 @@ object WorkoutPages {
                 val assigned=if(owner<0 || owner==i) "" else "\nLinked to #"+(owner+1)+" · "+workoutTypes()[items[owner].type]
                 val check=CheckBox(context).apply {
                     text="$time   ·   $distance   ·   $duration"+assigned
-                    typeface=Typeface.create("sans-serif-condensed",Typeface.BOLD)
+                    typeface=if(rail==null) Typeface.create("sans-serif-condensed",Typeface.BOLD) else modernFace(550)
                     setTextColor(ink)
                     buttonTintList=android.content.res.ColorStateList.valueOf(ink)
                     minimumHeight=dp(48)
@@ -391,7 +398,8 @@ object WorkoutPages {
                 })
                 val box=LinearLayout(context).apply {
                     orientation=VERTICAL
-                    setPadding(dp(10),dp(6),dp(10),dp(12))
+                    if(rail==null) setPadding(dp(10),dp(6),dp(10),dp(12))
+                    else setPadding(0,dp(4),0,dp(8))
                 }
                 fun line(value:String,bold:Boolean=false) { box.addView(label(value,bold),LayoutParams(-1,-2)) }
                 fun spaced()=LayoutParams(-1,-2).apply { bottomMargin=dp(6) }

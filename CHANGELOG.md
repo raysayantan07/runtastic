@@ -1,5 +1,9 @@
 # Runtastic release history
 
+## 0.199
+- Modern Day view now has a slimmer white card with inset workout details and weekday artwork that fades into the card.
+- Browse sets with a taller, narrower orange selector and updated typography. Legacy remains unchanged.
+
 ## 0.198
 - Switch between Modern and Legacy in Settings → Day view. Modern opens by default.
 - Follow the weekday artwork into a pill beside the strength Play button. Review each set in the white panel and swipe the teal carousel or tap a side arrow to switch sets.

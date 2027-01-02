@@ -56,3 +56,10 @@ assert 'getBoolean("modernDay",true)' in panel
 assert 'drawDay(index,press,composer)' in modern and 'access$PosterWord(' in bridge
 assert 'actions.bind(edit,play,exit)' in modern and 'Expanded.mount(this,date,anchor)' in modern
 print("Verified Modern and Legacy routing, poster reuse and shared day controls")
+assert '0xffff751f' in modern and 'GradientDrawable.Orientation.TOP_BOTTOM' in modern
+for width,height in [(280,400),(320,480),(380,600),(516,760),(560,820)]:
+    card_w=max(round(width*.83),min(width,268))
+    inset=min(round(card_w*.09),max(0,(card_w-244)//2))
+    assert 244<=card_w-2*inset<=card_w<=width
+    rail_h=min(int(width*.39)+36,int(height*.265))
+    assert height-rail_h-52-min(164,max(60,round(height*.205)))>=80
