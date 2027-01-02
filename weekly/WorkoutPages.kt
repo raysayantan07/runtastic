@@ -364,14 +364,15 @@ object WorkoutPages {
             init { orientation=VERTICAL }
             override fun onMeasure(w:Int,h:Int) {
                 val side=dayInset(MeasureSpec.getSize(w))+dp(18)
-                setPadding(side,0,side,dp(4))
+                // Padding clips drawing to the text column, even with negative child
+                // margins. Keep the viewport full width and inset only ordinary rows.
+                setPadding(0,0,0,dp(4))
                 for(i in 0 until childCount) {
                     val child=getChildAt(i)
-                    if(child is SetBlock) {
-                        val lp=child.layoutParams as LinearLayout.LayoutParams
-                        lp.leftMargin=-side
-                        lp.rightMargin=-side
-                    }
+                    val inset=if(child is SetBlock) 0 else side
+                    val lp=child.layoutParams as LinearLayout.LayoutParams
+                    lp.leftMargin=inset
+                    lp.rightMargin=inset
                 }
                 super.onMeasure(w,h)
             }
@@ -453,7 +454,7 @@ object WorkoutPages {
                         typeface=Typeface.create("sans-serif-condensed",Typeface.BOLD)
                         letterSpacing=.045f
                         setTextColor(Color.WHITE)
-                        setBackgroundColor(Color.BLACK)
+                        tapeSurface(Color.BLACK)
                         rotation=-3f
                         setPadding(dp(12),dp(3),dp(12),dp(3))
                     },LayoutParams(-2,-2).apply {

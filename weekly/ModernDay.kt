@@ -92,7 +92,7 @@ internal class ModernDay(ctx:Context,val date:LocalDate,index:Int):FrameLayout(c
         gravity=Gravity.CENTER
         typeface=Typeface.create("sans-serif-condensed",Typeface.BOLD)
         letterSpacing=.045f
-        setBackgroundColor(0xffc5ff45.toInt())
+        tapeSurface(0xffc5ff45.toInt())
         setTextColor(Color.BLACK)
         rotation=3f
         visibility=GONE
@@ -107,7 +107,7 @@ internal class ModernDay(ctx:Context,val date:LocalDate,index:Int):FrameLayout(c
         addView(type(date.format(DateTimeFormatter.ofPattern("MMM d",Locale.US)).uppercase(),13,true).apply {
             gravity=Gravity.CENTER
             letterSpacing=.04f
-            setBackgroundColor(Color.BLACK)
+            tapeSurface(Color.BLACK)
             setTextColor(Color.WHITE)
             rotation=-4f
             typeface=Typeface.create("sans-serif-condensed",Typeface.BOLD)
@@ -195,6 +195,13 @@ internal class ModernDay(ctx:Context,val date:LocalDate,index:Int):FrameLayout(c
     }
 }
 
+internal fun TextView.tapeSurface(color:Int) {
+    background=rounded(color,1)
+    elevation=dp(2).toFloat()
+    paint.isSubpixelText=true
+    setLayerType(View.LAYER_TYPE_HARDWARE,Paint(Paint.FILTER_BITMAP_FLAG))
+}
+
 // Each line has its own tape. Alternate expanded and condensed letters.
 internal class WorkoutTape(ctx:Context,name:String,size:Int,private val centered:Boolean=false):View(ctx) {
     private val boundsH=Rect()
@@ -207,7 +214,16 @@ internal class WorkoutTape(ctx:Context,name:String,size:Int,private val centered
     private val text=name.uppercase(Locale.US)
     private val lines=mutableListOf<String>()
     private val gap=dp(4).toFloat()
-    init { contentDescription=name }
+    private val strip=Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color=Color.BLACK
+        setShadowLayer(gap*.65f,0f,gap*.45f,0x48000000)
+    }
+    init {
+        contentDescription=name
+        // Cache the rotated, antialiased strip and its soft shadow between frames.
+        setLayerType(LAYER_TYPE_SOFTWARE,Paint(Paint.FILTER_BITMAP_FLAG))
+        ink.isSubpixelText=true
+    }
     private fun advance(c:Char,i:Int):Float=when {
         c==' ' -> cap*.28f
         c in "IJ" -> cap*.27f
@@ -226,7 +242,7 @@ internal class WorkoutTape(ctx:Context,name:String,size:Int,private val centered
             else line=next
         }
         lines.add(line)
-        setMeasuredDimension(width,ceil(lines.size*(cap+gap)+width*.071f+gap).toInt())
+        setMeasuredDimension(width,ceil(lines.size*(cap+gap)+width*.071f+gap*2).toInt())
     }
     override fun onDraw(c:Canvas) {
         val save=c.save()
@@ -237,8 +253,7 @@ internal class WorkoutTape(ctx:Context,name:String,size:Int,private val centered
             val length=span(line).coerceAtLeast(1f)
             if(centered) c.translate(max(0f,(width-3*gap-length)/2),0f)
             c.scale(min(1f,(width-3*gap).coerceAtLeast(1f)/length),1f)
-            ink.color=Color.BLACK
-            c.drawRect(0f,0f,length+gap*2,cap+gap*.5f,ink)
+            c.drawRoundRect(0f,0f,length+gap*2,cap+gap*.5f,gap*.18f,gap*.18f,strip)
             ink.color=0xfff4e1c1.toInt()
             c.translate(gap,gap*.25f+cap)
             for(i in line.indices) {
@@ -264,14 +279,14 @@ internal class SetBlock(ctx:Context,val workout:WeekSession,saved:Int):LinearLay
     val selected get()=deck.goal
     init {
         orientation=VERTICAL
-        addView(WorkoutTape(ctx,workoutTypes()[workout.type],39),LayoutParams(-1,-2))
         addView(type(workout.duration().uppercase(Locale.US),13,true).apply {
-            setBackgroundColor(Color.BLACK)
+            tapeSurface(Color.BLACK)
             setTextColor(Color.WHITE)
             typeface=Typeface.create("sans-serif-condensed",Typeface.BOLD)
             rotation=-4f
             setPadding(dp(9),dp(3),dp(9),dp(3))
-        },LayoutParams(-2,-2).apply { topMargin=-dp(6); bottomMargin=dp(10) })
+        },LayoutParams(-2,-2).apply { topMargin=dp(4); bottomMargin=-dp(8) })
+        addView(WorkoutTape(ctx,workoutTypes()[workout.type],39),LayoutParams(-1,-2))
         if(groups.isNotEmpty()) {
             groups.indices.forEach { deck.addView(card(it),FrameLayout.LayoutParams(-1,-2,Gravity.CENTER)) }
             addView(deck,-1,-2)
@@ -318,7 +333,7 @@ private class SetDeck(ctx:Context,initial:Int):FrameLayout(ctx),Choreographer.Fr
     var goal=initial
         private set
     private var last=0L
-    private val preview get()=minOf(dayInset(width)*.68f,dp(42).toFloat())
+    private val preview get()=minOf(dayInset(width)*.76f,dp(42).toFloat())
     private val pitch get()=width*.5f+getChildAt(0).width*.43f-preview
     private var tracker:VelocityTracker?=null
     private var down=0f

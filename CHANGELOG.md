@@ -1,5 +1,9 @@
 # Runtastic release history
 
+## 0.207
+- Fixed clipped set corners and missing previews at the sides of Modern Day view.
+- Moved duration above the workout title and softened tape edges with a subtle shadow.
+
 ## 0.206
 - Set previews now sit over the dimmed week at the screen edges. The white sheet fits the workout with extra side padding and centers shorter days.
 - Exercise rows use plain text again. Larger workout titles overlap the artwork with a duration or distance tape below. Rest days have a centered tape title.

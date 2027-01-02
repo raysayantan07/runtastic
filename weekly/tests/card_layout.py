@@ -60,9 +60,17 @@ assert '0xffff751f' in modern and 'GradientDrawable.Orientation.TOP_BOTTOM' in m
 for width,height in [(280,400),(320,480),(380,600),(516,760),(560,820)]:
     side=max((width-448)//2,min(round(width*.10),max(14,(width-268)//2)))
     face=width-2*(side+12)
-    pitch=width*.5+face*.43-min(side*.68,42)
+    pitch=width*.5+face*.43-min(side*.76,42)
     peek=width*.5-pitch+face*.86/2
     assert 0<peek<side and face>200
+    # Set 2 of 4, previews wholly outside the paper and center inside it.
+    for i in range(4):
+        center=width*.5+(i-1)*pitch
+        half=face*(1 if i==1 else .86)/2
+        if i==0: assert 0<center+half<side
+        if i==1: assert side<center-half<center+half<width-side
+        if i==2: assert width-side<center-half<width
+        if i==3: assert center-half>width
     for content in (70,225,440,990):
         art=min(max(78,min(164,round(height*.205))),max(78,height-58-content-8+20))
         body=min(height-58,art-20+content+8)
@@ -95,3 +103,7 @@ travel=expanded.split('fun travel(state:')[1].split('override fun doFrame')[0]
 assert travel.index('returning=state!=null') < travel.index('setReturning(returning)') < travel.index('if(!running)')
 assert 'day.setReturning(f.returning)' in expanded
 assert 'headerFade.visibility=if(returning) INVISIBLE else VISIBLE' in modern
+
+box=panel.split("private fun modernBox()")[1].split("fun bind(")[0]
+assert "setPadding(0,0,0," in box and "if(child is SetBlock) 0 else side" in box
+assert modern.index("workout.duration().uppercase")<modern.index("WorkoutTape(ctx,workoutTypes()")
