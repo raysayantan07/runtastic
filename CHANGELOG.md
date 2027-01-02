@@ -1,5 +1,9 @@
 # Runtastic release history
 
+## 0.202
+- Modern Day view shows a Complete tape above the date for each finished workout and centers Notes above its text.
+- Linked Samsung Health records have lime pills with a moving glow and shifting gradient.
+
 ## 0.201
 - Modern Day view adds custom poster lettering, a black date tape, wider exercise pills and bold set labels.
 - See the current set and its rounds. The tallest set determines how much space the white card borrows from the selector and artwork.

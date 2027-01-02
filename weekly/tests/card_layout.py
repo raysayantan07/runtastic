@@ -75,3 +75,6 @@ for content in (260,400,480,660):
     selector=min(180,max(80,room-148))
     art=min(148,max(60,room-selector))
     assert selector+art<=room or (selector,art)==(80,60)
+assert 'completed=match.checked' in panel and 'onCompletion?.invoke(completed.getOrNull(index)==true)' in panel
+assert 'if(complete.visibility==VISIBLE) 76 else 60' in modern
+assert 'if(rail!=null) LinkedGlow' in panel and 'spring.advance(dt' in modern

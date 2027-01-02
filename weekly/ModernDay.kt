@@ -81,7 +81,19 @@ internal class ModernDay(ctx:Context,val date:LocalDate,index:Int):FrameLayout(c
         contentDescription="Close workout"
         background=rounded(Color.WHITE,32)
     }
-    private val panel=WorkoutPages.Panel(ctx,rail)
+    private val complete=type("COMPLETE",13,true).apply {
+        gravity=Gravity.CENTER
+        typeface=Typeface.create("sans-serif-condensed",Typeface.BOLD)
+        letterSpacing=.045f
+        setBackgroundColor(0xffc5ff45.toInt())
+        setTextColor(Color.BLACK)
+        rotation=3f
+        visibility=GONE
+        setAutoSizeTextTypeUniformWithConfiguration(10,13,1,android.util.TypedValue.COMPLEX_UNIT_SP)
+    }
+    private val panel=WorkoutPages.Panel(ctx,rail).apply {
+        onCompletion={ checked -> complete.visibility=if(checked) VISIBLE else GONE }
+    }
     private val small=resources.configuration.screenHeightDp<530
     private val header=FrameLayout(ctx).apply {
         val size=dp(48)
@@ -95,6 +107,9 @@ internal class ModernDay(ctx:Context,val date:LocalDate,index:Int):FrameLayout(c
             setAutoSizeTextTypeUniformWithConfiguration(10,13,1,android.util.TypedValue.COMPLEX_UNIT_SP)
         },LayoutParams(dp(70),dp(32),Gravity.END or Gravity.BOTTOM).apply {
             marginEnd=dp(16); bottomMargin=dp(9)
+        })
+        addView(complete,LayoutParams(dp(86),dp(26),Gravity.END or Gravity.BOTTOM).apply {
+            marginEnd=dp(18); bottomMargin=dp(44)
         })
         addView(edit,LayoutParams(size,size,Gravity.START or Gravity.TOP).apply {
             marginStart=dp(14); topMargin=dp(if(small) 6 else 10)
@@ -126,14 +141,15 @@ internal class ModernDay(ctx:Context,val date:LocalDate,index:Int):FrameLayout(c
         val height=minOf((MeasureSpec.getSize(h)*.94f).roundToInt(),dp(820))
         val cardWidth=maxOf((width*.83f).roundToInt(),minOf(width,dp(268)))
         val inset=minOf((cardWidth*.09f).roundToInt(),maxOf(0,(cardWidth-dp(244))/2))
-        var artHeight=(height*.205f).roundToInt().coerceIn(dp(60),dp(164))
+        val minArt=dp(if(complete.visibility==VISIBLE) 76 else 60)
+        var artHeight=(height*.205f).roundToInt().coerceIn(minArt,dp(164))
         val bottom=dp(if(small) 6 else 16)
         var railHeight=minOf((width*.39f).toInt()+dp(36),(height*.265f).toInt())
         if(rail.visibility==VISIBLE) {
             val desired=panel.fullHeight(cardWidth-2*inset)+bottom
             val room=height-dp(52)-desired
             railHeight=(room-artHeight).coerceIn(minOf(dp(80),railHeight),railHeight)
-            artHeight=(room-railHeight).coerceIn(dp(60),artHeight)
+            artHeight=(room-railHeight).coerceIn(minArt,artHeight)
         }
         paper.layoutParams.width=cardWidth
         artwork.layoutParams.width=cardWidth
@@ -387,4 +403,53 @@ internal class SetRail(ctx:Context):View(ctx),Choreographer.FrameCallback {
             c.drawCircle(w*.5f+(i-(count-1)*.5f)*gap,h*.925f,dp(2).toFloat(),paint)
         }
     }
+}
+
+// Draw the halo inside the row's bounds so scrolling never clips its edges.
+internal class LinkedGlow(private val density:Float):android.graphics.drawable.Drawable() {
+    private val brush=Paint(Paint.ANTI_ALIAS_FLAG)
+    private val matrix=Matrix()
+    private val spring=DaySpring(2.2,2.6)
+    private var last=0L
+    private var elapsed=0.0
+    private val tick=Runnable { invalidateSelf() }
+    private val halo=RadialGradient(0f,0f,1f,0xa09fea19.toInt(),0x009fea19,Shader.TileMode.CLAMP)
+    private val lime=LinearGradient(0f,0f,1f,0f,
+        intArrayOf(0xffa5ef31.toInt(),0xffdcff62.toInt(),0xffb4fa36.toInt()),null,Shader.TileMode.MIRROR)
+    override fun draw(canvas:Canvas) {
+        val now=android.os.SystemClock.uptimeMillis()
+        val dt=(now-last).coerceIn(0L,50L)*.001
+        last=now
+        if(android.animation.ValueAnimator.areAnimatorsEnabled()) {
+            elapsed+=dt
+            spring.advance(dt,if(elapsed%6<3) 1.0 else 0.0)
+            scheduleSelf(tick,now+32)
+        }
+        val x=spring.position.toFloat()
+        val w=bounds.width().toFloat()
+        val h=bounds.height().toFloat()
+        val pad=6*density
+        if(w<=2*pad || h<=2*pad) return
+        val save=canvas.save()
+        canvas.translate(bounds.left.toFloat(),bounds.top.toFloat())
+        matrix.setScale(w*.48f,h*.54f)
+        matrix.postTranslate(w*(.21f+.58f*x),h*.5f)
+        halo.setLocalMatrix(matrix)
+        brush.shader=halo
+        for(i in 1..6) {
+            val d=i*density
+            brush.alpha=24+i*8
+            canvas.drawRoundRect(d,d,w-d,h-d,h,h,brush)
+        }
+        matrix.setScale(w*.85f,h)
+        matrix.postTranslate(w*(x*.65f-.38f),0f)
+        lime.setLocalMatrix(matrix)
+        brush.shader=lime
+        brush.alpha=255
+        canvas.drawRoundRect(pad,pad,w-pad,h-pad,h,h,brush)
+        canvas.restoreToCount(save)
+    }
+    override fun setAlpha(alpha:Int) {}
+    override fun setColorFilter(filter:ColorFilter?) { brush.colorFilter=filter }
+    override fun getOpacity()=PixelFormat.TRANSLUCENT
 }

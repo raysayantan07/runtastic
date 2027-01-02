@@ -90,6 +90,8 @@ object WorkoutPages {
     }
 
     internal class Panel(ctx:Context,private val rail:SetRail?=null):LinearLayout(ctx) {
+        var onCompletion:((Boolean)->Unit)?=null
+        private var completed=emptyList<Boolean>()
         private val blocks=mutableListOf<SetBlock>()
         private fun dp(n:Int)=(n*resources.displayMetrics.density+.5f).toInt()
         private val ink=0xff18161b.toInt()
@@ -203,6 +205,7 @@ object WorkoutPages {
             if(index!=next) requestLayout()
             index=next
             controls.select(workouts[index])
+            onCompletion?.invoke(completed.getOrNull(index)==true)
             rail?.bind(blocks.getOrNull(index)?.takeIf { it.parent!=null })
             for(i in 0 until titles.childCount) {
                 val tab=titles.getChildAt(i) as TextView
@@ -362,6 +365,8 @@ object WorkoutPages {
             open=callback
             if(day.type==0 && rail!=null) {
                 if(key==(date to matches)) return
+                completed=emptyList()
+                onCompletion?.invoke(false)
                 key=date to matches
                 pages.removeAllViews()
                 head.visibility=GONE
@@ -390,6 +395,7 @@ object WorkoutPages {
             val next=Triple(date,day,match)
             if(next==key) return
             key=next
+            completed=match.checked
             val selectedSets=blocks.map { it.selected }
             blocks.clear()
             titles.removeAllViews()
@@ -430,7 +436,19 @@ object WorkoutPages {
                     box.addView(block,spaced())
                 }
                 if(w.note.isNotBlank()) {
-                    box.addView(label("NOTES",true).apply { gravity=Gravity.START })
+                    if(rail==null) box.addView(label("NOTES",true).apply { gravity=Gravity.START })
+                    else box.addView(label("NOTES",true).apply {
+                        typeface=Typeface.create("sans-serif-condensed",Typeface.BOLD)
+                        letterSpacing=.045f
+                        setTextColor(Color.WHITE)
+                        setBackgroundColor(Color.BLACK)
+                        rotation=-3f
+                        setPadding(dp(12),dp(3),dp(12),dp(3))
+                    },LayoutParams(-2,-2).apply {
+                        gravity=Gravity.CENTER_HORIZONTAL
+                        topMargin=dp(3)
+                        bottomMargin=dp(6)
+                    })
                     pill(w.note,true)
                 }
                 for(pair in w.intervals.filterIsInstance<RepeatPair>())
@@ -468,8 +486,9 @@ object WorkoutPages {
                 for(ref in linked) {
                     val time=ref.start.atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("HH:mm"))
                     box.addView(label("Samsung Health   ·   "+time+"   ↗",true).apply {
-                        minimumHeight=dp(44)
-                        background=android.graphics.drawable.GradientDrawable().apply {
+                        minimumHeight=dp(if(rail==null) 44 else 54)
+                        background=if(rail!=null) LinkedGlow(resources.displayMetrics.density)
+                        else android.graphics.drawable.GradientDrawable().apply {
                             cornerRadius=dp(24).toFloat()
                             setColor(0x1419171d)
                             setStroke(dp(1),0x2019171d)
