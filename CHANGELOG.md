@@ -1,5 +1,8 @@
 # Runtastic release history
 
+## 0.203
+- Restored the Modern Day view opening and return animations. The selected tile moves into the header as nearby days move aside, then all tiles spring back on close. The dim background remains.
+
 ## 0.202
 - Modern Day view shows a Complete tape above the date for each finished workout and centers Notes above its text.
 - Linked Samsung Health records have lime pills with a moving glow and shifting gradient.

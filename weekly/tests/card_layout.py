@@ -78,3 +78,9 @@ for content in (260,400,480,660):
 assert 'completed=match.checked' in panel and 'onCompletion?.invoke(completed.getOrNull(index)==true)' in panel
 assert 'if(complete.visibility==VISIBLE) 76 else 60' in modern
 assert 'if(rail!=null) LinkedGlow' in panel and 'spring.advance(dt' in modern
+# Modern and Legacy share the tile springs even though they dim the background differently.
+shift=expanded.split('fun shift(')[1].split('fun backdrop(')[0]
+tile=expanded.split('fun tile(')[1].split('fun motion(')[0]
+assert 'val p=readAngle(f.spread)' in shift and 'translateLayer(' in shift
+assert 'val opacity=1f-detailOpacity(p)' in tile and 'dayScale(' in tile
+assert 'f.modern' not in shift+tile

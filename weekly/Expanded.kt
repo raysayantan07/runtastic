@@ -118,7 +118,7 @@ object Expanded {
         val f=flight
         return { layer ->
             base(layer)
-            val p=if(f.modern?.get()!=null) 0f else readAngle(f.spread)
+            val p=readAngle(f.spread)
             val pixels=p*density(layer)
             translateLayer(layer,dx*pixels,dy*pixels)
             transform(layer,1f-.66f*p.coerceIn(0f,1f),if(index%2==0) 3*p else -3*p)
@@ -139,10 +139,10 @@ object Expanded {
             val home=slots[date]
             return dayLayer(mod) { layer ->
                 val p=readAngle(f.progress)
-                val opacity=if(f.modern?.get()!=null) 1f else 1f-detailOpacity(p)
+                val opacity=1f-detailOpacity(p)
                 transform(layer,opacity,0f)
                 val dest=f.target
-                if(f.modern?.get()==null && home!=null && !dest.isEmpty && opacity>0f && f.header>0f) {
+                if(home!=null && !dest.isEmpty && opacity>0f && f.header>0f) {
                     val dw=dest.width()-home.width()
                     val dh=f.header-home.height()
                     translateLayer(layer,p*(dest.left-home.left+dw*.5f),p*(dest.top-home.top+dh*.5f))
