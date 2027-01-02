@@ -162,11 +162,14 @@ object WorkoutPages {
         }
         override fun onMeasure(w:Int,h:Int) {
             val width=MeasureSpec.getSize(w)
+            val side=if(modern) dayInset(width)+dp(12) else 0
+            if(modern) (head.layoutParams as LayoutParams).apply { leftMargin=side; rightMargin=side }
+            val tabWidth=width-2*side
             if(width!=pageWidth) {
                 pageWidth=width
                 for(i in 0 until pages.childCount) {
                     pages.getChildAt(i).layoutParams=LayoutParams(width,-2)
-                    titles.getChildAt(i).layoutParams=LayoutParams(if(pages.childCount==2) width/2 else maxOf(width/3,dp(124)),-1)
+                    titles.getChildAt(i).layoutParams=LayoutParams(if(pages.childCount==2) tabWidth/2 else maxOf(tabWidth/3,dp(124)),-1)
                 }
                 post { select(index,false) }
             }
@@ -215,7 +218,7 @@ object WorkoutPages {
                 }.let { android.graphics.drawable.InsetDrawable(it,dp(5)) } else null
             }
             val tab=titles.getChildAt(index)
-            head.smoothScrollTo(tab.left+(tab.width-width)/2,0)
+            head.smoothScrollTo(tab.left+(tab.width-head.width)/2,0)
             if(animate) pager.smoothScrollTo(index*pageWidth,0) else pager.scrollTo(index*pageWidth,0)
         }
         private fun label(value:String,bold:Boolean=false)=TextView(context).apply {
@@ -357,6 +360,22 @@ object WorkoutPages {
             update()
         }
 
+        private fun modernBox()=object:LinearLayout(context) {
+            init { orientation=VERTICAL }
+            override fun onMeasure(w:Int,h:Int) {
+                val side=dayInset(MeasureSpec.getSize(w))+dp(18)
+                setPadding(side,0,side,dp(4))
+                for(i in 0 until childCount) {
+                    val child=getChildAt(i)
+                    if(child is SetBlock) {
+                        val lp=child.layoutParams as LinearLayout.LayoutParams
+                        lp.leftMargin=-side
+                        lp.rightMargin=-side
+                    }
+                }
+                super.onMeasure(w,h)
+            }
+        }
         fun bind(day:WeekSession,matches:List<SessionRef>,date:LocalDate,callback:Any) {
             open=callback
             if(day.type==0 && modern) {
@@ -366,8 +385,8 @@ object WorkoutPages {
                 key=date to matches
                 pages.removeAllViews()
                 head.visibility=GONE
-                val rest=LinearLayout(context).apply { orientation=VERTICAL; setPadding(dp(16),0,dp(16),dp(18)) }
-                rest.addView(label("Rest day",true).apply { textSize=30f })
+                val rest=modernBox()
+                rest.addView(WorkoutTape(context,"Rest day",48,true),LayoutParams(-1,-2))
                 if(day.note.isNotBlank()) rest.addView(label(day.note))
                 matches.forEach { ref ->
                     val time=ref.start.atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("HH:mm"))
@@ -405,10 +424,9 @@ object WorkoutPages {
                 titles.addView(label((if(match.checked[i]) "✓ " else "")+types[w.type]+number,true).apply {
                     setOnClickListener { select(i) }
                 })
-                val box=LinearLayout(context).apply {
+                val box=if(modern) modernBox() else LinearLayout(context).apply {
                     orientation=VERTICAL
-                    if(!modern) setPadding(dp(10),dp(6),dp(10),dp(12))
-                    else setPadding(dp(12),dp(4),dp(12),dp(8))
+                    setPadding(dp(10),dp(6),dp(10),dp(12))
                 }
                 fun line(value:String,bold:Boolean=false) { box.addView(label(value,bold),LayoutParams(-1,-2)) }
                 fun spaced()=LayoutParams(-1,-2).apply { bottomMargin=dp(6) }
@@ -427,7 +445,7 @@ object WorkoutPages {
                     val saved=selectedSets.getOrNull(i) ?: 0
                     val block=SetBlock(context,w,saved)
                     blocks.add(block)
-                    box.addView(block,spaced().apply { leftMargin=-dp(12); rightMargin=-dp(12) })
+                    box.addView(block,spaced())
                 }
                 if(w.note.isNotBlank()) {
                     if(!modern) box.addView(label("NOTES",true).apply { gravity=Gravity.START })

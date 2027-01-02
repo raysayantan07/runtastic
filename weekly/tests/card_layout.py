@@ -58,23 +58,31 @@ assert 'actions.bind(edit,play,exit)' in modern and 'Expanded.mount(this,date,an
 print("Verified Modern and Legacy routing, poster reuse and shared day controls")
 assert '0xffff751f' in modern and 'GradientDrawable.Orientation.TOP_BOTTOM' in modern
 for width,height in [(280,400),(320,480),(380,600),(516,760),(560,820)]:
-    card_w=max(round(width*.83),min(width,268))
-    face=card_w-2*round(card_w*.09)
-    peek=card_w*.5-card_w*.79+face*.86/2
-    assert 0<peek<(card_w-face)/2
-    assert height-52-min(164,max(76,round(height*.205)))>=80
+    side=max((width-448)//2,min(round(width*.10),max(14,(width-268)//2)))
+    face=width-2*(side+12)
+    pitch=width*.5+face*.43-min(side*.68,42)
+    peek=width*.5-pitch+face*.86/2
+    assert 0<peek<side and face>200
+    for content in (70,225,440,990):
+        art=min(max(78,min(164,round(height*.205))),max(78,height-58-content-8+20))
+        body=min(height-58,art-20+content+8)
+        top=min((height-body)//2,height-58-body)
+        assert top>=0 and top+body+58<=height
+        if content==70:
+            assert abs(2*top+body-height)<=1
+        assert body==height-58 or body==art-20+content+8
 expanded=Path("weekly/Expanded.kt").read_text()
 assert "RadialGradient" not in expanded and "surface(scope).drawColor" in expanded
 assert "footer.addView(edit" not in modern
 for action in ("edit","play"):
     assert f"addView({action},LayoutParams(size,size,Gravity.START or Gravity.TOP)" in modern
 assert Path("app/assets/GridBreak.ttf").read_bytes()[:4]==b"\x00\x01\x00\x00"
-assert "panel.fullHeight(cardWidth)" in modern and "stack.addView(rail" not in modern
+assert "panel.fullHeight(width)" in modern and "stack.addView(rail" not in modern
 assert "deck.addView(card(it)" in modern and "setDestination(spring.position,speed,count)" in modern
 assert "parent.requestDisallowInterceptTouchEvent(false)" in modern
-assert "ExerciseTape(context,e.name" in modern
+assert "type(e.name,15,true)" in modern and 'WorkoutTape(context,"Rest day"' in panel
 assert 'completed=match.checked' in panel and 'onCompletion?.invoke(completed.getOrNull(index)==true)' in panel
-assert 'if(complete.visibility==VISIBLE) 76 else 60' in modern
+assert 'if(complete.visibility==VISIBLE) 96 else 78' in modern
 assert 'if(modern) LinkedGlow' in panel and 'spring.advance(dt' in modern
 # Modern and Legacy share the tile springs even though they dim the background differently.
 shift=expanded.split('fun shift(')[1].split('fun backdrop(')[0]

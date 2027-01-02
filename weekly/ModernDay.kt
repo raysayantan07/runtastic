@@ -27,15 +27,19 @@ private fun View.type(value:String,size:Int,bold:Boolean=false)=TextView(context
     includeFontPadding=false
 }
 
+// The set deck spans the viewport. All other content stays inside this sheet.
+internal fun View.dayInset(width:Int)=maxOf((width-dp(448))/2,
+    minOf((width*.10f).roundToInt(),maxOf(dp(14),(width-dp(268))/2)))
+
 internal class ModernDay(ctx:Context,val date:LocalDate,index:Int):FrameLayout(ctx) {
     var home:RectF?=null
     private val anchor=RectF()
     private val stack=LinearLayout(ctx).apply { orientation=LinearLayout.VERTICAL; clipChildren=false }
-    private val paper=LinearLayout(ctx).apply {
-        orientation=LinearLayout.VERTICAL
+    private val paper=LinearLayout(ctx).apply { orientation=LinearLayout.VERTICAL }
+    private val sheet=View(ctx).apply {
         background=rounded(Color.WHITE,30)
         clipToOutline=true
-        elevation=dp(5).toFloat()
+        isClickable=true
     }
     private val play=object:View(ctx) {
         val icon=Paint(Paint.ANTI_ALIAS_FLAG).apply { color=Color.BLACK }
@@ -109,10 +113,10 @@ internal class ModernDay(ctx:Context,val date:LocalDate,index:Int):FrameLayout(c
             typeface=Typeface.create("sans-serif-condensed",Typeface.BOLD)
             setAutoSizeTextTypeUniformWithConfiguration(10,13,1,android.util.TypedValue.COMPLEX_UNIT_SP)
         },LayoutParams(dp(70),dp(32),Gravity.END or Gravity.BOTTOM).apply {
-            marginEnd=dp(16); bottomMargin=dp(9)
+            marginEnd=dp(16); bottomMargin=dp(28)
         })
         addView(complete,LayoutParams(dp(86),dp(26),Gravity.END or Gravity.BOTTOM).apply {
-            marginEnd=dp(18); bottomMargin=dp(44)
+            marginEnd=dp(18); bottomMargin=dp(63)
         })
         addView(edit,LayoutParams(size,size,Gravity.START or Gravity.TOP).apply {
             marginStart=dp(14); topMargin=dp(if(small) 6 else 10)
@@ -123,14 +127,14 @@ internal class ModernDay(ctx:Context,val date:LocalDate,index:Int):FrameLayout(c
     }
     init {
         clipChildren=false
-        paper.isClickable=true
-        addView(stack,-1,-1)
+        addView(sheet,LayoutParams(-1,-1,Gravity.CENTER_HORIZONTAL or Gravity.TOP))
+        addView(artwork,LayoutParams(-1,-1,Gravity.CENTER_HORIZONTAL or Gravity.TOP))
         artwork.addView(header,-1,-1)
         paper.addView(panel,LinearLayout.LayoutParams(-1,0,1f))
         stack.addView(paper,LinearLayout.LayoutParams(-1,0,1f).apply { gravity=Gravity.CENTER_HORIZONTAL })
         footer.addView(exit,dp(48),dp(48))
-        stack.addView(footer,-1,dp(52))
-        addView(artwork,LayoutParams(-1,-1,Gravity.CENTER_HORIZONTAL or Gravity.TOP))
+        stack.addView(footer,-1,dp(58))
+        addView(stack,-1,-1)
     }
     fun bind(day:WeekSession,actions:DayActions,matches:List<SessionRef>,record:Any) {
         actions.bind(edit,play,exit)
@@ -139,18 +143,22 @@ internal class ModernDay(ctx:Context,val date:LocalDate,index:Int):FrameLayout(c
         actions.select(DayWorkouts.members(day)[panel.index])
     }
     override fun onMeasure(w:Int,h:Int) {
-        val width=minOf(MeasureSpec.getSize(w),dp(560))
+        val width=MeasureSpec.getSize(w)
         val height=minOf((MeasureSpec.getSize(h)*.94f).roundToInt(),dp(820))
-        val cardWidth=maxOf((width*.83f).roundToInt(),minOf(width,dp(268)))
-        val minArt=dp(if(complete.visibility==VISIBLE) 76 else 60)
-        var artHeight=(height*.205f).roundToInt().coerceIn(minArt,dp(164))
-        val bottom=dp(if(small) 6 else 16)
-        val room=height-dp(52)-bottom-panel.fullHeight(cardWidth)
-        artHeight=room.coerceIn(minArt,artHeight)
-        paper.layoutParams.width=cardWidth
-        artwork.layoutParams.width=cardWidth
-        artwork.layoutParams.height=artHeight
-        paper.setPadding(0,artHeight,0,bottom)
+        val cardWidth=width-2*dayInset(width)
+        val minArt=dp(if(complete.visibility==VISIBLE) 96 else 78)
+        val overlap=dp(20)
+        val bottom=dp(8)
+        val content=panel.fullHeight(width)
+        val available=height-dp(58)
+        val artHeight=(height*.205f).roundToInt().coerceIn(minArt,dp(164))
+            .coerceAtMost(maxOf(minArt,available-content-bottom+overlap))
+        val body=minOf(available,artHeight-overlap+content+bottom)
+        val top=minOf((height-body)/2,available-body)
+        (stack.layoutParams as LayoutParams).apply { topMargin=top; this.height=body+dp(58) }
+        (sheet.layoutParams as LayoutParams).apply { topMargin=top; this.width=cardWidth; this.height=body }
+        (artwork.layoutParams as LayoutParams).apply { topMargin=top; this.width=cardWidth; this.height=artHeight }
+        paper.setPadding(0,artHeight-overlap,0,bottom)
         super.onMeasure(MeasureSpec.makeMeasureSpec(width,MeasureSpec.EXACTLY),MeasureSpec.makeMeasureSpec(height,MeasureSpec.EXACTLY))
     }
     override fun onLayout(changed:Boolean,l:Int,t:Int,r:Int,b:Int) {
@@ -176,6 +184,10 @@ internal class ModernDay(ctx:Context,val date:LocalDate,index:Int):FrameLayout(c
         paper.translationY=dp(72)*q
         paper.scaleX=.89f+.11f*p
         paper.scaleY=paper.scaleX
+        sheet.alpha=paper.alpha
+        sheet.translationY=paper.translationY
+        sheet.scaleX=paper.scaleX
+        sheet.scaleY=paper.scaleY
         play.scaleX=s.coerceAtLeast(0f)
         play.scaleY=play.scaleX
         footer.alpha=unfold(s)
@@ -184,7 +196,7 @@ internal class ModernDay(ctx:Context,val date:LocalDate,index:Int):FrameLayout(c
 }
 
 // Each line has its own tape. Alternate expanded and condensed letters.
-private class ExerciseTape(ctx:Context,name:String,size:Int):View(ctx) {
+internal class WorkoutTape(ctx:Context,name:String,size:Int,private val centered:Boolean=false):View(ctx) {
     private val boundsH=Rect()
     private val ink=Paint(Paint.ANTI_ALIAS_FLAG).apply {
         typeface=modernFace(950)
@@ -223,6 +235,7 @@ private class ExerciseTape(ctx:Context,name:String,size:Int):View(ctx) {
         for(line in lines) {
             val row=c.save()
             val length=span(line).coerceAtLeast(1f)
+            if(centered) c.translate(max(0f,(width-3*gap-length)/2),0f)
             c.scale(min(1f,(width-3*gap).coerceAtLeast(1f)/length),1f)
             ink.color=Color.BLACK
             c.drawRect(0f,0f,length+gap*2,cap+gap*.5f,ink)
@@ -251,14 +264,27 @@ internal class SetBlock(ctx:Context,val workout:WeekSession,saved:Int):LinearLay
     val selected get()=deck.goal
     init {
         orientation=VERTICAL
-        addView(ExerciseTape(ctx,workoutTypes()[workout.type],33),LayoutParams(-1,-2).apply {
-            leftMargin=dp(18); rightMargin=dp(18)
-        })
-        if(groups.isEmpty()) addView(type(workout.duration(),13).apply { setPadding(dp(18),0,0,dp(6)) })
-        else {
+        addView(WorkoutTape(ctx,workoutTypes()[workout.type],39),LayoutParams(-1,-2))
+        addView(type(workout.duration().uppercase(Locale.US),13,true).apply {
+            setBackgroundColor(Color.BLACK)
+            setTextColor(Color.WHITE)
+            typeface=Typeface.create("sans-serif-condensed",Typeface.BOLD)
+            rotation=-4f
+            setPadding(dp(9),dp(3),dp(9),dp(3))
+        },LayoutParams(-2,-2).apply { topMargin=-dp(6); bottomMargin=dp(10) })
+        if(groups.isNotEmpty()) {
             groups.indices.forEach { deck.addView(card(it),FrameLayout.LayoutParams(-1,-2,Gravity.CENTER)) }
             addView(deck,-1,-2)
         }
+    }
+    override fun onMeasure(w:Int,h:Int) {
+        val side=dayInset(MeasureSpec.getSize(w))+dp(18)
+        for(i in 0..1) {
+            val lp=getChildAt(i).layoutParams as LayoutParams
+            lp.leftMargin=side
+            lp.rightMargin=side
+        }
+        super.onMeasure(w,h)
     }
     private fun card(i:Int)=LinearLayout(context).apply {
         orientation=VERTICAL
@@ -273,7 +299,7 @@ internal class SetBlock(ctx:Context,val workout:WeekSession,saved:Int):LinearLay
             addView(View(context).apply { setBackgroundColor(0xffe2e9ed.toInt()) },-1,dp(1))
             val row=LinearLayout(context).apply { gravity=Gravity.CENTER_VERTICAL; minimumHeight=dp(46) }
             row.addView(type((k+1).toString().padStart(2,'0'),12,true).apply { setTextColor(0xff56717d.toInt()) },dp(24),-2)
-            row.addView(ExerciseTape(context,e.name,18),LinearLayout.LayoutParams(0,-2,1f))
+            row.addView(type(e.name,15,true).apply { setPadding(0,dp(6),dp(6),dp(6)) },LinearLayout.LayoutParams(0,-2,1f))
             val amount=(if(e.sets>1) "${e.sets} × " else "")+e.reps
             row.addView(type(amount,13,true).apply {
                 maxWidth=min(dp(152), (resources.displayMetrics.widthPixels*.30f).toInt())
@@ -292,7 +318,8 @@ private class SetDeck(ctx:Context,initial:Int):FrameLayout(ctx),Choreographer.Fr
     var goal=initial
         private set
     private var last=0L
-    private val pitch get()=width*.79f
+    private val preview get()=minOf(dayInset(width)*.68f,dp(42).toFloat())
+    private val pitch get()=width*.5f+getChildAt(0).width*.43f-preview
     private var tracker:VelocityTracker?=null
     private var down=0f
     private var downY=0f
@@ -300,7 +327,7 @@ private class SetDeck(ctx:Context,initial:Int):FrameLayout(ctx),Choreographer.Fr
     private var dragged=false
     init { isFocusable=true }
     override fun onMeasure(w:Int,h:Int) {
-        val inset=if(count>1) (MeasureSpec.getSize(w)*.09f).roundToInt() else dp(12)
+        val inset=dayInset(MeasureSpec.getSize(w))+dp(12)
         for(i in 0 until count) {
             val lp=getChildAt(i).layoutParams as LayoutParams
             lp.leftMargin=inset
@@ -321,7 +348,7 @@ private class SetDeck(ctx:Context,initial:Int):FrameLayout(ctx),Choreographer.Fr
             card.translationX=offset*pitch
             card.scaleX=1f-.14f*edge
             card.scaleY=card.scaleX
-            card.alpha=1f-.34f*edge
+            card.alpha=1f-.16f*edge
             card.importantForAccessibility=if(i==goal) IMPORTANT_FOR_ACCESSIBILITY_AUTO else IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         }
     }
@@ -404,7 +431,7 @@ private class SetDeck(ctx:Context,initial:Int):FrameLayout(ctx),Choreographer.Fr
                 tracker?.computeCurrentVelocity(1000)
                 val speed=-(tracker?.xVelocity ?: 0f).toDouble()/pitch
                 if(dragged) settle(setDestination(spring.position,speed,count),speed)
-                else settle(goal+when { e.x<width*.10f -> -1; e.x>width*.90f -> 1; else -> 0 },0.0)
+                else settle(goal+when { e.x<preview -> -1; e.x>width-preview -> 1; else -> 0 },0.0)
             }
             MotionEvent.ACTION_CANCEL -> settle(goal,0.0)
         }

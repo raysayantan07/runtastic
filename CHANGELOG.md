@@ -1,5 +1,9 @@
 # Runtastic release history
 
+## 0.206
+- Set previews now sit over the dimmed week at the screen edges. The white sheet fits the workout with extra side padding and centers shorter days.
+- Exercise rows use plain text again. Larger workout titles overlap the artwork with a duration or distance tape below. Rest days have a centered tape title.
+
 ## 0.205
 - Swipe the exercise cards directly in Modern Day view. Smaller neighboring sets grow into focus, and the white panel fills the space previously used by the orange selector.
 - Workout titles and exercise names use angled black tapes with cream lettering.
