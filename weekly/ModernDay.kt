@@ -203,6 +203,7 @@ internal fun TextView.tapeSurface(color:Int) {
 }
 
 // Each line has its own tape. Alternate expanded and condensed letters.
+private const val TAPE_SLOPE=.071f
 internal class WorkoutTape(ctx:Context,name:String,size:Int,private val centered:Boolean=false):View(ctx) {
     private val boundsH=Rect()
     private val ink=Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -242,11 +243,11 @@ internal class WorkoutTape(ctx:Context,name:String,size:Int,private val centered
             else line=next
         }
         lines.add(line)
-        setMeasuredDimension(width,ceil(lines.size*(cap+gap)+width*.071f+gap*2).toInt())
+        setMeasuredDimension(width,ceil(lines.size*(cap+gap)+width*TAPE_SLOPE+gap*2).toInt())
     }
     override fun onDraw(c:Canvas) {
         val save=c.save()
-        c.translate(gap*.5f,width*.071f+gap*.5f)
+        c.translate(gap*.5f,width*TAPE_SLOPE+gap*.5f)
         c.rotate(-4f)
         for(line in lines) {
             val row=c.save()
@@ -285,7 +286,7 @@ internal class SetBlock(ctx:Context,val workout:WeekSession,saved:Int):LinearLay
             typeface=Typeface.create("sans-serif-condensed",Typeface.BOLD)
             rotation=-4f
             setPadding(dp(9),dp(3),dp(9),dp(3))
-        },LayoutParams(-2,-2).apply { topMargin=dp(4); bottomMargin=-dp(8) })
+        },LayoutParams(-2,-2).apply { topMargin=dp(4) })
         addView(WorkoutTape(ctx,workoutTypes()[workout.type],39),LayoutParams(-1,-2))
         if(groups.isNotEmpty()) {
             groups.indices.forEach { deck.addView(card(it),FrameLayout.LayoutParams(-1,-2,Gravity.CENTER)) }
@@ -298,12 +299,15 @@ internal class SetBlock(ctx:Context,val workout:WeekSession,saved:Int):LinearLay
             val lp=getChildAt(i).layoutParams as LayoutParams
             lp.leftMargin=side
             lp.rightMargin=side
+            // Cancel the transparent rise of the angled title at the left edge.
+            if(i==0) lp.bottomMargin=dp(2)-((MeasureSpec.getSize(w)-2*side)*TAPE_SLOPE).roundToInt()
         }
         super.onMeasure(w,h)
     }
     private fun card(i:Int)=LinearLayout(context).apply {
         orientation=VERTICAL
-        setPadding(dp(10),dp(9),dp(10),dp(6))
+        elevation=dp(3).toFloat()
+        setPadding(dp(10),dp(11),dp(10),dp(8))
         background=rounded(0xfff7f8fa.toInt(),18).apply { setStroke(dp(1),0xffe2e5eb.toInt()) }
         val g=groups.getOrNull(i)
         val detail=if(g==null) workout.duration() else
@@ -312,7 +316,7 @@ internal class SetBlock(ctx:Context,val workout:WeekSession,saved:Int):LinearLay
         addView(type(detail,13).apply { setTextColor(0xff526475.toInt()); setPadding(0,dp(4),0,dp(10)) })
         for((k,e) in g?.moves.orEmpty().withIndex()) {
             addView(View(context).apply { setBackgroundColor(0xffe2e9ed.toInt()) },-1,dp(1))
-            val row=LinearLayout(context).apply { gravity=Gravity.CENTER_VERTICAL; minimumHeight=dp(46) }
+            val row=LinearLayout(context).apply { gravity=Gravity.CENTER_VERTICAL; minimumHeight=dp(49) }
             row.addView(type((k+1).toString().padStart(2,'0'),12,true).apply { setTextColor(0xff56717d.toInt()) },dp(24),-2)
             row.addView(type(e.name,15,true).apply { setPadding(0,dp(6),dp(6),dp(6)) },LinearLayout.LayoutParams(0,-2,1f))
             val amount=(if(e.sets>1) "${e.sets} × " else "")+e.reps
@@ -340,7 +344,12 @@ private class SetDeck(ctx:Context,initial:Int):FrameLayout(ctx),Choreographer.Fr
     private var downY=0f
     private var start=0.0
     private var dragged=false
-    init { isFocusable=true }
+    init {
+        isFocusable=true
+        // Keep the moving cards' shadows inside the deck's drawing bounds.
+        setPadding(0,dp(3),0,dp(6))
+        clipToPadding=false
+    }
     override fun onMeasure(w:Int,h:Int) {
         val inset=dayInset(MeasureSpec.getSize(w))+dp(12)
         for(i in 0 until count) {

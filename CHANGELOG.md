@@ -1,5 +1,9 @@
 # Runtastic release history
 
+## 0.208
+- Tightened the duration and workout title tapes, raised the set cards with soft shadows and added space to each exercise row.
+- Balanced the visible gaps between notes, actions and linked Samsung workouts.
+
 ## 0.207
 - Fixed clipped set corners and missing previews at the sides of Modern Day view.
 - Moved duration above the workout title and softened tape edges with a subtle shadow.

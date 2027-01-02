@@ -495,7 +495,13 @@ object WorkoutPages {
                         redraw()
                     },LayoutParams(0,-1,1f).apply { marginStart=dp(6) })
                 }
-                box.addView(actions,spaced())
+                box.addView(actions,spaced().apply {
+                    // LinkedGlow already reserves 6 dp above its visible pill.
+                    if(modern && linked.isNotEmpty()) {
+                        topMargin=dp(3)
+                        bottomMargin=dp(3)
+                    }
+                })
                 for(ref in linked) {
                     val time=ref.start.atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("HH:mm"))
                     box.addView(label("Samsung Health   ·   "+time+"   ↗",true).apply {

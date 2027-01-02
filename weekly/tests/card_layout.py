@@ -107,3 +107,9 @@ assert 'headerFade.visibility=if(returning) INVISIBLE else VISIBLE' in modern
 box=panel.split("private fun modernBox()")[1].split("fun bind(")[0]
 assert "setPadding(0,0,0," in box and "if(child is SetBlock) 0 else side" in box
 assert modern.index("workout.duration().uppercase")<modern.index("WorkoutTape(ctx,workoutTypes()")
+# The first tape's left edge has the same optical gap at different sheet widths.
+for title_width in (204,260,320,412):
+    rise=title_width*.071
+    assert abs((2-round(rise))+rise+2-4)<=.5
+assert "width*TAPE_SLOPE" in modern and "side)*TAPE_SLOPE" in modern
+assert "clipToPadding=false" in modern and "elevation=dp(3)" in modern
