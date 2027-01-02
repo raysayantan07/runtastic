@@ -1,5 +1,8 @@
 # Runtastic release history
 
+## 0.205
+- Swipe the exercise cards directly in Modern Day view. Smaller neighboring sets grow into focus, and the white panel fills the space previously used by the orange selector.
+- Workout titles and exercise names use angled black tapes with cream lettering.
 ## 0.204
 - Modern Day view removes the header fade as soon as you close it, keeping the original day colors throughout the return to Week view.
 

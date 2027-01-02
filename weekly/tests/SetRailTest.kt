@@ -10,7 +10,7 @@ fun main() {
     check(setDestination(3.2,10.0,4)==3)
     check(setDestination(.45,4.0,1)==0)
     for(hz in listOf(60,90,120,144)) {
-        val spring=DaySpring(13.5,21.0)
+        val spring=DaySpring(12.0,19.0)
         spring.finish(.35)
         spring.launch(3.0)
         var rebound=false

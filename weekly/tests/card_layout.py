@@ -59,25 +59,23 @@ print("Verified Modern and Legacy routing, poster reuse and shared day controls"
 assert '0xffff751f' in modern and 'GradientDrawable.Orientation.TOP_BOTTOM' in modern
 for width,height in [(280,400),(320,480),(380,600),(516,760),(560,820)]:
     card_w=max(round(width*.83),min(width,268))
-    inset=min(round(card_w*.09),max(0,(card_w-244)//2))
-    assert 244<=card_w-2*inset<=card_w<=width
-    rail_h=min(int(width*.39)+36,int(height*.265))
-    assert height-rail_h-52-min(164,max(60,round(height*.205)))>=80
+    face=card_w-2*round(card_w*.09)
+    peek=card_w*.5-card_w*.79+face*.86/2
+    assert 0<peek<(card_w-face)/2
+    assert height-52-min(164,max(76,round(height*.205)))>=80
 expanded=Path("weekly/Expanded.kt").read_text()
 assert "RadialGradient" not in expanded and "surface(scope).drawColor" in expanded
 assert "footer.addView(edit" not in modern
 for action in ("edit","play"):
     assert f"addView({action},LayoutParams(size,size,Gravity.START or Gravity.TOP)" in modern
 assert Path("app/assets/GridBreak.ttf").read_bytes()[:4]==b"\x00\x01\x00\x00"
-assert 'panel.fullHeight(cardWidth-2*inset)' in modern and 'groups.indices.maxOfOrNull' in modern
-for content in (260,400,480,660):
-    room=720-52-content-16
-    selector=min(180,max(80,room-148))
-    art=min(148,max(60,room-selector))
-    assert selector+art<=room or (selector,art)==(80,60)
+assert "panel.fullHeight(cardWidth)" in modern and "stack.addView(rail" not in modern
+assert "deck.addView(card(it)" in modern and "setDestination(spring.position,speed,count)" in modern
+assert "parent.requestDisallowInterceptTouchEvent(false)" in modern
+assert "ExerciseTape(context,e.name" in modern
 assert 'completed=match.checked' in panel and 'onCompletion?.invoke(completed.getOrNull(index)==true)' in panel
 assert 'if(complete.visibility==VISIBLE) 76 else 60' in modern
-assert 'if(rail!=null) LinkedGlow' in panel and 'spring.advance(dt' in modern
+assert 'if(modern) LinkedGlow' in panel and 'spring.advance(dt' in modern
 # Modern and Legacy share the tile springs even though they dim the background differently.
 shift=expanded.split('fun shift(')[1].split('fun backdrop(')[0]
 tile=expanded.split('fun tile(')[1].split('fun motion(')[0]
